@@ -6,6 +6,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.0.5.0",
+        "changelog": "Make your own watch order.\n\n### New\n- **Your own order.** Disagree with a guide? Click **Make my own order** next to the route tabs and drag a franchise's titles into the order you want, with a mouse, by touch, or with the arrow keys. Take out what you'd skip, add back anything from the franchise, or start over from any of its routes (#75).\n- Your order gets its own tab, and the map, progress, \"up next\" and **Save as playlist** all follow it. Each person on the server has their own, saved on the server so it follows you across devices, and nobody else sees it.\n\n![Dragging titles into your own order](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.5/custom-order.gif)\n\n![Your order as its own tab](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.5/your-order-tab.jpg)\n\n### Fixed\n- Inside Jellyfin's web app, the title card and the new editor now open above Jellyfin's top bar instead of under it.\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.5/doomsday_2.0.5.0.zip",
+        "checksum": "59b564605c1679f75b644e653db6553b",
+        "timestamp": "2026-12-09T05:08:09Z"
+      },
+      {
         "version": "2.0.4.0",
         "changelog": "Two new franchises: Harry Potter, and Alien & Predator.\n\n### New\n- **Harry Potter.** All eight Harry Potter films and the three Fantastic Beasts films, in release order and story order, with 49 character debuts and its own covers. Thanks @Farsen976 (#72).\n- **Alien & Predator.** 17 titles on one shared timeline: the Alien films, *Alien: Earth* season 1, the Predator films (*Prey*, *Killer of Killers* and *Badlands* included) and both AVP crossovers. Story order runs from 841 AD to the far future, with 82 character debuts, from Ripley and Dutch to the Xenomorph and the Predator (#74).\n\n![Alien & Predator in Doomsday](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.4/alien-predator.jpg)\n\n![Harry Potter in Doomsday](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.4/harry-potter.jpg)\n\n![The new route covers](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.4/new-covers.jpg)\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin. New franchises show up in a tip; pick them under *Edit* next to your franchises.",
         "targetAbi": "12.4.0.0",
