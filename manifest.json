@@ -6,6 +6,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.1.0.0",
+        "changelog": "Tick off what you've already seen, even if it isn't in your library.\n\n### New\n- **Mark as watched.** Saw a title at the cinema or on another service? Open it on the map and press **Mark as watched**, with no need to download it just to tick it off. Its poster shows in full colour with the watched seal, it counts toward your progress on every route and franchise it's on, and **Not watched yet** takes it back. Marks are kept per person on your server (#84).\n\n![Mark a title as watched from its card](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.1.0/mark-as-watched.jpg)\n\n![A title marked as watched elsewhere](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.1.0/watched-elsewhere.jpg)\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.1.0/doomsday_2.1.0.0.zip",
+        "checksum": "7d648a637634a8e0c7a331d47d3f86f6",
+        "timestamp": "2026-12-10T06:02:45Z"
+      },
+      {
         "version": "2.0.7.0",
         "changelog": "A new franchise, a new Horror shelf, and a few tidy-ups.\n\n### New\n- **Final Destination.** All six films, from *Final Destination* (2000) to *Final Destination Bloodlines* (2025), in release order or story order (which opens on *Final Destination 5*'s bridge collapse), with 34 character debuts. It sits on a new **Horror** shelf. Thanks @Farsen976 (#80).\n\n![Final Destination in Doomsday](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.0.7/final-destination.jpg)\n\n### Fixed\n- The franchise bar shows its scrollbar again, so you can reach every franchise with a mouse (#80).\n- The Boys' story-order tab is called **Chronological**, like every other franchise (#82).\n- Fixed a typo on the Final Destination playlist covers (#83).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin. New franchises show up in a tip; pick them under *Edit* next to your franchises.",
         "targetAbi": "12.4.0.0",
