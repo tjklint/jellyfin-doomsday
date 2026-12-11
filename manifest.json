@@ -6,6 +6,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.2.2.0",
+        "changelog": "Two new franchises: the DC Extended Universe and Transformers.\n\n### Added\n- **DC Extended Universe.** All fifteen films, *Zack Snyder's Justice League* and *Peacemaker* season 1, 2013 to 2023, with 101 character debuts. Three routes:\n  - *Release order*\n  - *Chronological*, starting with Diana in 1918 and using the theatrical *Justice League*\n  - *Snyderverse*: *Man of Steel*, *Batman v Superman* and the Snyder cut\n  \n  (#89)\n- **Transformers.** The seven live-action films plus *Transformers One*, with 68 character debuts. Two routes: *Release order*, and *Chronological*, which starts on Cybertron and goes through *Bumblebee* and *Rise of the Beasts* before the 2007 film (#88).\n\n![The DCEU's chronological route](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.2/dceu.jpg)\n\n![Transformers' first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.2/transformers.jpg)\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.2/doomsday_2.2.2.0.zip",
+        "checksum": "bfce7f3c4a6cef728720e28452525534",
+        "timestamp": "2026-12-11T04:31:57Z"
+      },
+      {
         "version": "2.2.1.0",
         "changelog": "Doomsday remembers where you were in each franchise.\n\n### Fixed\n- **Each franchise remembers its route.** Switch from Star Wars on *Machete order* to the MCU and back, and you're on *Machete order* again, not *Release order*. Each franchise reopens on the route you last had open there, including after a reload. A franchise you haven't opened yet starts on the last route you picked, if it has that route (#87).\n\n![Switching franchises keeps each one's route](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.1/remember-route.gif)\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
         "targetAbi": "12.4.0.0",
