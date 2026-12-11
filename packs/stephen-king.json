@@ -1,0 +1,731 @@
+{
+  "$schema": "./schema.json",
+  "id": "stephen-king",
+  "name": "Stephen King Universe",
+  "shortName": "King",
+  "version": 1,
+  "category": "horror",
+  "popularity": 85,
+  "theme": {
+    "accent": "#b91c1c",
+    "emblem": "white-tower"
+  },
+  "nodes": [
+    {
+      "key": "carrie",
+      "tmdb": 7340,
+      "imdb": "tt0074285",
+      "type": "movie",
+      "title": "Carrie",
+      "year": 1976,
+      "group": "Chamberlain & Castle Rock",
+      "introduces": [
+        {
+          "name": "Carrie White",
+          "actor": "Sissy Spacek"
+        },
+        {
+          "name": "Margaret White",
+          "actor": "Piper Laurie"
+        },
+        {
+          "name": "Sue Snell",
+          "actor": "Amy Irving"
+        },
+        {
+          "name": "Tommy Ross",
+          "actor": "William Katt"
+        }
+      ]
+    },
+    {
+      "key": "the-shining",
+      "tmdb": 694,
+      "imdb": "tt0081505",
+      "type": "movie",
+      "title": "The Shining",
+      "year": 1980,
+      "group": "The Overlook & The Shine",
+      "introduces": [
+        {
+          "name": "Jack Torrance",
+          "actor": "Jack Nicholson"
+        },
+        {
+          "name": "Wendy Torrance",
+          "actor": "Shelley Duvall"
+        },
+        {
+          "name": "Danny Torrance",
+          "actor": "Danny Lloyd"
+        },
+        {
+          "name": "Dick Hallorann",
+          "actor": "Scatman Crothers"
+        }
+      ]
+    },
+    {
+      "key": "cujo",
+      "tmdb": 10489,
+      "imdb": "tt0085382",
+      "type": "movie",
+      "title": "Cujo",
+      "year": 1983,
+      "group": "Chamberlain & Castle Rock",
+      "introduces": [
+        {
+          "name": "Donna Trenton",
+          "actor": "Dee Wallace"
+        },
+        {
+          "name": "Tad Trenton",
+          "actor": "Danny Pintauro"
+        },
+        {
+          "name": "Vic Trenton",
+          "actor": "Daniel Hugh Kelly"
+        }
+      ]
+    },
+    {
+      "key": "the-dead-zone",
+      "tmdb": 11336,
+      "imdb": "tt0085407",
+      "type": "movie",
+      "title": "The Dead Zone",
+      "year": 1983,
+      "group": "Chamberlain & Castle Rock",
+      "introduces": [
+        {
+          "name": "Johnny Smith",
+          "actor": "Christopher Walken"
+        },
+        {
+          "name": "Sarah Bracknell",
+          "actor": "Brooke Adams"
+        },
+        {
+          "name": "Sheriff George Bannerman",
+          "actor": "Tom Skerritt"
+        },
+        {
+          "name": "Greg Stillson",
+          "actor": "Martin Sheen"
+        }
+      ]
+    },
+    {
+      "key": "christine",
+      "tmdb": 8769,
+      "imdb": "tt0085333",
+      "type": "movie",
+      "title": "Christine",
+      "year": 1983,
+      "group": "Chamberlain & Castle Rock",
+      "introduces": [
+        {
+          "name": "Arnie Cunningham",
+          "actor": "Keith Gordon"
+        },
+        {
+          "name": "Dennis Guilder",
+          "actor": "John Stockwell"
+        },
+        {
+          "name": "Leigh Cabot",
+          "actor": "Alexandra Paul"
+        }
+      ]
+    },
+    {
+      "key": "stand-by-me",
+      "tmdb": 235,
+      "imdb": "tt0092005",
+      "type": "movie",
+      "title": "Stand by Me",
+      "year": 1986,
+      "group": "Different Seasons",
+      "introduces": [
+        {
+          "name": "Gordie Lachance",
+          "actor": "Wil Wheaton"
+        },
+        {
+          "name": "Chris Chambers",
+          "actor": "River Phoenix"
+        },
+        {
+          "name": "Teddy Duchamp",
+          "actor": "Corey Feldman"
+        },
+        {
+          "name": "Vern Tessio",
+          "actor": "Jerry O'Connell"
+        },
+        {
+          "name": "Ace Merrill",
+          "actor": "Kiefer Sutherland"
+        }
+      ]
+    },
+    {
+      "key": "pet-sematary",
+      "tmdb": 8913,
+      "imdb": "tt0098084",
+      "type": "movie",
+      "title": "Pet Sematary",
+      "year": 1989,
+      "group": "Maine Horrors",
+      "introduces": [
+        {
+          "name": "Louis Creed",
+          "actor": "Dale Midkiff"
+        },
+        {
+          "name": "Jud Crandall",
+          "actor": "Fred Gwynne"
+        },
+        {
+          "name": "Rachel Creed",
+          "actor": "Denise Crosby"
+        },
+        {
+          "name": "Gage Creed",
+          "actor": "Miko Hughes"
+        }
+      ]
+    },
+    {
+      "key": "misery",
+      "tmdb": 1700,
+      "imdb": "tt0100157",
+      "type": "movie",
+      "title": "Misery",
+      "year": 1990,
+      "group": "Maine Horrors",
+      "introduces": [
+        {
+          "name": "Annie Wilkes",
+          "actor": "Kathy Bates"
+        },
+        {
+          "name": "Paul Sheldon",
+          "actor": "James Caan"
+        },
+        {
+          "name": "Buster",
+          "actor": "Richard Farnsworth"
+        }
+      ]
+    },
+    {
+      "key": "the-shawshank-redemption",
+      "tmdb": 278,
+      "imdb": "tt0111161",
+      "type": "movie",
+      "title": "The Shawshank Redemption",
+      "year": 1994,
+      "group": "Different Seasons",
+      "introduces": [
+        {
+          "name": "Andy Dufresne",
+          "actor": "Tim Robbins"
+        },
+        {
+          "name": "Ellis Boyd 'Red' Redding",
+          "actor": "Morgan Freeman"
+        },
+        {
+          "name": "Warden Samuel Norton",
+          "actor": "Bob Gunton"
+        }
+      ]
+    },
+    {
+      "key": "the-green-mile",
+      "tmdb": 497,
+      "imdb": "tt0120689",
+      "type": "movie",
+      "title": "The Green Mile",
+      "year": 1999,
+      "group": "Different Seasons",
+      "introduces": [
+        {
+          "name": "Paul Edgecomb",
+          "actor": "Tom Hanks"
+        },
+        {
+          "name": "John Coffey",
+          "actor": "Michael Clarke Duncan"
+        },
+        {
+          "name": "Brutus 'Brutal' Howell",
+          "actor": "David Morse"
+        },
+        {
+          "name": "Percy Wetmore",
+          "actor": "Doug Hutchison"
+        }
+      ]
+    },
+    {
+      "key": "1408",
+      "tmdb": 3021,
+      "imdb": "tt0450385",
+      "type": "movie",
+      "title": "1408",
+      "year": 2007,
+      "group": "Maine Horrors",
+      "introduces": [
+        {
+          "name": "Mike Enslin",
+          "actor": "John Cusack"
+        },
+        {
+          "name": "Gerald Olin",
+          "actor": "Samuel L. Jackson"
+        }
+      ]
+    },
+    {
+      "key": "the-mist",
+      "tmdb": 5876,
+      "imdb": "tt0884328",
+      "type": "movie",
+      "title": "The Mist",
+      "year": 2007,
+      "group": "The Dark Tower & Todash",
+      "introduces": [
+        {
+          "name": "David Drayton",
+          "actor": "Thomas Jane"
+        },
+        {
+          "name": "Mrs. Carmody",
+          "actor": "Marcia Gay Harden"
+        },
+        {
+          "name": "Amanda Dunfrey",
+          "actor": "Laurie Holden"
+        },
+        {
+          "name": "Ollie Weeks",
+          "actor": "Toby Jones"
+        }
+      ]
+    },
+    {
+      "key": "the-dark-tower",
+      "tmdb": 353491,
+      "imdb": "tt1648190",
+      "type": "movie",
+      "title": "The Dark Tower",
+      "year": 2017,
+      "group": "The Dark Tower & Todash",
+      "introduces": [
+        {
+          "name": "Roland Deschain",
+          "actor": "Idris Elba"
+        },
+        {
+          "name": "Walter Padick",
+          "actor": "Matthew McConaughey"
+        },
+        {
+          "name": "Jake Chambers",
+          "actor": "Tom Taylor"
+        }
+      ]
+    },
+    {
+      "key": "it",
+      "tmdb": 346364,
+      "imdb": "tt1396484",
+      "type": "movie",
+      "title": "It",
+      "year": 2017,
+      "group": "Derry & Pennywise",
+      "introduces": [
+        {
+          "name": "Pennywise",
+          "actor": "Bill Skarsgård"
+        },
+        {
+          "name": "Bill Denbrough",
+          "actor": "Jaeden Martell"
+        },
+        {
+          "name": "Beverly Marsh",
+          "actor": "Sophia Lillis"
+        },
+        {
+          "name": "Richie Tozier",
+          "actor": "Finn Wolfhard"
+        },
+        {
+          "name": "Eddie Kaspbrak",
+          "actor": "Jack Dylan Grazer"
+        },
+        {
+          "name": "Ben Hanscom",
+          "actor": "Jeremy Ray Taylor"
+        },
+        {
+          "name": "Mike Hanlon",
+          "actor": "Chosen Jacobs"
+        },
+        {
+          "name": "Stanley Uris",
+          "actor": "Wyatt Oleff"
+        }
+      ]
+    },
+    {
+      "key": "castle-rock",
+      "tmdb": 71116,
+      "imdb": "tt6548228",
+      "tvdb": 331600,
+      "type": "tv",
+      "seasons": [
+        1,
+        2
+      ],
+      "title": "Castle Rock",
+      "year": 2018,
+      "group": "Chamberlain & Castle Rock",
+      "introduces": [
+        {
+          "name": "Henry Deaver",
+          "actor": "André Holland"
+        },
+        {
+          "name": "The Kid",
+          "actor": "Bill Skarsgård"
+        },
+        {
+          "name": "Molly Strand",
+          "actor": "Melanie Lynskey"
+        },
+        {
+          "name": "Alan Pangborn",
+          "actor": "Scott Glenn"
+        }
+      ]
+    },
+    {
+      "key": "it-chapter-two",
+      "tmdb": 474350,
+      "imdb": "tt7349950",
+      "type": "movie",
+      "title": "It Chapter Two",
+      "year": 2019,
+      "group": "Derry & Pennywise",
+      "introduces": [
+        {
+          "name": "Adult Beverly Marsh",
+          "actor": "Jessica Chastain"
+        },
+        {
+          "name": "Adult Bill Denbrough",
+          "actor": "James McAvoy"
+        },
+        {
+          "name": "Adult Richie Tozier",
+          "actor": "Bill Hader"
+        }
+      ]
+    },
+    {
+      "key": "doctor-sleep",
+      "tmdb": 501170,
+      "imdb": "tt5606664",
+      "type": "movie",
+      "title": "Doctor Sleep",
+      "year": 2019,
+      "group": "The Overlook & The Shine",
+      "introduces": [
+        {
+          "name": "Abra Stone",
+          "actor": "Kyliegh Curran"
+        },
+        {
+          "name": "Rose the Hat",
+          "actor": "Rebecca Ferguson"
+        },
+        {
+          "name": "Crow Daddy",
+          "actor": "Zahn McClarnon"
+        }
+      ]
+    },
+    {
+      "key": "the-life-of-chuck",
+      "tmdb": 1118031,
+      "imdb": "tt12908150",
+      "type": "movie",
+      "title": "The Life of Chuck",
+      "year": 2024,
+      "group": "Different Seasons",
+      "introduces": [
+        {
+          "name": "Charles 'Chuck' Krantz",
+          "actor": "Tom Hiddleston"
+        },
+        {
+          "name": "Marty Anderson",
+          "actor": "Chiwetel Ejiofor"
+        },
+        {
+          "name": "Albie Krantz",
+          "actor": "Mark Hamill"
+        }
+      ]
+    },
+    {
+      "key": "the-monkey",
+      "tmdb": 1124620,
+      "imdb": "tt27714946",
+      "type": "movie",
+      "title": "The Monkey",
+      "year": 2025,
+      "group": "Maine Horrors",
+      "introduces": [
+        {
+          "name": "Hal & Bill Shelburn",
+          "actor": "Theo James"
+        },
+        {
+          "name": "Lois Shelburn",
+          "actor": "Tatiana Maslany"
+        }
+      ]
+    },
+    {
+      "key": "the-institute",
+      "tmdb": 253372,
+      "imdb": "tt10946316",
+      "tvdb": 451177,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "The Institute",
+      "year": 2025,
+      "group": "The Dark Tower & Todash",
+      "introduces": [
+        {
+          "name": "Tim Jamieson",
+          "actor": "Ben Barnes"
+        },
+        {
+          "name": "Luke Ellis",
+          "actor": "Joe Freeman"
+        },
+        {
+          "name": "Mrs. Sigsby",
+          "actor": "Mary-Louise Parker"
+        }
+      ]
+    },
+    {
+      "key": "the-long-walk",
+      "tmdb": 1221404,
+      "imdb": "tt10374610",
+      "type": "movie",
+      "title": "The Long Walk",
+      "year": 2025,
+      "group": "The Dark Tower & Todash",
+      "introduces": [
+        {
+          "name": "Raymond Garraty",
+          "actor": "Cooper Hoffman"
+        },
+        {
+          "name": "Peter McVries",
+          "actor": "David Jonsson"
+        },
+        {
+          "name": "The Major",
+          "actor": "Mark Hamill"
+        }
+      ]
+    },
+    {
+      "key": "it-welcome-to-derry",
+      "tmdb": 200875,
+      "imdb": "tt19244304",
+      "tvdb": 418424,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "IT: Welcome to Derry",
+      "year": 2025,
+      "group": "Derry & Pennywise",
+      "introduces": [
+        {
+          "name": "Charlotte Hanlon",
+          "actor": "Taylour Paige"
+        },
+        {
+          "name": "Leroy Hanlon",
+          "actor": "Jovan Adepo"
+        },
+        {
+          "name": "General Francis Shaw",
+          "actor": "James Remar"
+        },
+        {
+          "name": "Lilly Bainbridge",
+          "actor": "Clara Stack"
+        },
+        {
+          "name": "Ingrid Kersh",
+          "actor": "Madeleine Stowe"
+        }
+      ]
+    },
+    {
+      "key": "the-running-man-2025",
+      "tmdb": 798645,
+      "imdb": "tt14107334",
+      "type": "movie",
+      "title": "The Running Man",
+      "year": 2025,
+      "group": "The Dark Tower & Todash",
+      "introduces": [
+        {
+          "name": "Ben Richards",
+          "actor": "Glen Powell"
+        },
+        {
+          "name": "Dan Killian",
+          "actor": "Josh Brolin"
+        }
+      ]
+    },
+    {
+      "key": "carrie-2026",
+      "tmdb": 288673,
+      "imdb": "tt11540908",
+      "tvdb": 455755,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Carrie",
+      "year": 2026,
+      "group": "Chamberlain & Castle Rock",
+      "introduces": [
+        {
+          "name": "Carrie White (2026)",
+          "actor": "Summer H. Howell"
+        },
+        {
+          "name": "Margaret White (2026)",
+          "actor": "Samantha Sloyan"
+        },
+        {
+          "name": "Sue Snell (2026)",
+          "actor": "Siena Agudong"
+        },
+        {
+          "name": "Rita Desjardin (2026)",
+          "actor": "Amber Midthunder"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Essential Stephen King movies and TV series in release order, from Carrie (1976) through Mike Flanagan's Carrie (2026).",
+      "keys": [
+        "carrie",
+        "the-shining",
+        "cujo",
+        "the-dead-zone",
+        "christine",
+        "stand-by-me",
+        "pet-sematary",
+        "misery",
+        "the-shawshank-redemption",
+        "the-green-mile",
+        "1408",
+        "the-mist",
+        "the-dark-tower",
+        "it",
+        "castle-rock",
+        "it-chapter-two",
+        "doctor-sleep",
+        "the-life-of-chuck",
+        "the-monkey",
+        "the-institute",
+        "the-long-walk",
+        "it-welcome-to-derry",
+        "the-running-man-2025",
+        "carrie-2026"
+      ]
+    },
+    "chronological": {
+      "name": "Timeline & mythos",
+      "description": "Organized by historical setting and Dark Tower cosmology: 1930s Cold Mountain, 1950s–1960s Derry and Castle Rock, 1970s–1980s Maine, modern cycles, and dystopian futures.",
+      "keys": [
+        "the-green-mile",
+        "the-shawshank-redemption",
+        "christine",
+        "stand-by-me",
+        "it-welcome-to-derry",
+        "carrie",
+        "the-shining",
+        "cujo",
+        "the-dead-zone",
+        "pet-sematary",
+        "it",
+        "misery",
+        "1408",
+        "the-mist",
+        "it-chapter-two",
+        "the-dark-tower",
+        "castle-rock",
+        "doctor-sleep",
+        "the-life-of-chuck",
+        "the-monkey",
+        "the-institute",
+        "carrie-2026",
+        "the-long-walk",
+        "the-running-man-2025"
+      ]
+    },
+    "connected": {
+      "name": "The Dark Tower & Derry",
+      "description": "Focuses on the interconnected supernatural mythos tying Derry, The Overlook, Castle Rock, The Institute, and Mid-World together.",
+      "keys": [
+        "the-shining",
+        "cujo",
+        "the-dead-zone",
+        "stand-by-me",
+        "the-shawshank-redemption",
+        "the-mist",
+        "the-dark-tower",
+        "it",
+        "castle-rock",
+        "it-chapter-two",
+        "doctor-sleep",
+        "the-institute",
+        "it-welcome-to-derry"
+      ]
+    },
+    "series": {
+      "name": "TV & limited series",
+      "description": "Every television adaptation in the pack, including IT: Welcome to Derry, Castle Rock, The Institute, and Carrie (2026).",
+      "keys": [
+        "castle-rock",
+        "the-institute",
+        "it-welcome-to-derry",
+        "carrie-2026"
+      ]
+    }
+  }
+}
