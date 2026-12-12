@@ -64,10 +64,6 @@
           "actor": "André Sogliuzzo"
         },
         {
-          "name": "Hakoda",
-          "actor": "André Sogliuzzo"
-        },
-        {
           "name": "Admiral Zhao",
           "actor": "Jason Isaacs"
         },
@@ -137,6 +133,10 @@
         {
           "name": "Long Feng",
           "actor": "Clancy Brown"
+        },
+        {
+          "name": "Hakoda",
+          "actor": "André Sogliuzzo"
         }
       ]
     },
