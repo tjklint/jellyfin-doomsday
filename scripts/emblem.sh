@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ ${1:-} =~ ^([a-z0-9-]+)/([a-z0-9-]+)$ ]] || { echo "usage: $0 <artist>/<icon>, e.g. lorc/skull-crack" >&2; exit 2; }
 artist=${BASH_REMATCH[1]} icon=${BASH_REMATCH[2]}
-by=$(sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$artist")   # lorc -> Lorc, carl-olsen -> Carl Olsen
+# lorc -> Lorc, carl-olsen -> Carl Olsen. awk, not sed's \u, which macOS sed lacks.
+by=$(awk -F- -v OFS=' ' '{ for (i = 1; i <= NF; i++) $i = toupper(substr($i, 1, 1)) substr($i, 2) } 1' <<<"$artist")
 out=web/public/emblems/$icon.svg
 credits=web/public/emblems/CREDITS.md
 line="- \`$icon\`: [$icon](https://game-icons.net/1x1/$artist/$icon.html) by $by, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)"
