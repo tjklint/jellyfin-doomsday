@@ -27,7 +27,9 @@ jobs:
           fetch-depth: 0   # build.py dates each page from its pack's last commit
 
       - name: Build
-        run: site/build.sh _site
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          site/build.sh _site
 
       - name: Publish to gh-pages
         if: github.event_name != 'pull_request'
