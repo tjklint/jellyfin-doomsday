@@ -5,6 +5,7 @@ using Jellyfin.Plugin.Doomsday.Packs;
 using Jellyfin.Data;
 using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.Doomsday.Paths;
+using Jellyfin.Plugin.Doomsday.Seerr;
 using MediaBrowser.Common.Api;
 using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
@@ -38,9 +39,11 @@ public partial class DoomsdayController : ControllerBase
     private readonly PackChoices _choices;
     private readonly CustomRoutes _custom;
     private readonly WatchedElsewhere _marks;
+    private readonly SeerrClient _seerr;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, SeerrClient seerr)
     {
+        _seerr = seerr;
         _custom = custom;
         _marks = marks;
         _choices = choices;
@@ -283,6 +286,55 @@ public partial class DoomsdayController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult UnmarkWatched(string packId, string key) => SetWatched(packId, key, false);
 
+    /// <summary>Where a missing title stands in Seerr for the signed-in user.</summary>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="key">Node key in the pack.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The title's Seerr state.</returns>
+    [HttpGet("api/me/packs/{packId}/titles/{key}/request")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SeerrStatus>> GetRequest(string packId, string key, CancellationToken ct)
+    {
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var node = FindNode(packId, key);
+        return node is null ? NotFound() : await _seerr.GetStatusAsync(user.Id, node, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Requests a missing title in Seerr as the signed-in user, so their own Seerr permissions,
+    /// quota and approval rules apply. For a show, only the seasons on the road are requested.
+    /// </summary>
+    /// <param name="packId">Pack id.</param>
+    /// <param name="key">Node key in the pack.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The title's Seerr state afterwards, with Seerr's message if it said no.</returns>
+    [HttpPost("api/me/packs/{packId}/titles/{key}/request")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SeerrStatus>> RequestTitle(string packId, string key, CancellationToken ct)
+    {
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var node = FindNode(packId, key);
+        return node is null ? NotFound() : await _seerr.RequestAsync(user.Id, node, ct).ConfigureAwait(false);
+    }
+
     /// <summary>Headshot for an actor listed in a pack, cached on the server.</summary>
     /// <param name="slug">Actor slug, e.g. "chadwick-boseman".</param>
     /// <param name="ct">Cancellation.</param>
@@ -383,7 +435,7 @@ public partial class DoomsdayController : ControllerBase
 
         var canManageCollections = user.HasPermission(PermissionKind.IsAdministrator)
             || user.HasPermission(PermissionKind.EnableCollectionManagement);
-        return new MeResponse(userId.Value, user.Username, canManageCollections);
+        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled };
     }
 
     /// <summary>Every installed franchise, hidden ones included, for the plugin settings page.</summary>
@@ -451,10 +503,7 @@ public partial class DoomsdayController : ControllerBase
             return Unauthorized();
         }
 
-        var pack = _packs.Get(packId);
-        var node = pack is not null && PathStateService.IsVisible(pack.Id)
-            ? pack.Nodes.FirstOrDefault(n => string.Equals(n.Key, key, StringComparison.Ordinal))
-            : null;
+        var node = FindNode(packId, key);
         if (node is null)
         {
             return NotFound();
@@ -462,6 +511,14 @@ public partial class DoomsdayController : ControllerBase
 
         _marks.Set(user.Id, node, watched);
         return NoContent();
+    }
+
+    private PathNode? FindNode(string packId, string key)
+    {
+        var pack = _packs.Get(packId);
+        return pack is not null && PathStateService.IsVisible(pack.Id)
+            ? pack.Nodes.FirstOrDefault(n => string.Equals(n.Key, key, StringComparison.Ordinal))
+            : null;
     }
 
     private Jellyfin.Database.Implementations.Entities.User? CurrentUser() =>

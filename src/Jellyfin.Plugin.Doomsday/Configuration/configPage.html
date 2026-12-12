@@ -44,9 +44,9 @@
                         </table>
                     </div>
 
-                    <!-- Seerr requests aren't built yet. The fields stay (hidden) so saved values survive. -->
-                    <div hidden>
+                    <div>
                     <h3>Seerr (optional)</h3>
+                    <p class="fieldDescription">Connect Seerr (or Overseerr, Jellyseerr) and people can request missing titles from a title's card. Requests are made as that person, so their Seerr permissions, quota and approval rules apply.</p>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="seerrUrl">Seerr URL</label>
                         <input id="seerrUrl" name="seerrUrl" type="url" is="emby-input" placeholder="http://seerr:5055" />
@@ -55,7 +55,7 @@
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="seerrApiKey">Seerr API key</label>
                         <input id="seerrApiKey" name="seerrApiKey" type="password" is="emby-input" autocomplete="off" />
-                        <div class="fieldDescription">From Seerr: Settings, General. Stays on this server.</div>
+                        <div class="fieldDescription">From Seerr: Settings, General. Stays on this server and never reaches a browser.</div>
                     </div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
