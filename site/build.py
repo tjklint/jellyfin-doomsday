@@ -62,6 +62,18 @@ def counts(pack):
     return films, shows
 
 
+def long_date(iso):
+    """2026-12-18 -> December 18, 2026."""
+    d = datetime.date.fromisoformat(iso)
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def newest(pack):
+    """The last title in release order: what the pack is up to date with."""
+    last = pack["routes"]["release"]["keys"][-1]
+    return next(n for n in pack["nodes"] if n["key"] == last)
+
+
 def plural(n, word):
     return f"{n} {word}" + ("" if n == 1 else "s")
 
@@ -171,9 +183,10 @@ def franchise_page(pack):
     nodes = {n["key"]: n for n in pack["nodes"]}
     names = route_names(pack)
     films, shows = counts(pack)
-    title = f'{pack["name"]} watch order: {joined(n.lower() if n in ("Release order", "Chronological") else n for n in names)}'
+    year = pack["_updated"][:4]  # the year this guide was last updated
+    title = f'{pack["name"]} watch order ({year}): {joined(n.lower() if n in ("Release order", "Chronological") else n for n in names)}'
     if len(title) > 70:
-        title = f'{pack["name"]} watch order: every film and series in order'
+        title = f'{pack["name"]} watch order ({year}): every film and series'
     description = (f'Every {pack["name"]} film and series in order: {joined(n.lower() for n in names)}. '
                    f'{count_phrase(pack).capitalize()}, with where each character first appears.')
 
@@ -213,10 +226,21 @@ def franchise_page(pack):
                                for c in n["introduces"])
             debuts.append(f'<dt>{esc(node_label(n))}</dt><dd>{people}</dd>')
 
-    finale = ""
+    finale, upcoming = "", None
     if pack.get("finale"):
         f = pack["finale"]
-        finale = f'<p class="next">Coming next: <strong>{esc(f["title"])}</strong>, {esc(f.get("releaseDate", ""))}.</p>'
+        when = f.get("releaseDate")
+        where = "streaming from" if f.get("streaming") else "in theaters"
+        if not when:
+            finale = f'<p class="next">Coming next: <strong>{esc(f["title"])}</strong>.</p>'
+        elif datetime.date.fromisoformat(when) > datetime.date.today():
+            finale = (f'<p class="next">Coming next: <strong>{esc(f["title"])}</strong>, {where} '
+                      f'<time datetime="{esc(when)}">{long_date(when)}</time>.</p>')
+            upcoming = (f'What is the next {pack["name"]} release?',
+                        f'{f["title"]}, {where} {long_date(when)}. Doomsday already has it at the end of the road.')
+        else:
+            finale = (f'<p class="next">Out now: <strong>{esc(f["title"])}</strong>, released '
+                      f'<time datetime="{esc(when)}">{long_date(when)}</time>.</p>')
 
     chrono = pack["routes"].get("chronological")
     faq = [
@@ -229,6 +253,8 @@ def franchise_page(pack):
          'Install the free Doomsday plugin from its plugin repository. It shows each watch order as a road map '
          'and turns any route into a Jellyfin playlist.'),
     ]
+    if upcoming:
+        faq.insert(1, upcoming)
     faq_html = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)
 
     body = f"""<main class="franchise">
@@ -237,6 +263,7 @@ def franchise_page(pack):
 <div><p class="kicker"><a href="../#franchises">Watch orders</a></p>
 <h1>{esc(pack["name"])} watch order</h1></div>
 </div>
+<p class="fresh">Up to date with <em>{esc(node_label(newest(pack)))}</em>. Updated <time datetime="{pack["_updated"]}">{long_date(pack["_updated"])}</time>.</p>
 <p class="lede">{answer(pack, nodes)}</p>
 {finale}
 <nav class="routes">{"".join(f'<a href="#{esc(rid)}">{esc(r["name"])}</a>' for rid, r in pack["routes"].items())}<a href="#debuts">Character debuts</a></nav>
@@ -248,6 +275,8 @@ def franchise_page(pack):
 </main>"""
 
     jsonld = lists + [
+        {"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": f"{SITE}/{pid}/",
+         "dateModified": pack["_updated"], "about": {"@type": "CreativeWorkSeries", "name": pack["name"]}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Doomsday", "item": f"{SITE}/"},
             {"@type": "ListItem", "position": 2, "name": f'{pack["name"]} watch order', "item": f"{SITE}/{pid}/"}]},
@@ -291,6 +320,11 @@ def home_page(packs):
 {emblem_span(p)}<b>{esc(p.get("shortName") or p["name"])}</b></a>""" for p, (x, y) in zip(packs, STOPS))
 
     titles, debuts = totals(packs)
+    recent = "".join(
+        f'<a href="{p["id"]}/" style="--accent:{accent(p)}">{esc(p["name"])} '
+        f'<time datetime="{p["_updated"]}">{datetime.date.fromisoformat(p["_updated"]):%b} '
+        f'{datetime.date.fromisoformat(p["_updated"]).day}</time></a>'
+        for p in sorted(packs, key=lambda p: p["_updated"], reverse=True)[:4])
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
                    f'{", ".join(names[:6])} and {len(names) - 6} more.')
@@ -331,6 +365,7 @@ aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and po
 <section id="franchises" class="shelves"><h2>Watch orders</h2>
 <p class="intro">Every franchise Doomsday knows, with each watch order spelled out. Missing one?
 <a href="{REPO}/blob/main/CONTRIBUTING.md">Add a pack</a>.</p>
+<p class="recent"><span>Recently updated</span>{recent}</p>
 {"".join(shelves)}
 </section>
 <section class="features">{feature_html}</section>
