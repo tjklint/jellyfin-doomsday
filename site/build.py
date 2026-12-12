@@ -19,7 +19,7 @@ SITE = "https://tjklint.com/jellyfin-doomsday"
 REPO = "https://github.com/tjklint/jellyfin-doomsday"
 MANIFEST = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json"
 TAGLINE = "Franchise watch orders for Jellyfin"
-MEDIA = ["picker.jpg", "chapter.jpg", "inapp.jpg", "save-route.jpg", "social-preview.png"]
+MEDIA = ["chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
 
 esc = html.escape
 
@@ -145,6 +145,7 @@ def page(title, description, path, body, og_image, jsonld, accent_color="#e62429
 {body}
 <footer><p>Doomsday is a free, open-source <a href="https://jellyfin.org">Jellyfin</a> plugin. Not affiliated with any studio.
 Emblems from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0). <a href="{REPO}">Source on GitHub</a>.</p></footer>
+<script>document.addEventListener('click',e=>{{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText(b.dataset.copy).then(()=>{{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}})}})</script>
 </body>
 </html>
 """
@@ -154,12 +155,12 @@ def install_block(pack=None):
     what = f'{esc(pack["name"])} as a road map' if pack else "your franchises as road maps"
     return f"""<section class="install" id="install">
 <h2>Watch {what} in Jellyfin</h2>
-<p>Doomsday is a free Jellyfin plugin. It lays every watch order out as a road: titles you own unlock,
-watched ones light up, and any route becomes a Jellyfin playlist in one click.</p>
-<ol>
-<li>Needs Jellyfin 12.4 or newer. In <em>Dashboard → Plugins → Repositories</em>, add:<pre><code>{MANIFEST}</code></pre></li>
-<li>Install <strong>Doomsday</strong> from the catalog and restart Jellyfin.</li>
-<li>Open <code>https://&lt;your-jellyfin&gt;/Doomsday/</code>.</li>
+<p>Doomsday is a free, open-source plugin for Jellyfin 12.4 and newer.</p>
+<ol class="steps">
+<li><b>Add the repository</b><span>In <em>Dashboard → Plugins → Repositories</em>, add:</span>
+<span class="copy"><code>{MANIFEST}</code><button type="button" data-copy="{MANIFEST}">Copy</button></span></li>
+<li><b>Install Doomsday</b><span>Find it in the catalog, install it and restart Jellyfin.</span></li>
+<li><b>Open the map</b><span>Go to <code>/Doomsday/</code> on your server, or add a header button.</span></li>
 </ol>
 <p><a class="button" href="{REPO}">Get Doomsday on GitHub</a></p>
 </section>"""
@@ -240,7 +241,7 @@ def franchise_page(pack):
 {finale}
 <nav class="routes">{"".join(f'<a href="#{esc(rid)}">{esc(r["name"])}</a>' for rid, r in pack["routes"].items())}<a href="#debuts">Character debuts</a></nav>
 {"".join(sections)}
-<section id="debuts"><h2>Where characters first appear</h2><dl class="debuts">{"".join(debuts)}</dl></section>
+<section id="debuts"><details><summary><h2>Where characters first appear</h2></summary><dl class="debuts">{"".join(debuts)}</dl></details></section>
 <section class="faq"><h2>Questions</h2><dl>{faq_html}</dl></section>
 {install_block(pack)}
 <p class="updated">Updated {pack["_updated"]}. Spotted a mistake? <a href="{REPO}/blob/main/packs/{pid}.json">Edit the {esc(pack["name"])} pack</a>.</p>
@@ -256,36 +257,77 @@ def franchise_page(pack):
     return page(title, description, f"{pid}/", body, f"og/{pid}.png", jsonld, accent(pack))
 
 
+SHELVES = [("superheroes", "Superheroes"), ("sci-fi", "Sci-fi & space"), ("fantasy", "Fantasy & adventure"),
+           ("horror", "Horror"), ("other", "More franchises")]
+# Where the hero's road stops sit on its curve (viewBox 0 0 1280 200), as in docs/brand/social-preview.html.
+ROAD = "M-20 120 C 200 50 300 160 520 100 S 840 30 960 100 S 1150 160 1320 90"
+STOPS = [(150, 93), (390, 116), (630, 86), (870, 66), (1110, 119)]
+
+
+def emblem_span(pack, prefix=""):
+    url = f"{prefix}emblems/{esc(emblem(pack))}.svg"
+    return f'<span class="emblem" style="-webkit-mask-image:url({url});mask-image:url({url})"></span>'
+
+
 def home_page(packs):
-    cards = "".join(f"""<li style="--accent:{accent(p)}"><a href="{p["id"]}/">
-<span class="emblem" style="-webkit-mask-image:url(emblems/{esc(emblem(p))}.svg);mask-image:url(emblems/{esc(emblem(p))}.svg)"></span><span class="n">{esc(p["name"])}</span>
-<span class="m">{esc(count_phrase(p))} · {esc(joined(route_names(p)))}</span></a></li>""" for p in packs)
+    shelves = []
+    for cid, label in SHELVES:
+        shelf = [p for p in packs if (p.get("category") or "other") == cid]
+        if not shelf:
+            continue
+        tiles = "".join(f"""<li style="--accent:{accent(p)}"><a href="{p["id"]}/">{emblem_span(p)}
+<span class="n">{esc(p["name"])}</span><span class="m">{esc(count_phrase(p))}</span>
+<span class="r">{esc(joined(route_names(p)))}</span></a></li>""" for p in shelf)
+        shelves.append(f'<h3>{esc(label)}</h3><ul class="tiles">{tiles}</ul>')
+
+    stops = "".join(f"""<a class="stop" href="{p["id"]}/" style="--accent:{accent(p)};left:{x / 12.8:.2f}%;top:{y / 2:.1f}%">
+{emblem_span(p)}<b>{esc(p.get("shortName") or p["name"])}</b></a>""" for p, (x, y) in zip(packs, STOPS))
+
+    titles = sum(len({(n["type"], n["tmdb"]) for n in p["nodes"]}) for p in packs)
+    debuts = sum(len(n.get("introduces", [])) for p in packs for n in p["nodes"])
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
                    f'{", ".join(names[:6])} and {len(names) - 6} more.')
+
+    features = [
+        ("chapter.jpg", "Every order, one road",
+         "Each franchise is a road, chapter by chapter, in its own colours. Switch between release order, story order "
+         "and fan favourites, and see who debuts where."),
+        ("collection.jpg", "Playlists in one click",
+         "Turn any route into a Jellyfin playlist or collection, in order, with its own cover. Drag, skip and add titles "
+         "to make your own order."),
+        ("inapp.jpg", "Right inside Jellyfin",
+         "Reads your watch history, so watched titles light up and owned ones unlock. Mark what you saw elsewhere, and "
+         "request what's missing through Seerr."),
+    ]
+    feature_html = "".join(f"""<div class="feature">
+<img src="media/{img}" alt="" width="1440" height="900" loading="lazy">
+<div><h3>{esc(h)}</h3><p>{esc(t)}</p></div></div>""" for img, h, t in features)
+
     body = f"""<main class="home">
 <section class="hero-home">
+<div class="hero-copy">
 <p class="kicker">A free Jellyfin plugin</p>
-<h1>{TAGLINE}</h1>
-<p class="lede">Doomsday lays out {len(packs)} franchises as road maps inside Jellyfin. Pick release order, story order or a fan
-favourite like the Machete order. Titles you own unlock, watched ones light up, and any route becomes a playlist.</p>
-<p><a class="button" href="#install">Install</a> <a class="button ghost" href="#franchises">Browse watch orders</a></p>
-<img class="shot" src="media/picker.jpg" alt="The Doomsday franchise picker: each franchise on a shelf with its emblem" width="1200" height="750">
+<h1><span class="wordmark">Doomsday</span><span class="sub">{TAGLINE}</span></h1>
+<p class="lede">Your franchises as road maps: release order, story order, or a fan favourite like the Machete order.
+Titles you own unlock, watched ones light up, and any route becomes a playlist.</p>
+<p class="ctas"><a class="button" href="#install">Install</a> <a class="button ghost" href="#franchises">Browse watch orders</a></p>
+<ul class="stats"><li><b>{len(packs)}</b> franchises</li><li><b>{titles}</b> films and series</li><li><b>{debuts:,}</b> character debuts</li></ul>
+</div>
+<div class="screen"><video autoplay muted loop playsinline poster="media/demo.jpg" width="720" height="405"
+aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and posters along the road">
+<source src="media/demo.mp4" type="video/mp4"></video></div>
+<div class="road">
+<svg viewBox="0 0 1280 200" preserveAspectRatio="none" aria-hidden="true"><path d="{ROAD}" class="asphalt"/><path d="{ROAD}" class="lane"/></svg>
+{stops}
+</div>
 </section>
-<section id="franchises"><h2>Watch orders</h2>
-<p>Every franchise Doomsday knows, with each watch order spelled out. Add your own by opening a pull request with a pack.</p>
-<ul class="cards">{cards}</ul></section>
-<section class="features"><h2>What it does in Jellyfin</h2>
-<ul>
-<li><strong>Road maps.</strong> Each franchise is a road, chapter by chapter, with its own colours and emblem.</li>
-<li><strong>Your progress.</strong> Reads Jellyfin's watch history; mark what you saw elsewhere.</li>
-<li><strong>Playlists and collections</strong> in route order, with their own covers.</li>
-<li><strong>Character debuts</strong> for every chapter.</li>
-<li><strong>Your own order:</strong> drag, skip and add titles.</li>
-<li><strong>Requests</strong> for missing titles through Seerr.</li>
-</ul>
-<img class="shot" src="media/chapter.jpg" alt="A chapter of the map with its character debuts" width="1200" height="750" loading="lazy">
+<section id="franchises" class="shelves"><h2>Watch orders</h2>
+<p class="intro">Every franchise Doomsday knows, with each watch order spelled out. Missing one?
+<a href="{REPO}/blob/main/CONTRIBUTING.md">Add a pack</a>.</p>
+{"".join(shelves)}
 </section>
+<section class="features">{feature_html}</section>
 {install_block()}
 </main>"""
     jsonld = [
