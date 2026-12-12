@@ -269,6 +269,13 @@ def emblem_span(pack, prefix=""):
     return f'<span class="emblem" style="-webkit-mask-image:url({url});mask-image:url({url})"></span>'
 
 
+def totals(packs):
+    """Distinct films and series, and character debuts, across every pack."""
+    titles = sum(len({(n["type"], n["tmdb"]) for n in p["nodes"]}) for p in packs)
+    debuts = sum(len(n.get("introduces", [])) for p in packs for n in p["nodes"])
+    return titles, debuts
+
+
 def home_page(packs):
     shelves = []
     for cid, label in SHELVES:
@@ -283,8 +290,7 @@ def home_page(packs):
     stops = "".join(f"""<a class="stop" href="{p["id"]}/" style="--accent:{accent(p)};left:{x / 12.8:.2f}%;top:{y / 2:.1f}%">
 {emblem_span(p)}<b>{esc(p.get("shortName") or p["name"])}</b></a>""" for p, (x, y) in zip(packs, STOPS))
 
-    titles = sum(len({(n["type"], n["tmdb"]) for n in p["nodes"]}) for p in packs)
-    debuts = sum(len(n.get("introduces", [])) for p in packs for n in p["nodes"])
+    titles, debuts = totals(packs)
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
                    f'{", ".join(names[:6])} and {len(names) - 6} more.')
@@ -367,6 +373,17 @@ html,body {{ margin:0; width:1200px; height:630px; overflow:hidden; background:#
 <div class="b"><i></i>Doomsday for Jellyfin</div></div>"""
 
 
+def stats_json(packs):
+    """Headline numbers for other sites to show, such as the portfolio at tjklint.com."""
+    titles, debuts = totals(packs)
+    return json.dumps({
+        "franchises": len(packs),
+        "titles": titles,
+        "debuts": debuts,
+        "names": [p["name"] for p in packs],
+    }, indent=2, ensure_ascii=False) + "\n"
+
+
 def llms_txt(packs):
     lines = [f"# Doomsday", "",
              f"> {TAGLINE}. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 12.4+) that shows franchise "
@@ -409,6 +426,7 @@ def main():
         (out / p["id"] / "index.html").write_text(franchise_page(p))
         (out / "og" / f'{p["id"]}.html').write_text(og_html(p))
     (out / "llms.txt").write_text(llms_txt(packs))
+    (out / "stats.json").write_text(stats_json(packs))
     (out / "sitemap.xml").write_text(sitemap(packs))
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     (out / ".nojekyll").write_text("")
