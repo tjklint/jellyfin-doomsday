@@ -19,6 +19,9 @@ public sealed class SeerrClient
     private static readonly TimeSpan StatusTtl = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan UserTtl = TimeSpan.FromMinutes(10);
 
+    // Short, so someone the admin just imported into Seerr can request within a minute.
+    private static readonly TimeSpan NoUserTtl = TimeSpan.FromMinutes(1);
+
     private readonly IHttpClientFactory _http;
     private readonly ILogger<SeerrClient> _logger;
     private readonly ConcurrentDictionary<Guid, (int? Id, DateTime At)> _users = new();
@@ -191,7 +194,7 @@ public sealed class SeerrClient
 
     private async Task<int?> SeerrUserAsync(Guid jellyfinUserId, CancellationToken ct)
     {
-        if (_users.TryGetValue(jellyfinUserId, out var cached) && DateTime.UtcNow - cached.At < UserTtl)
+        if (_users.TryGetValue(jellyfinUserId, out var cached) && DateTime.UtcNow - cached.At < (cached.Id is null ? NoUserTtl : UserTtl))
         {
             return cached.Id;
         }
