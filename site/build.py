@@ -269,6 +269,13 @@ def emblem_span(pack, prefix=""):
     return f'<span class="emblem" style="-webkit-mask-image:url({url});mask-image:url({url})"></span>'
 
 
+def totals(packs):
+    """Distinct films and series, and character debuts, across every pack."""
+    titles = sum(len({(n["type"], n["tmdb"]) for n in p["nodes"]}) for p in packs)
+    debuts = sum(len(n.get("introduces", [])) for p in packs for n in p["nodes"])
+    return titles, debuts
+
+
 def home_page(packs):
     shelves = []
     for cid, label in SHELVES:
@@ -283,8 +290,7 @@ def home_page(packs):
     stops = "".join(f"""<a class="stop" href="{p["id"]}/" style="--accent:{accent(p)};left:{x / 12.8:.2f}%;top:{y / 2:.1f}%">
 {emblem_span(p)}<b>{esc(p.get("shortName") or p["name"])}</b></a>""" for p, (x, y) in zip(packs, STOPS))
 
-    titles = sum(len({(n["type"], n["tmdb"]) for n in p["nodes"]}) for p in packs)
-    debuts = sum(len(n.get("introduces", [])) for p in packs for n in p["nodes"])
+    titles, debuts = totals(packs)
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
                    f'{", ".join(names[:6])} and {len(names) - 6} more.')
