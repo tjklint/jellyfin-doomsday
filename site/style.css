@@ -29,6 +29,8 @@ code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
 main { max-width: 1120px; margin: 0 auto; padding: 8px 16px 48px; }
 .kicker { color: var(--accent); letter-spacing: .3em; font-size: 18px; margin: 0 0 10px; }
 .kicker a { text-decoration: none; }
+.fresh { margin: 0 0 -6px; color: var(--muted); font-size: 15px; }
+.fresh em { color: var(--soft); font-style: normal; }
 .lede { font-size: clamp(18px, 2.3vw, 21px); color: var(--soft); max-width: 44em; }
 .m { color: var(--muted); font-size: .9em; }
 .button { display: inline-block; text-decoration: none; background: var(--accent); color: #fff; padding: 11px 22px; border-radius: 8px; font-size: 20px; letter-spacing: .1em; margin: 4px 8px 4px 0; transition: filter .15s, transform .15s; }

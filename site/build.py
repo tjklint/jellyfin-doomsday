@@ -62,6 +62,18 @@ def counts(pack):
     return films, shows
 
 
+def long_date(iso):
+    """2026-12-18 -> December 18, 2026."""
+    d = datetime.date.fromisoformat(iso)
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def newest(pack):
+    """The last title in release order: what the pack is up to date with."""
+    last = pack["routes"]["release"]["keys"][-1]
+    return next(n for n in pack["nodes"] if n["key"] == last)
+
+
 def plural(n, word):
     return f"{n} {word}" + ("" if n == 1 else "s")
 
@@ -171,9 +183,10 @@ def franchise_page(pack):
     nodes = {n["key"]: n for n in pack["nodes"]}
     names = route_names(pack)
     films, shows = counts(pack)
-    title = f'{pack["name"]} watch order: {joined(n.lower() if n in ("Release order", "Chronological") else n for n in names)}'
+    year = pack["_updated"][:4]  # the year this guide was last updated
+    title = f'{pack["name"]} watch order ({year}): {joined(n.lower() if n in ("Release order", "Chronological") else n for n in names)}'
     if len(title) > 70:
-        title = f'{pack["name"]} watch order: every film and series in order'
+        title = f'{pack["name"]} watch order ({year}): every film and series'
     description = (f'Every {pack["name"]} film and series in order: {joined(n.lower() for n in names)}. '
                    f'{count_phrase(pack).capitalize()}, with where each character first appears.')
 
@@ -237,6 +250,7 @@ def franchise_page(pack):
 <div><p class="kicker"><a href="../#franchises">Watch orders</a></p>
 <h1>{esc(pack["name"])} watch order</h1></div>
 </div>
+<p class="fresh">Up to date with <em>{esc(node_label(newest(pack)))}</em>. Updated <time datetime="{pack["_updated"]}">{long_date(pack["_updated"])}</time>.</p>
 <p class="lede">{answer(pack, nodes)}</p>
 {finale}
 <nav class="routes">{"".join(f'<a href="#{esc(rid)}">{esc(r["name"])}</a>' for rid, r in pack["routes"].items())}<a href="#debuts">Character debuts</a></nav>
@@ -248,6 +262,8 @@ def franchise_page(pack):
 </main>"""
 
     jsonld = lists + [
+        {"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": f"{SITE}/{pid}/",
+         "dateModified": pack["_updated"], "about": {"@type": "CreativeWorkSeries", "name": pack["name"]}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Doomsday", "item": f"{SITE}/"},
             {"@type": "ListItem", "position": 2, "name": f'{pack["name"]} watch order', "item": f"{SITE}/{pid}/"}]},
