@@ -320,6 +320,11 @@ def home_page(packs):
 {emblem_span(p)}<b>{esc(p.get("shortName") or p["name"])}</b></a>""" for p, (x, y) in zip(packs, STOPS))
 
     titles, debuts = totals(packs)
+    recent = "".join(
+        f'<a href="{p["id"]}/" style="--accent:{accent(p)}">{esc(p["name"])} '
+        f'<time datetime="{p["_updated"]}">{datetime.date.fromisoformat(p["_updated"]):%b} '
+        f'{datetime.date.fromisoformat(p["_updated"]).day}</time></a>'
+        for p in sorted(packs, key=lambda p: p["_updated"], reverse=True)[:4])
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
                    f'{", ".join(names[:6])} and {len(names) - 6} more.')
@@ -360,6 +365,7 @@ aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and po
 <section id="franchises" class="shelves"><h2>Watch orders</h2>
 <p class="intro">Every franchise Doomsday knows, with each watch order spelled out. Missing one?
 <a href="{REPO}/blob/main/CONTRIBUTING.md">Add a pack</a>.</p>
+<p class="recent"><span>Recently updated</span>{recent}</p>
 {"".join(shelves)}
 </section>
 <section class="features">{feature_html}</section>
