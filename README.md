@@ -4,7 +4,7 @@
 
 **Franchise watch orders for Jellyfin: the MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.**
 
-[Browse the watch orders](https://tjklint.github.io/jellyfin-doomsday/)
+[Browse the watch orders](https://tjklint.com/jellyfin-doomsday/)
 
 <img src="docs/media/demo.gif" alt="Scrolling the Doomsday map: hero, countdown, Phase One chapter, posters along the road" width="720">
 

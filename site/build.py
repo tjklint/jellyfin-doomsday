@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://tjklint.github.io/jellyfin-doomsday"
+SITE = "https://tjklint.com/jellyfin-doomsday"
 REPO = "https://github.com/tjklint/jellyfin-doomsday"
 MANIFEST = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json"
 TAGLINE = "Franchise watch orders for Jellyfin"
