@@ -18,11 +18,12 @@
 
 ## What you get
 
-- **Road maps** for 15 franchises: the MCU, the DCEU, Star Wars, Star Trek, Middle-earth, X-Men, Jurassic Park, The Conjuring and more from the community.
+- **Road maps** for 17 franchises: the MCU, the DCEU, Star Wars, Star Trek, Middle-earth, X-Men, Jurassic Park, The Conjuring and more from the community.
 - **Real watch orders:** release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
 - **Your progress** from Jellyfin's watch history, and you can mark titles you saw elsewhere.
 - **Character debuts** for every chapter.
 - **Playlists and collections** in route order, with their own covers.
+- **Requests through Seerr** for what you're missing, if your admin connects it.
 - **Your own order:** drag, skip and add titles.
 - **A countdown** to *Avengers: Doomsday*.
 
