@@ -2,7 +2,9 @@
 
 # DOOMSDAY
 
-**Your franchises as road maps in Jellyfin: the MCU, Star Wars, Star Trek, Middle-earth, X-Men & many more community-led ones, counting down to *Avengers: Doomsday*.**
+**Franchise watch orders for Jellyfin: the MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.**
+
+[Browse the watch orders](https://tjklint.github.io/jellyfin-doomsday/)
 
 <img src="docs/media/demo.gif" alt="Scrolling the Doomsday map: hero, countdown, Phase One chapter, posters along the road" width="720">
 
@@ -16,7 +18,7 @@
 
 ## What you get
 
-- **Road maps** for 13 franchises: the MCU, the DCEU, Star Wars, Star Trek, Middle-earth, X-Men, Transformers and more from the community.
+- **Road maps** for 15 franchises: the MCU, the DCEU, Star Wars, Star Trek, Middle-earth, X-Men, Jurassic Park, The Conjuring and more from the community.
 - **Real watch orders:** release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
 - **Your progress** from Jellyfin's watch history, and you can mark titles you saw elsewhere.
 - **Character debuts** for every chapter.
