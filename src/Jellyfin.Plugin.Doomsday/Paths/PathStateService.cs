@@ -284,6 +284,12 @@ public sealed class PathStateService
     private NodeState SeriesState(User user, PathNode node, Series series)
     {
         var episodes = GetEpisodes(user, node, series).ToList<BaseItem>();
+        if (episodes.Count == 0)
+        {
+            // The show is here but none of this node's seasons are, so it's missing like any other title:
+            // no item, so it isn't counted as owned and doesn't link to the show.
+            return ToState(node, NodeStatus.Missing, null, null);
+        }
 
         var data = episodes.Count > 0 ? _userDataManager.GetUserDataBatch(episodes, user) : [];
         var watched = 0;
