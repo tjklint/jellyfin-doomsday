@@ -10,6 +10,10 @@ on:
   pull_request:
     paths: [packs/**, site/**, .github/workflows/site.yml]
   workflow_dispatch:
+  # Daily, so "Coming next" turns into "Out now" on release day. The build is deterministic,
+  # so a day with nothing new pushes nothing.
+  schedule:
+    - cron: "17 6 * * *"
 
 concurrency:
   group: site-${{ github.ref }}
