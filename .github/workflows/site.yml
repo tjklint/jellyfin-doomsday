@@ -1,7 +1,7 @@
 name: site
 
 # Builds the website (site/build.sh) and publishes it to the gh-pages branch, which GitHub Pages
-# serves at https://tjklint.github.io/jellyfin-doomsday/. The release workflow keeps manifest.json
+# serves at https://tjklint.com/jellyfin-doomsday/. The release workflow keeps manifest.json
 # on the same branch, so this leaves that file alone.
 on:
   push:

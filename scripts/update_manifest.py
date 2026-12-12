@@ -16,8 +16,8 @@ GUID = "81b22e4d-41fe-45f9-a86b-3600b32c8bd4"
 TARGET_ABI = "12.4.0.0"  # The Jellyfin.Controller version the plugin is built against.
 # Jellyfin downloads this when installing and shows it on the plugin's card in the dashboard.
 IMAGE_URL = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/main/docs/media/plugin-card.jpg"
-DESCRIPTION = "The MCU as a road map of watch orders, with native playlists and a countdown to Avengers: Doomsday."
-OVERVIEW = "Walk the MCU as a map. Owned titles unlock, watched ones light up, and any route becomes a playlist."
+DESCRIPTION = "Franchise watch orders as road maps: the MCU, Star Wars, Star Trek, Middle-earth and more, with native playlists."
+OVERVIEW = "Walk your franchises as a map. Owned titles unlock, watched ones light up, and any route becomes a playlist."
 
 
 def main() -> None:
