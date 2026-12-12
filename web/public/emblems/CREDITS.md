@@ -15,3 +15,4 @@
 - `skull-crack`: [skull-crack](https://game-icons.net/1x1/lorc/skull-crack.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `steelwing-emblem`: [steelwing-emblem](https://game-icons.net/1x1/lorc/steelwing-emblem.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `mecha-mask`: [mecha-mask](https://game-icons.net/1x1/delapouite/mecha-mask.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `holy-water`: [holy-water](https://game-icons.net/1x1/delapouite/holy-water.html) by udelapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
