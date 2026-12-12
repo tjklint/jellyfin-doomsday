@@ -249,10 +249,6 @@
           "actor": "Isabella Sermon"
         },
         {
-          "name": "Charlotte Lockwood",
-          "actor": "Isabella Sermon"
-        },
-        {
           "name": "Iris",
           "actor": "Geraldine Chaplin"
         },
@@ -298,6 +294,10 @@
         {
           "name": "Rainn Delacourt",
           "actor": "Scott Haze"
+        },
+        {
+          "name": "Charlotte Lockwood",
+          "actor": "Elva Trill"
         }
       ]
     },
