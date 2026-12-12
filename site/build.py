@@ -226,10 +226,21 @@ def franchise_page(pack):
                                for c in n["introduces"])
             debuts.append(f'<dt>{esc(node_label(n))}</dt><dd>{people}</dd>')
 
-    finale = ""
+    finale, upcoming = "", None
     if pack.get("finale"):
         f = pack["finale"]
-        finale = f'<p class="next">Coming next: <strong>{esc(f["title"])}</strong>, {esc(f.get("releaseDate", ""))}.</p>'
+        when = f.get("releaseDate")
+        where = "streaming from" if f.get("streaming") else "in theaters"
+        if not when:
+            finale = f'<p class="next">Coming next: <strong>{esc(f["title"])}</strong>.</p>'
+        elif datetime.date.fromisoformat(when) > datetime.date.today():
+            finale = (f'<p class="next">Coming next: <strong>{esc(f["title"])}</strong>, {where} '
+                      f'<time datetime="{esc(when)}">{long_date(when)}</time>.</p>')
+            upcoming = (f'What is the next {pack["name"]} release?',
+                        f'{f["title"]}, {where} {long_date(when)}. Doomsday already has it at the end of the road.')
+        else:
+            finale = (f'<p class="next">Out now: <strong>{esc(f["title"])}</strong>, released '
+                      f'<time datetime="{esc(when)}">{long_date(when)}</time>.</p>')
 
     chrono = pack["routes"].get("chronological")
     faq = [
@@ -242,6 +253,8 @@ def franchise_page(pack):
          'Install the free Doomsday plugin from its plugin repository. It shows each watch order as a road map '
          'and turns any route into a Jellyfin playlist.'),
     ]
+    if upcoming:
+        faq.insert(1, upcoming)
     faq_html = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)
 
     body = f"""<main class="franchise">
