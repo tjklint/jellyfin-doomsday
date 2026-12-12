@@ -81,6 +81,26 @@ export interface NodeState {
   Introduces?: Character[];
 }
 
+/** Where a missing title stands in Seerr for the signed-in user. */
+export type SeerrState =
+  | 'Off'
+  | 'NoAccount'
+  | 'Unknown'
+  | 'None'
+  | 'Pending'
+  | 'Processing'
+  | 'Partial'
+  | 'Available'
+  | 'Blocked'
+  | 'Refused'
+  | 'Error';
+
+export interface SeerrStatus {
+  State: SeerrState;
+  /** Seerr's own message, when it said no or couldn't be reached. */
+  Message?: string;
+}
+
 export interface Character {
   Name: string;
   Actor: string;

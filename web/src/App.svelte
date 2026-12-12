@@ -41,6 +41,7 @@
   let routeId = $state(readRoute());
   let path = $state<PathState | null>(null);
   let selected = $state<NodeState | null>(null);
+  let canRequest = $state(false);
   let ordering = $state(false);
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
@@ -140,6 +141,8 @@
     packs = all;
     if (!packs.length) throw new Error('No path packs are installed.');
     owned = choice.Owned ?? {};
+    // Requests only show up when an admin connected Seerr; a failed check just hides them.
+    api.me(token).then((me) => (canRequest = me.CanRequest === true), () => (canRequest = false));
     let migrated = false;
     if (choice.Chosen?.length) {
       chosen = choice.Chosen;
@@ -219,6 +222,18 @@
     path = await api.route(session!.token, packId, routeId);
     selected = path.Nodes.find((n) => n.Key === key) ?? null;
   }
+
+  // Seerr lookups for the open card, when the server has Seerr set up.
+  const requests = $derived.by(() => {
+    if (!canRequest || !selected) return undefined;
+    const token = session!.token;
+    const pack = packId;
+    const key = selected.Key;
+    return {
+      status: () => api.requestStatus(token, pack, key),
+      request: () => api.requestTitle(token, pack, key),
+    };
+  });
 
   async function pickRoute(id: string) {
     routeId = id;
@@ -348,7 +363,7 @@
     {/if}
 
     {#if selected}
-      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} />
+      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} {requests} />
     {/if}
   {/if}
 </div>
