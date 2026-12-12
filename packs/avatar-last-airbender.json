@@ -64,10 +64,6 @@
           "actor": "André Sogliuzzo"
         },
         {
-          "name": "Hakoda",
-          "actor": "André Sogliuzzo"
-        },
-        {
           "name": "Admiral Zhao",
           "actor": "Jason Isaacs"
         },
@@ -137,6 +133,10 @@
         {
           "name": "Long Feng",
           "actor": "Clancy Brown"
+        },
+        {
+          "name": "Hakoda",
+          "actor": "André Sogliuzzo"
         }
       ]
     },
@@ -362,6 +362,10 @@
         {
           "name": "Ming-Hua",
           "actor": "Grey DeLisle"
+        },
+        {
+          "name": "Baatar Jr.",
+          "actor": "Todd Haberkorn"
         }
       ]
     },
@@ -381,10 +385,6 @@
         {
           "name": "Prince Wu",
           "actor": "Sunil Malhotra"
-        },
-        {
-          "name": "Baatar Jr.",
-          "actor": "Todd Haberkorn"
         }
       ]
     },
