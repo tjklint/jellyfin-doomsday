@@ -6,6 +6,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.3.0.0",
+        "changelog": "Request missing titles through Seerr, and a new franchise: Fast & Furious.\n\n### Added\n- **Requests through Seerr.** A title you don't have now has a **Request** button on its card. Requests go through as you, so your own Seerr permissions, quota and approval rules apply. The card then shows where the title stands: waiting for approval, approved, or already in Seerr and waiting for Jellyfin's next scan. For a show, only the seasons on that stop are requested. Seerr is the successor to Overseerr and Jellyseerr. (#107, #110, thanks @NerdButler for asking in #100)\n- **Fast & Furious.** All eleven films from *The Fast and the Furious* (2001) to *Fast X* (2023), with 54 character debuts and a countdown to *Fast Forever*. Two routes: *Release order* and *Chronological*, which moves *Tokyo Drift* to after *Fast & Furious 6* (#108, thanks @NerdButler).\n\n![Requesting Iron Man 2 from its card](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.3.0/seerr-request.jpg)\n\n![Fast & Furious's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.3.0/fast-and-furious.jpg)\n\n### Changed\n- A title card now closes from the \u00d7 in its corner, so its buttons fit on one row (#109).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.\n\nTo turn on requests, open Doomsday's settings and fill in **Seerr URL** (as Jellyfin reaches it, e.g. `http://seerr:5055`) and **API key** (in Seerr under *Settings \u2192 General*). The key stays on your server; browsers never see it.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.3.0/doomsday_2.3.0.0.zip",
+        "checksum": "8b4da598ffcb86f73a38695c75facfac",
+        "timestamp": "2026-12-12T21:45:24Z"
+      },
+      {
         "version": "2.2.3.0",
         "changelog": "Two new franchises: the Conjuring Universe and Jurassic Park.\n\n### Added\n- **The Conjuring Universe.** All ten films from *The Conjuring* (2013) to *Last Rites* (2025), with 40 character debuts and a countdown to *First Communion*. Three routes:\n  - *Release order*\n  - *Chronological*, starting at Valak's abbey in 1952 with *The Nun*\n  - *The Warren files*: just the four mainline Conjuring films\n\n  (#92, thanks @Farsen976)\n- **Jurassic Park.** All seven films, the short *Battle at Big Rock*, and every season of *Camp Cretaceous* and *Chaos Theory*, with 78 character debuts. Two routes: *Release order* and *Chronological* (#94, thanks @silasmcnutt).\n\n![The Conjuring's chronological route](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.3/conjuring.jpg)\n\n![Jurassic Park's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.3/jurassic-park.jpg)\n\n### Fixed\n- Charlotte Lockwood now debuts in *Jurassic World Dominion*, where she's first played on screen (#96).\n- `scripts/emblem.sh` now capitalises artist credits on macOS too (#95).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
         "targetAbi": "12.4.0.0",
@@ -134,8 +142,8 @@
         "timestamp": "2026-12-07T01:36:30Z"
       }
     ],
-    "description": "The MCU as a road map of watch orders, with native playlists and a countdown to Avengers: Doomsday.",
-    "overview": "Walk the MCU as a map. Owned titles unlock, watched ones light up, and any route becomes a playlist.",
+    "description": "Franchise watch orders as road maps: the MCU, Star Wars, Star Trek, Middle-earth and more, with native playlists.",
+    "overview": "Walk your franchises as a map. Owned titles unlock, watched ones light up, and any route becomes a playlist.",
     "imageUrl": "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/main/docs/media/plugin-card.jpg"
   }
 ]
