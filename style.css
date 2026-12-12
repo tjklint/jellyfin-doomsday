@@ -29,6 +29,8 @@ code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
 main { max-width: 1120px; margin: 0 auto; padding: 8px 16px 48px; }
 .kicker { color: var(--accent); letter-spacing: .3em; font-size: 18px; margin: 0 0 10px; }
 .kicker a { text-decoration: none; }
+.fresh { margin: 0 0 -6px; color: var(--muted); font-size: 15px; }
+.fresh em { color: var(--soft); font-style: normal; }
 .lede { font-size: clamp(18px, 2.3vw, 21px); color: var(--soft); max-width: 44em; }
 .m { color: var(--muted); font-size: .9em; }
 .button { display: inline-block; text-decoration: none; background: var(--accent); color: #fff; padding: 11px 22px; border-radius: 8px; font-size: 20px; letter-spacing: .1em; margin: 4px 8px 4px 0; transition: filter .15s, transform .15s; }
@@ -70,6 +72,12 @@ main { max-width: 1120px; margin: 0 auto; padding: 8px 16px 48px; }
 
 .shelves .intro { color: var(--soft); margin: 0 0 8px; }
 .shelves h3 { color: var(--muted); font-size: 18px; letter-spacing: .24em; margin: 36px 0 14px; }
+.recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 28px; font-size: 14px; }
+.recent span { color: var(--muted); margin-right: 4px; }
+.recent a { padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); text-decoration: none; }
+.recent a:hover { border-color: var(--accent); }
+.recent time { color: var(--muted); margin-left: 4px; }
 .tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
 .tiles a { position: relative; display: flex; flex-direction: column; height: 100%; padding: 22px 18px 18px; text-decoration: none; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), var(--panel);
