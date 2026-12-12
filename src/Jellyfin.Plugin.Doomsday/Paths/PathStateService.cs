@@ -109,7 +109,7 @@ public sealed class PathStateService
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
-                Series series => SeriesState(user, node, series) with { Art = ArtworkOf(series) },
+                Series series => SeriesState(user, node, series),
                 _ => MovieState(node, item, movieData) with { Art = ArtworkOf(item) },
             });
         }
@@ -284,6 +284,12 @@ public sealed class PathStateService
     private NodeState SeriesState(User user, PathNode node, Series series)
     {
         var episodes = GetEpisodes(user, node, series).ToList<BaseItem>();
+        if (episodes.Count == 0)
+        {
+            // The show is here but none of this node's seasons are, so it's missing like any other title:
+            // no item, so it isn't counted as owned and doesn't link to the show.
+            return ToState(node, NodeStatus.Missing, null, null);
+        }
 
         var data = episodes.Count > 0 ? _userDataManager.GetUserDataBatch(episodes, user) : [];
         var watched = 0;
@@ -298,7 +304,7 @@ public sealed class PathStateService
         }
 
         var status = StatusRules.ForSeasons(episodes.Count, watched, resume);
-        return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count));
+        return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count)) with { Art = ArtworkOf(series) };
     }
 
     /// <summary>
