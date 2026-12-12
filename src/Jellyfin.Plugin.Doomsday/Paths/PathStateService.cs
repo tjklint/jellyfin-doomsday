@@ -109,7 +109,7 @@ public sealed class PathStateService
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
-                Series series => SeriesState(user, node, series) with { Art = ArtworkOf(series) },
+                Series series => SeriesState(user, node, series),
                 _ => MovieState(node, item, movieData) with { Art = ArtworkOf(item) },
             });
         }
@@ -298,7 +298,7 @@ public sealed class PathStateService
         }
 
         var status = StatusRules.ForSeasons(episodes.Count, watched, resume);
-        return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count));
+        return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count)) with { Art = ArtworkOf(series) };
     }
 
     /// <summary>
