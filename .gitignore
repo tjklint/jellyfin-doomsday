@@ -26,3 +26,4 @@ src/Jellyfin.Plugin.Doomsday/Web/
 
 # Rendered by scripts/covers.sh (CI does it before every build)
 src/Jellyfin.Plugin.Doomsday/Covers/*.jpg
+_site/
