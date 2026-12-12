@@ -373,6 +373,17 @@ html,body {{ margin:0; width:1200px; height:630px; overflow:hidden; background:#
 <div class="b"><i></i>Doomsday for Jellyfin</div></div>"""
 
 
+def stats_json(packs):
+    """Headline numbers for other sites to show, such as the portfolio at tjklint.com."""
+    titles, debuts = totals(packs)
+    return json.dumps({
+        "franchises": len(packs),
+        "titles": titles,
+        "debuts": debuts,
+        "names": [p["name"] for p in packs],
+    }, indent=2, ensure_ascii=False) + "\n"
+
+
 def llms_txt(packs):
     lines = [f"# Doomsday", "",
              f"> {TAGLINE}. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 12.4+) that shows franchise "
@@ -415,6 +426,7 @@ def main():
         (out / p["id"] / "index.html").write_text(franchise_page(p))
         (out / "og" / f'{p["id"]}.html').write_text(og_html(p))
     (out / "llms.txt").write_text(llms_txt(packs))
+    (out / "stats.json").write_text(stats_json(packs))
     (out / "sitemap.xml").write_text(sitemap(packs))
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     (out / ".nojekyll").write_text("")
