@@ -6,6 +6,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.2.3.0",
+        "changelog": "Two new franchises: the Conjuring Universe and Jurassic Park.\n\n### Added\n- **The Conjuring Universe.** All ten films from *The Conjuring* (2013) to *Last Rites* (2025), with 40 character debuts and a countdown to *First Communion*. Three routes:\n  - *Release order*\n  - *Chronological*, starting at Valak's abbey in 1952 with *The Nun*\n  - *The Warren files*: just the four mainline Conjuring films\n\n  (#92, thanks @Farsen976)\n- **Jurassic Park.** All seven films, the short *Battle at Big Rock*, and every season of *Camp Cretaceous* and *Chaos Theory*, with 78 character debuts. Two routes: *Release order* and *Chronological* (#94, thanks @silasmcnutt).\n\n![The Conjuring's chronological route](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.3/conjuring.jpg)\n\n![Jurassic Park's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.3/jurassic-park.jpg)\n\n### Fixed\n- Charlotte Lockwood now debuts in *Jurassic World Dominion*, where she's first played on screen (#96).\n- `scripts/emblem.sh` now capitalises artist credits on macOS too (#95).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.3/doomsday_2.2.3.0.zip",
+        "checksum": "db8d051145869b523b71512ddfadb91b",
+        "timestamp": "2026-12-12T05:23:14Z"
+      },
+      {
         "version": "2.2.2.0",
         "changelog": "Two new franchises: the DC Extended Universe and Transformers.\n\n### Added\n- **DC Extended Universe.** All fifteen films, *Zack Snyder's Justice League* and *Peacemaker* season 1, 2013 to 2023, with 101 character debuts. Three routes:\n  - *Release order*\n  - *Chronological*, starting with Diana in 1918 and using the theatrical *Justice League*\n  - *Snyderverse*: *Man of Steel*, *Batman v Superman* and the Snyder cut\n  \n  (#89)\n- **Transformers.** The seven live-action films plus *Transformers One*, with 68 character debuts. Two routes: *Release order*, and *Chronological*, which starts on Cybertron and goes through *Bumblebee* and *Rise of the Beasts* before the 2007 film (#88).\n\n![The DCEU's chronological route](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.2/dceu.jpg)\n\n![Transformers' first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.2.2/transformers.jpg)\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
         "targetAbi": "12.4.0.0",
