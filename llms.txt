@@ -1,6 +1,6 @@
 # Doomsday
 
-> Franchise watch orders for Jellyfin. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10+) that shows franchise watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist.
+> Franchise watch orders for Jellyfin. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10, 10.11 and 12.4+) that shows franchise watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist.
 
 Install: in Jellyfin, Dashboard → Plugins → Repositories, add https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json, then install Doomsday from the catalog.
 Source: https://github.com/tjklint/jellyfin-doomsday
