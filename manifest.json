@@ -6,6 +6,30 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.4.0.12",
+        "changelog": "Doomsday now runs on Jellyfin 10.10 and 10.11, as well as 12.x.\n\n### Added\n- **Jellyfin 10.10 and 10.11.** Each release now has one build per Jellyfin line, and Jellyfin installs the one made for your server. The versions end in the line they're for: `2.4.0.10` for 10.10, `2.4.0.11` for 10.11 and `2.4.0.12` for 12.x. Everything works the same on all three: the map, watch progress, your own orders, playlists, collections and requests (#112). This also fixes Doomsday missing from the catalog on 10.11 (#115, thanks @dullsafteypin for reporting it).\n\n### Upgrade\n- **Jellyfin 12.x:** update **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.\n- **Jellyfin 10.10 or 10.11:** in *Dashboard \u2192 Plugins \u2192 Repositories*, add `https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json`, then install **Doomsday** from the catalog and restart Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.0/doomsday_2.4.0.12.zip",
+        "checksum": "8d9f0cf6c27d3b36a1553561cf46715e",
+        "timestamp": "2026-12-14T16:05:41Z"
+      },
+      {
+        "version": "2.4.0.11",
+        "changelog": "Doomsday now runs on Jellyfin 10.10 and 10.11, as well as 12.x.\n\n### Added\n- **Jellyfin 10.10 and 10.11.** Each release now has one build per Jellyfin line, and Jellyfin installs the one made for your server. The versions end in the line they're for: `2.4.0.10` for 10.10, `2.4.0.11` for 10.11 and `2.4.0.12` for 12.x. Everything works the same on all three: the map, watch progress, your own orders, playlists, collections and requests (#112). This also fixes Doomsday missing from the catalog on 10.11 (#115, thanks @dullsafteypin for reporting it).\n\n### Upgrade\n- **Jellyfin 12.x:** update **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.\n- **Jellyfin 10.10 or 10.11:** in *Dashboard \u2192 Plugins \u2192 Repositories*, add `https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json`, then install **Doomsday** from the catalog and restart Jellyfin.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.0/doomsday_2.4.0.11.zip",
+        "checksum": "97785b1de50fc78e5e1d43849946aada",
+        "timestamp": "2026-12-14T16:05:41Z"
+      },
+      {
+        "version": "2.4.0.10",
+        "changelog": "Doomsday now runs on Jellyfin 10.10 and 10.11, as well as 12.x.\n\n### Added\n- **Jellyfin 10.10 and 10.11.** Each release now has one build per Jellyfin line, and Jellyfin installs the one made for your server. The versions end in the line they're for: `2.4.0.10` for 10.10, `2.4.0.11` for 10.11 and `2.4.0.12` for 12.x. Everything works the same on all three: the map, watch progress, your own orders, playlists, collections and requests (#112). This also fixes Doomsday missing from the catalog on 10.11 (#115, thanks @dullsafteypin for reporting it).\n\n### Upgrade\n- **Jellyfin 12.x:** update **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.\n- **Jellyfin 10.10 or 10.11:** in *Dashboard \u2192 Plugins \u2192 Repositories*, add `https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json`, then install **Doomsday** from the catalog and restart Jellyfin.",
+        "targetAbi": "10.10.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.0/doomsday_2.4.0.10.zip",
+        "checksum": "99f097fa03df8bd248e14830f63c84f2",
+        "timestamp": "2026-12-14T16:05:41Z"
+      },
+      {
         "version": "2.3.0.0",
         "changelog": "Request missing titles through Seerr, and a new franchise: Fast & Furious.\n\n### Added\n- **Requests through Seerr.** A title you don't have now has a **Request** button on its card. Requests go through as you, so your own Seerr permissions, quota and approval rules apply. The card then shows where the title stands: waiting for approval, approved, or already in Seerr and waiting for Jellyfin's next scan. For a show, only the seasons on that stop are requested. Seerr is the successor to Overseerr and Jellyseerr. (#107, #110, thanks @NerdButler for asking in #100)\n- **Fast & Furious.** All eleven films from *The Fast and the Furious* (2001) to *Fast X* (2023), with 54 character debuts and a countdown to *Fast Forever*. Two routes: *Release order* and *Chronological*, which moves *Tokyo Drift* to after *Fast & Furious 6* (#108, thanks @NerdButler).\n\n![Requesting Iron Man 2 from its card](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.3.0/seerr-request.jpg)\n\n![Fast & Furious's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.3.0/fast-and-furious.jpg)\n\n### Changed\n- A title card now closes from the \u00d7 in its corner, so its buttons fit on one row (#109).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.\n\nTo turn on requests, open Doomsday's settings and fill in **Seerr URL** (as Jellyfin reaches it, e.g. `http://seerr:5055`) and **API key** (in Seerr under *Settings \u2192 General*). The key stays on your server; browsers never see it.",
         "targetAbi": "12.4.0.0",
