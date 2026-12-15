@@ -6,6 +6,30 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.4.1.12",
+        "changelog": "A new franchise: John Wick.\n\n### Added\n- **John Wick.** The four Keanu Reeves films, *The Continental* and *Ballerina*, from 2014 to 2025, with 61 character debuts. Three routes:\n  - *Release order*\n  - *Chronological*, starting in 1970s New York with *The Continental*, with *Ballerina* between *Chapter 3* and *Chapter 4*\n  - *Wick saga*: just the four films\n\n  (#116, thanks @NerdButler)\n\n![John Wick's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.1/john-wick.jpg)\n\n### Fixed\n- The site no longer says \"The The\" before a route whose name already starts with \"The\", as on the James Bond page (#118, thanks @NerdButler for spotting it).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.1/doomsday_2.4.1.12.zip",
+        "checksum": "4e241f463adced2d3cfb3c892cdcd39a",
+        "timestamp": "2026-12-15T13:27:21Z"
+      },
+      {
+        "version": "2.4.1.11",
+        "changelog": "A new franchise: John Wick.\n\n### Added\n- **John Wick.** The four Keanu Reeves films, *The Continental* and *Ballerina*, from 2014 to 2025, with 61 character debuts. Three routes:\n  - *Release order*\n  - *Chronological*, starting in 1970s New York with *The Continental*, with *Ballerina* between *Chapter 3* and *Chapter 4*\n  - *Wick saga*: just the four films\n\n  (#116, thanks @NerdButler)\n\n![John Wick's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.1/john-wick.jpg)\n\n### Fixed\n- The site no longer says \"The The\" before a route whose name already starts with \"The\", as on the James Bond page (#118, thanks @NerdButler for spotting it).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.1/doomsday_2.4.1.11.zip",
+        "checksum": "a08f331f1b75621dce00b6d2770aa506",
+        "timestamp": "2026-12-15T13:27:21Z"
+      },
+      {
+        "version": "2.4.1.10",
+        "changelog": "A new franchise: John Wick.\n\n### Added\n- **John Wick.** The four Keanu Reeves films, *The Continental* and *Ballerina*, from 2014 to 2025, with 61 character debuts. Three routes:\n  - *Release order*\n  - *Chronological*, starting in 1970s New York with *The Continental*, with *Ballerina* between *Chapter 3* and *Chapter 4*\n  - *Wick saga*: just the four films\n\n  (#116, thanks @NerdButler)\n\n![John Wick's first chapter](https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.1/john-wick.jpg)\n\n### Fixed\n- The site no longer says \"The The\" before a route whose name already starts with \"The\", as on the James Bond page (#118, thanks @NerdButler for spotting it).\n\n### Upgrade\nUpdate **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.",
+        "targetAbi": "10.10.0.0",
+        "sourceUrl": "https://github.com/tjklint/jellyfin-doomsday/releases/download/v2.4.1/doomsday_2.4.1.10.zip",
+        "checksum": "5c43a01c1152c32b7d7a1a39229d7740",
+        "timestamp": "2026-12-15T13:27:21Z"
+      },
+      {
         "version": "2.4.0.12",
         "changelog": "Doomsday now runs on Jellyfin 10.10 and 10.11, as well as 12.x.\n\n### Added\n- **Jellyfin 10.10 and 10.11.** Each release now has one build per Jellyfin line, and Jellyfin installs the one made for your server. The versions end in the line they're for: `2.4.0.10` for 10.10, `2.4.0.11` for 10.11 and `2.4.0.12` for 12.x. Everything works the same on all three: the map, watch progress, your own orders, playlists, collections and requests (#112). This also fixes Doomsday missing from the catalog on 10.11 (#115, thanks @dullsafteypin for reporting it).\n\n### Upgrade\n- **Jellyfin 12.x:** update **Doomsday** in *Dashboard \u2192 Plugins* and restart Jellyfin.\n- **Jellyfin 10.10 or 10.11:** in *Dashboard \u2192 Plugins \u2192 Repositories*, add `https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json`, then install **Doomsday** from the catalog and restart Jellyfin.",
         "targetAbi": "12.4.0.0",
