@@ -1,0 +1,663 @@
+{
+  "$schema": "./schema.json",
+  "id": "dcamu",
+  "name": "DC Animated Movie Universe",
+  "shortName": "DCAMU",
+  "version": 1,
+  "category": "superheroes",
+  "popularity": 65,
+  "theme": {
+    "accent": "#397acb",
+    "emblem": "bat-mask"
+  },
+  "nodes": [
+    {
+      "key": "flashpoint-paradox",
+      "tmdb": 183011,
+      "imdb": "tt2820466",
+      "type": "movie",
+      "title": "Justice League: The Flashpoint Paradox",
+      "year": 2013,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "The Flash",
+          "actor": "Justin Chambers"
+        },
+        {
+          "name": "Reverse-Flash",
+          "actor": "C. Thomas Howell"
+        },
+        {
+          "name": "Cyborg",
+          "actor": "Michael B. Jordan"
+        },
+        {
+          "name": "Batman (Thomas Wayne)",
+          "actor": "Kevin McKidd"
+        },
+        {
+          "name": "Etrigan",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Lex Luthor",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Batman (Bruce Wayne)",
+          "actor": "Kevin Conroy"
+        },
+        {
+          "name": "Superman",
+          "actor": "Sam Daly"
+        },
+        {
+          "name": "Lois Lane",
+          "actor": "Dana Delany"
+        },
+        {
+          "name": "Nora Allen",
+          "actor": "Grey DeLisle"
+        },
+        {
+          "name": "Aquaman",
+          "actor": "Cary Elwes"
+        },
+        {
+          "name": "Green Lantern (Hal Jordan)",
+          "actor": "Nathan Fillion"
+        },
+        {
+          "name": "Iris West",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Grifter",
+          "actor": "Danny Jacobs"
+        },
+        {
+          "name": "Vulko",
+          "actor": "Peter Jessop"
+        },
+        {
+          "name": "Captain Atom",
+          "actor": "Lex Lang"
+        },
+        {
+          "name": "Wonder Woman",
+          "actor": "Vanessa Marshall"
+        },
+        {
+          "name": "Deathstroke",
+          "actor": "Ron Perlman"
+        }
+      ]
+    },
+    {
+      "key": "justice-league-war",
+      "tmdb": 217993,
+      "imdb": "tt3060952",
+      "type": "movie",
+      "title": "Justice League: War",
+      "year": 2014,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "Shazam",
+          "actor": "Sean Astin"
+        },
+        {
+          "name": "Darkseid",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Ocean Master",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Desaad",
+          "actor": "Bruce Thomas"
+        },
+        {
+          "name": "Silas Stone",
+          "actor": "Rocky Carroll"
+        }
+      ]
+    },
+    {
+      "key": "son-of-batman",
+      "tmdb": 251519,
+      "imdb": "tt3139072",
+      "type": "movie",
+      "title": "Son of Batman",
+      "year": 2014,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "Robin (Damian Wayne)",
+          "actor": "Stuart Allan"
+        },
+        {
+          "name": "Talia al Ghul",
+          "actor": "Morena Baccarin"
+        },
+        {
+          "name": "Ra's al Ghul",
+          "actor": "Giancarlo Esposito"
+        },
+        {
+          "name": "Alfred Pennyworth",
+          "actor": "David McCallum"
+        },
+        {
+          "name": "Dr. Kirk Langstrom",
+          "actor": "Xander Berkeley"
+        },
+        {
+          "name": "Nightwing",
+          "actor": "Sean Maher"
+        },
+        {
+          "name": "The Joker",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Killer Croc",
+          "actor": "Fred Tatasciore"
+        },
+        {
+          "name": "Commissioner Gordon",
+          "actor": "Bruce Thomas"
+        }
+      ]
+    },
+    {
+      "key": "throne-of-atlantis",
+      "tmdb": 297556,
+      "imdb": "tt3878542",
+      "type": "movie",
+      "title": "Justice League: Throne of Atlantis",
+      "year": 2015,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "Mera",
+          "actor": "Sumalee Montano"
+        },
+        {
+          "name": "Black Manta",
+          "actor": "Harry Lennix"
+        },
+        {
+          "name": "Queen Atlanna",
+          "actor": "Sirena Irwin"
+        },
+        {
+          "name": "Jimmy Olsen",
+          "actor": "Patrick Cavanaugh"
+        },
+        {
+          "name": "John Henry Irons",
+          "actor": "Khary Payton"
+        }
+      ]
+    },
+    {
+      "key": "nightwing-and-robin",
+      "tmdb": 506452,
+      "imdb": "tt7516768",
+      "type": "movie",
+      "title": "Nightwing and Robin",
+      "year": 2015,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "Scarecrow",
+          "actor": "Michael Rosenbaum"
+        }
+      ]
+    },
+    {
+      "key": "batman-vs-robin",
+      "tmdb": 321528,
+      "imdb": "tt4324274",
+      "type": "movie",
+      "title": "Batman vs. Robin",
+      "year": 2015,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "Talon",
+          "actor": "Jeremy Sisto"
+        },
+        {
+          "name": "The Dollmaker",
+          "actor": "'Weird Al' Yankovic"
+        }
+      ]
+    },
+    {
+      "key": "batman-bad-blood",
+      "tmdb": 366924,
+      "imdb": "tt4870838",
+      "type": "movie",
+      "title": "Batman: Bad Blood",
+      "year": 2016,
+      "group": "New Timeline",
+      "introduces": [
+        {
+          "name": "Batwoman",
+          "actor": "Yvonne Strahovski"
+        },
+        {
+          "name": "Black Mask",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Batwing",
+          "actor": "Gaius Charles"
+        },
+        {
+          "name": "The Mad Hatter",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "Lucius Fox",
+          "actor": "Ernie Hudson"
+        },
+        {
+          "name": "The Heretic",
+          "actor": "Travis Willingham"
+        }
+      ]
+    },
+    {
+      "key": "justice-league-vs-teen-titans",
+      "tmdb": 379291,
+      "imdb": "tt5091548",
+      "type": "movie",
+      "title": "Justice League vs. Teen Titans",
+      "year": 2016,
+      "group": "Heroes Unite",
+      "introduces": [
+        {
+          "name": "Raven",
+          "actor": "Taissa Farmiga"
+        },
+        {
+          "name": "Trigon",
+          "actor": "Jon Bernthal"
+        },
+        {
+          "name": "Starfire",
+          "actor": "Kari Wahlgren"
+        },
+        {
+          "name": "Blue Beetle (Jaime Reyes)",
+          "actor": "Jake T. Austin"
+        },
+        {
+          "name": "Beast Boy",
+          "actor": "Brandon Soo Hoo"
+        }
+      ]
+    },
+    {
+      "key": "justice-league-dark",
+      "tmdb": 408220,
+      "imdb": "tt2494376",
+      "type": "movie",
+      "title": "Justice League Dark",
+      "year": 2017,
+      "group": "Heroes Unite",
+      "introduces": [
+        {
+          "name": "John Constantine",
+          "actor": "Matt Ryan"
+        },
+        {
+          "name": "Zatanna",
+          "actor": "Camilla Luddington"
+        },
+        {
+          "name": "Deadman",
+          "actor": "Nicholas Turturro"
+        },
+        {
+          "name": "Destiny",
+          "actor": "Alfred Molina"
+        },
+        {
+          "name": "Swamp Thing",
+          "actor": "Roger Cross"
+        },
+        {
+          "name": "Green Lantern (John Stewart)",
+          "actor": "Roger Cross"
+        },
+        {
+          "name": "Ritchie Simpson",
+          "actor": "Jeremy Davies"
+        },
+        {
+          "name": "Felix Faust",
+          "actor": "Enrico Colantoni"
+        },
+        {
+          "name": "Black Orchid",
+          "actor": "Colleen O'Shaughnessey"
+        }
+      ]
+    },
+    {
+      "key": "the-judas-contract",
+      "tmdb": 408647,
+      "imdb": "tt6315800",
+      "type": "movie",
+      "title": "Teen Titans: The Judas Contract",
+      "year": 2017,
+      "group": "Heroes Unite",
+      "introduces": [
+        {
+          "name": "Terra",
+          "actor": "Christina Ricci"
+        },
+        {
+          "name": "Brother Blood",
+          "actor": "Gregg Henry"
+        },
+        {
+          "name": "Speedy",
+          "actor": "Crispin Freeman"
+        }
+      ]
+    },
+    {
+      "key": "hell-to-pay",
+      "tmdb": 487242,
+      "imdb": "tt7167602",
+      "type": "movie",
+      "title": "Suicide Squad: Hell to Pay",
+      "year": 2018,
+      "group": "Heroes Unite",
+      "introduces": [
+        {
+          "name": "Deadshot",
+          "actor": "Christian Slater"
+        },
+        {
+          "name": "Bronze Tiger",
+          "actor": "Billy Brown"
+        },
+        {
+          "name": "Killer Frost",
+          "actor": "Kristin Bauer"
+        },
+        {
+          "name": "Copperhead",
+          "actor": "Gideon Emery"
+        },
+        {
+          "name": "Captain Boomerang",
+          "actor": "Liam McIntyre"
+        },
+        {
+          "name": "Amanda Waller",
+          "actor": "Vanessa Williams"
+        },
+        {
+          "name": "Two-Face",
+          "actor": "David Boat"
+        },
+        {
+          "name": "Harley Quinn",
+          "actor": "Tara Strong"
+        },
+        {
+          "name": "Vandal Savage",
+          "actor": "Jim Pirri"
+        }
+      ]
+    },
+    {
+      "key": "the-death-of-superman",
+      "tmdb": 487670,
+      "imdb": "tt7167658",
+      "type": "movie",
+      "title": "The Death of Superman",
+      "year": 2018,
+      "group": "Heroes Unite",
+      "introduces": [
+        {
+          "name": "Martian Manhunter",
+          "actor": "Nyambi Nyambi"
+        },
+        {
+          "name": "Dabney Donovan",
+          "actor": "Trevor Devall"
+        },
+        {
+          "name": "Hank Henshaw",
+          "actor": "Patrick Fabian"
+        },
+        {
+          "name": "Bibbo Bibbowski",
+          "actor": "Charles Halford"
+        },
+        {
+          "name": "Mercy Graves",
+          "actor": "Erica Luttrell"
+        }
+      ]
+    },
+    {
+      "key": "city-of-demons",
+      "tmdb": 539517,
+      "imdb": "tt9177882",
+      "type": "movie",
+      "title": "Constantine: City of Demons - The Movie",
+      "year": 2018,
+      "group": "Heroes Unite",
+      "introduces": [
+        {
+          "name": "Nergal",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "Beroul",
+          "actor": "Jim Meskimen"
+        },
+        {
+          "name": "Chas Chandler",
+          "actor": "Damian O'Hare"
+        }
+      ]
+    },
+    {
+      "key": "reign-of-the-supermen",
+      "tmdb": 487672,
+      "imdb": "tt7167686",
+      "type": "movie",
+      "title": "Reign of the Supermen",
+      "year": 2019,
+      "group": "Endgame",
+      "introduces": [
+        {
+          "name": "Superboy",
+          "actor": "Cameron Monaghan"
+        },
+        {
+          "name": "Eradicator",
+          "actor": "Charles Halford"
+        }
+      ]
+    },
+    {
+      "key": "batman-hush",
+      "tmdb": 537056,
+      "imdb": "tt8752440",
+      "type": "movie",
+      "title": "Batman: Hush",
+      "year": 2019,
+      "group": "Endgame",
+      "introduces": [
+        {
+          "name": "Catwoman",
+          "actor": "Jennifer Morrison"
+        },
+        {
+          "name": "Thomas Elliot",
+          "actor": "Maury Sterling"
+        },
+        {
+          "name": "The Riddler",
+          "actor": "Geoffrey Arend"
+        },
+        {
+          "name": "Batgirl",
+          "actor": "Peyton List"
+        },
+        {
+          "name": "Poison Ivy",
+          "actor": "Peyton List"
+        },
+        {
+          "name": "Bane",
+          "actor": "Adam Gifford"
+        },
+        {
+          "name": "Lady Shiva",
+          "actor": "Sachie Alessio"
+        }
+      ]
+    },
+    {
+      "key": "wonder-woman-bloodlines",
+      "tmdb": 537055,
+      "imdb": "tt8752498",
+      "type": "movie",
+      "title": "Wonder Woman: Bloodlines",
+      "year": 2019,
+      "group": "Endgame",
+      "introduces": [
+        {
+          "name": "Silver Swan",
+          "actor": "Marie Avgeropoulos"
+        },
+        {
+          "name": "Cheetah",
+          "actor": "Kimberly Brooks"
+        },
+        {
+          "name": "Giganta",
+          "actor": "Kimberly Brooks"
+        },
+        {
+          "name": "Ferdinand",
+          "actor": "Michael Dorn"
+        },
+        {
+          "name": "Doctor Cyber",
+          "actor": "Mozhan Navabi"
+        },
+        {
+          "name": "Etta Candy",
+          "actor": "Adrienne C. Moore"
+        },
+        {
+          "name": "Hippolyta",
+          "actor": "Cree Summer"
+        },
+        {
+          "name": "Doctor Poison",
+          "actor": "Courtenay Taylor"
+        },
+        {
+          "name": "Veronica Cale",
+          "actor": "Constance Zimmer"
+        }
+      ]
+    },
+    {
+      "key": "apokolips-war",
+      "tmdb": 618344,
+      "imdb": "tt11079148",
+      "type": "movie",
+      "title": "Justice League Dark: Apokolips War",
+      "year": 2020,
+      "group": "Endgame",
+      "introduces": [
+        {
+          "name": "King Shark",
+          "actor": "John DiMaggio"
+        }
+      ]
+    },
+    {
+      "key": "house-of-mystery",
+      "tmdb": 791348,
+      "imdb": "tt18305072",
+      "type": "movie",
+      "title": "DC Showcase - Constantine: The House of Mystery",
+      "year": 2022,
+      "group": "Epilogue",
+      "introduces": [
+        {
+          "name": "Spectre",
+          "actor": "Lou Diamond Phillips"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "DC Animated Movie Universe in release order.",
+      "keys": [
+        "flashpoint-paradox",
+        "justice-league-war",
+        "son-of-batman",
+        "throne-of-atlantis",
+        "nightwing-and-robin",
+        "batman-vs-robin",
+        "batman-bad-blood",
+        "justice-league-vs-teen-titans",
+        "justice-league-dark",
+        "the-judas-contract",
+        "hell-to-pay",
+        "the-death-of-superman",
+        "city-of-demons",
+        "reign-of-the-supermen",
+        "batman-hush",
+        "wonder-woman-bloodlines",
+        "apokolips-war",
+        "house-of-mystery"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "The DC Animated Movie Universe in story order, including Nightwing and Robin and the Constantine epilogue.",
+      "keys": [
+        "flashpoint-paradox",
+        "justice-league-war",
+        "son-of-batman",
+        "throne-of-atlantis",
+        "nightwing-and-robin",
+        "batman-vs-robin",
+        "batman-bad-blood",
+        "justice-league-vs-teen-titans",
+        "justice-league-dark",
+        "the-judas-contract",
+        "hell-to-pay",
+        "the-death-of-superman",
+        "reign-of-the-supermen",
+        "city-of-demons",
+        "batman-hush",
+        "wonder-woman-bloodlines",
+        "apokolips-war",
+        "house-of-mystery"
+      ]
+    }
+  }
+}
