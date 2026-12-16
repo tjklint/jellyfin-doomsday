@@ -74,4 +74,36 @@ public class LibraryMatcherTests
     [InlineData("Pokémon", "pokemon")]
     public void NormalizesTitles(string title, string expected) =>
         Assert.Equal(expected, LibraryMatcher.Normalize(title));
+
+    /// <summary>The picker counts every pack with one matcher, so packs mustn't get in each other's way.</summary>
+    [Fact]
+    public void MatchingAllPacksTogetherFindsWhatEachPackFinds()
+    {
+        var packs = new PackRegistry().All;
+        var together = new LibraryMatcher(packs.SelectMany(p => p.Nodes));
+        foreach (var pack in packs)
+        {
+            var alone = new LibraryMatcher(pack.Nodes);
+            foreach (var (provider, ids) in alone.ProviderIdFilter)
+            {
+                foreach (var id in ids)
+                {
+                    foreach (var type in new[] { NodeType.Movie, NodeType.Tv })
+                    {
+                        if (alone.Match(type, Ids((provider, id)), null, null, null) is int tmdb)
+                        {
+                            Assert.Equal(tmdb, together.Match(type, Ids((provider, id)), null, null, null));
+                        }
+                    }
+                }
+            }
+
+            foreach (var node in pack.Nodes)
+            {
+                Assert.Equal(
+                    alone.Match(node.Type, null, node.Title, null, node.Year),
+                    together.Match(node.Type, null, node.Title, null, node.Year));
+            }
+        }
+    }
 }
