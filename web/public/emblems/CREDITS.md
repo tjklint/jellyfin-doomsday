@@ -22,3 +22,4 @@
 - `steering-wheel`: [steering-wheel](https://game-icons.net/1x1/delapouite/steering-wheel.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `sitting-dog`: [sitting-dog](https://game-icons.net/1x1/delapouite/sitting-dog.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `time-bomb`: [time-bomb](https://game-icons.net/1x1/lorc/time-bomb.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `pill`: [pill](https://game-icons.net/1x1/lorc/pill.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
