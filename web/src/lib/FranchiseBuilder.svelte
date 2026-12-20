@@ -96,9 +96,10 @@
     error = null;
     if (item.Type === 'BoxSet') {
       try {
-        const inside = (await collectionTitles(token, userId, item.Id)).map(toTitle).filter((t) => t !== null);
+        const { titles: inside, skipped } = await collectionTitles(token, userId, item.Id);
         const fresh = inside.filter((t) => !keys.has(t.key));
         if (!fresh.length) error = inside.length ? 'Everything in that collection is already here.' : 'That collection has nothing with a TMDB id.';
+        else if (skipped) error = `Left out ${skipped} ${skipped === 1 ? 'item' : 'items'} without a TMDB id.`;
         titles = [...titles, ...fresh];
         // "Alien Collection" is a good name for a franchise built from it, without the last word.
         if (fresh.length && !name.trim()) name = item.Name.replace(/\s+(collection|saga|series)$/i, '').trim();
