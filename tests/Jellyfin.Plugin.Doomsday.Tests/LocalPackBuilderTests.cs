@@ -64,8 +64,9 @@ public class LocalPackBuilderTests
 
     [Theory]
     [InlineData("The Alien Films", "local-the-alien-films")]
-    [InlineData("  Pokémon: Ash's Journey!! ", "local-pokemon-ash-s-journey")]
+    [InlineData("  Pokémon: Ash's Journey!! ", "local-pokemon-ashs-journey")]
     [InlineData("???", "local-franchise")]
+    [InlineData("Neo’s Matrix", "local-neos-matrix")]
     public void IdsComeFromTheName(string name, string id) =>
         Assert.Equal(id, LocalPackBuilder.NewId(name, _ => false));
 

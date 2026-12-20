@@ -111,6 +111,11 @@ public static class LocalPackBuilder
             {
                 slug.Append(c);
             }
+            else if (c is '\'' or '\u2019')
+            {
+                // "Neo's" is "neos", not "neo-s".
+                continue;
+            }
             else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && slug.Length > 0 && slug[^1] != '-')
             {
                 slug.Append('-');
