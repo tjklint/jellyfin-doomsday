@@ -99,6 +99,8 @@
         const fresh = inside.filter((t) => !keys.has(t.key));
         if (!fresh.length) error = inside.length ? 'Everything in that collection is already here.' : 'That collection has nothing with a TMDB id.';
         titles = [...titles, ...fresh];
+        // "Alien Collection" is a good name for a franchise built from it, without the last word.
+        if (fresh.length && !name.trim()) name = item.Name.replace(/\s+(collection|saga|series)$/i, '').trim();
       } catch {
         error = 'Couldn’t open that collection.';
       }
