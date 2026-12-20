@@ -96,7 +96,7 @@
     error = null;
     if (item.Type === 'BoxSet') {
       try {
-        const inside = (await collectionTitles(token, userId, item.Id)).map(toTitle).filter((t) => t !== null);
+        const { titles: inside } = await collectionTitles(token, userId, item.Id);
         const fresh = inside.filter((t) => !keys.has(t.key));
         if (!fresh.length) error = inside.length ? 'Everything in that collection is already here.' : 'That collection has nothing with a TMDB id.';
         titles = [...titles, ...fresh];

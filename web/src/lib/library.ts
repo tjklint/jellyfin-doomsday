@@ -6,7 +6,7 @@ import type { NodeType } from './types';
 export interface LibraryItem {
   Id: string;
   Name: string;
-  Type: 'Movie' | 'Series' | 'BoxSet';
+  Type: 'Movie' | 'Series' | 'BoxSet' | 'Season' | 'Episode';
   ProductionYear?: number;
   PremiereDate?: string;
   ProviderIds?: Record<string, string>;
@@ -56,17 +56,43 @@ export async function searchLibrary(token: string, userId: string, term: string,
   return res.Items;
 }
 
-/** The movies and shows in a collection, oldest first. */
-export async function collectionTitles(token: string, userId: string, collectionId: string): Promise<LibraryItem[]> {
+/**
+ * What a collection holds as franchise titles, in the collection's own order. A season or episode
+ * stands for its show (Doomsday's own collections hold seasons), and each title comes once, even
+ * when the library has two copies of a film. Anything without a TMDB id is left out.
+ */
+export async function collectionTitles(token: string, userId: string, collectionId: string): Promise<{ titles: BuilderTitle[]; skipped: number }> {
+  // No SortBy: Jellyfin then returns the collection in its own display order.
   const q = new URLSearchParams({
     userId,
     ParentId: collectionId,
-    IncludeItemTypes: 'Movie,Series',
-    Fields: FIELDS,
-    SortBy: 'PremiereDate,ProductionYear,SortName',
+    IncludeItemTypes: 'Movie,Series,Season,Episode',
+    Fields: `${FIELDS},SeriesId`,
   });
-  const res = await request<{ Items: LibraryItem[] }>(`/Items?${q}`, { token });
-  return res.Items;
+  const inside = (await request<{ Items: (LibraryItem & { SeriesId?: string })[] }>(`/Items?${q}`, { token })).Items;
+
+  const showIds = [...new Set(inside.filter((i) => i.Type !== 'Movie' && i.Type !== 'Series' && i.SeriesId).map((i) => i.SeriesId!))];
+  const shows = new Map<string, LibraryItem>();
+  if (showIds.length) {
+    const s = new URLSearchParams({ userId, Ids: showIds.join(','), Fields: FIELDS });
+    for (const show of (await request<{ Items: LibraryItem[] }>(`/Items?${s}`, { token })).Items) shows.set(show.Id, show);
+  }
+
+  const titles: BuilderTitle[] = [];
+  const seen = new Set<string>();
+  let skipped = 0;
+  for (const item of inside) {
+    const source = item.Type === 'Movie' || item.Type === 'Series' ? item : item.SeriesId ? shows.get(item.SeriesId) : undefined;
+    const title = source ? toTitle(source) : null;
+    if (!title) {
+      skipped++;
+      continue;
+    }
+    if (seen.has(title.key)) continue;
+    seen.add(title.key);
+    titles.push(title);
+  }
+  return { titles, skipped };
 }
 
 /** Every collection in the library, by name: the quickest way to start a franchise. */
