@@ -17,7 +17,49 @@ public partial class DoomsdayController
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<string>> GetEmblems() => Ok(LocalFranchises.Emblems());
+    public ActionResult<IReadOnlyList<string>> GetEmblems() => Ok(LocalEmblems.All().Concat(LocalFranchises.Emblems()).ToList());
+
+    /// <summary>Uploads an icon for a franchise: a PNG or WebP, up to 512 KB, best with a transparent background.</summary>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The emblem's name, to use as a franchise's emblem.</returns>
+    [HttpPost("api/admin/emblems")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<EmblemUploaded>> UploadEmblem(CancellationToken ct)
+    {
+        // Read one byte past the limit, so a file that's too big is refused without reading all of it.
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await Request.Body.ReadAsync(chunk, ct).ConfigureAwait(false)) > 0 && buffer.Length <= LocalEmblems.MaxBytes)
+        {
+            buffer.Write(chunk, 0, read);
+        }
+
+        var name = LocalEmblems.Save(buffer.GetBuffer().AsSpan(0, (int)buffer.Length), out var error);
+        return name is null ? BadRequest(error) : new EmblemUploaded(name);
+    }
+
+    /// <summary>An uploaded icon, at the same address the built-in emblems use, so every page can draw it.</summary>
+    /// <param name="hash">The part of its name after "upload-".</param>
+    /// <returns>The image.</returns>
+    [HttpGet("emblems/upload-{hash}.svg")]
+    [AllowAnonymous]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    public IActionResult GetUploadedEmblem([FromRoute] string hash)
+    {
+        if (LocalEmblems.Find(LocalEmblems.Prefix + hash) is not { } file)
+        {
+            return NotFound();
+        }
+
+        // Named by their content, so they never change.
+        Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return PhysicalFile(file.Path, file.ContentType);
+    }
 
     /// <summary>Builds a new franchise from library items.</summary>
     /// <param name="request">Name, look and titles.</param>
