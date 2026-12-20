@@ -1,4 +1,4 @@
-import type { FranchiseChoice, PackSummary, PackTitles, PathState, PlaylistSyncResult, RouteSummary, SeerrStatus } from './types';
+import type { FranchiseChoice, LocalFranchise, PackSummary, PackTitles, PathState, PlaylistSyncResult, RouteSummary, SeerrStatus } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
 // (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
@@ -100,6 +100,16 @@ export const api = {
       token,
       method: 'POST',
     }),
+  emblems: (token: string) => request<string[]>('/Doomsday/api/emblems', { token }),
+  /** Saves a franchise built on this server; a new one without an id. Admins only. */
+  saveFranchise: (token: string, id: string | null, franchise: LocalFranchise) =>
+    request<{ Id: string }>(id ? `/Doomsday/api/admin/franchises/${encodeURIComponent(id)}` : '/Doomsday/api/admin/franchises', {
+      token,
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(franchise),
+    }),
+  deleteFranchise: (token: string, id: string) =>
+    request<void>(`/Doomsday/api/admin/franchises/${encodeURIComponent(id)}`, { token, method: 'DELETE' }),
   syncCollection: (token: string, pack: string, route: string) =>
     request<PlaylistSyncResult>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}/collection`, {
       token,

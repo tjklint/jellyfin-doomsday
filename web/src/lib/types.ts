@@ -141,3 +141,13 @@ export interface FranchiseChoice {
   /** Pack ids the user chose; absent until they choose. */
   Chosen?: string[] | null;
 }
+
+/** A franchise an admin builds on this server (api/admin/franchises). */
+export interface LocalFranchise {
+  Name: string;
+  ShortName?: string;
+  Accent: string;
+  Emblem: string;
+  /** In order: a library item to add, or a title the franchise already has, by key. */
+  Titles: ({ ItemId: string } | { Key: string })[];
+}
