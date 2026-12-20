@@ -10,6 +10,7 @@
     chosen,
     onsave,
     oncancel,
+    onbuild,
   }: {
     packs: PackSummary[];
     /** Owned title counts by pack id; null while they load. */
@@ -18,6 +19,8 @@
     chosen: string[] | null;
     onsave: (ids: string[]) => Promise<void>;
     oncancel?: () => void;
+    /** Opens the franchise builder; admins only. */
+    onbuild?: () => void;
   } = $props();
 
   function initial(): string[] {
@@ -79,6 +82,16 @@
     {chosen ? 'Pick the franchises to show.' : 'We ticked the ones you already have.'} You can change this any time.
   </p>
 
+  {#if onbuild}
+    <button type="button" class="build" onclick={onbuild}>
+      <span class="plus" aria-hidden="true">+</span>
+      <span>
+        <span class="name">Build your own</span>
+        <span class="own">Make a franchise from titles in your library. Everyone on the server can pick it.</span>
+      </span>
+    </button>
+  {/if}
+
   {#each shelves as shelf (shelf.name)}
     {@const all = shelf.packs.every((p) => picked.has(p.Id))}
     <section class="shelf" aria-labelledby="shelf-{shelf.name}">
@@ -134,6 +147,39 @@
   .hint {
     margin: 0 0 26px;
     color: var(--muted);
+  }
+  .build {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 26px;
+    padding: 16px;
+    text-align: left;
+    color: var(--fg);
+    background: transparent;
+    border: 2px dashed var(--line-strong);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .build:hover {
+    background: var(--ink-2);
+    border-color: var(--fg);
+  }
+  .build > span:last-child {
+    display: grid;
+    gap: 4px;
+  }
+  .plus {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: var(--ink-3);
+    font-size: 28px;
+    line-height: 1;
   }
   .shelf + .shelf {
     margin-top: 26px;
