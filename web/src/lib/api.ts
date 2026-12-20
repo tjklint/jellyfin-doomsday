@@ -121,6 +121,21 @@ export const api = {
     }),
 };
 
+/** Downloads a franchise built on this server as a file for the repo's packs/ folder. */
+export async function downloadPackFile(token: string, id: string): Promise<void> {
+  const res = await fetch(`${serverBase}/Doomsday/api/admin/franchises/${encodeURIComponent(id)}/export`, {
+    headers: { Authorization: authHeader(token) },
+  });
+  if (!res.ok) throw new HttpError(res.status, `Export failed (${res.status})`);
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? `${id}.json`;
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Link to a playlist or collection (or any item) in Jellyfin's web client. */
 export function playlistUrl(playlistId: string): string {
   return itemUrl(playlistId);
