@@ -1,0 +1,187 @@
+using System.Globalization;
+using Jellyfin.Plugin.Doomsday.Packs;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
+using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
+using Microsoft.Extensions.Logging;
+
+namespace Jellyfin.Plugin.Doomsday.Paths;
+
+/// <summary>One title in a franchise an admin is building: a library item, or a title it already has.</summary>
+/// <param name="ItemId">A movie, show or collection in the library. A collection adds its movies and shows by release.</param>
+/// <param name="Key">The key of a title the franchise already has, kept as it is (it may have left the library).</param>
+public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key);
+
+/// <summary>Builds franchises from the library and keeps them (see <see cref="LocalPacks"/>).</summary>
+public sealed class LocalFranchises
+{
+    private readonly ILibraryManager _libraryManager;
+    private readonly LocalPacks _local;
+    private readonly PackRegistry _packs;
+    private readonly PackChoices _choices;
+    private readonly ILogger<LocalFranchises> _logger;
+
+    public LocalFranchises(ILibraryManager libraryManager, LocalPacks local, PackRegistry packs, PackChoices choices, ILogger<LocalFranchises> logger)
+    {
+        _libraryManager = libraryManager;
+        _local = local;
+        _packs = packs;
+        _choices = choices;
+        _logger = logger;
+    }
+
+    /// <summary>Creates a franchise, or replaces one built earlier.</summary>
+    /// <param name="user">The admin building it; their library access decides which items they can add.</param>
+    /// <param name="id">The franchise to replace, or null for a new one.</param>
+    /// <param name="draft">Name and look.</param>
+    /// <param name="titles">Titles in order.</param>
+    /// <param name="error">Why it was refused.</param>
+    /// <returns>The saved pack, or null with <paramref name="error"/> set.</returns>
+    public PathPack? Save(JellyfinUser user, string? id, LocalPackDraft draft, IReadOnlyList<LocalFranchiseTitle> titles, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(titles);
+        var existing = id is null ? null : _local.Get(id);
+        if (id is not null && existing is null)
+        {
+            error = "That franchise doesn't exist.";
+            return null;
+        }
+
+        var nodes = Resolve(user, existing, titles, out error);
+        if (nodes is null)
+        {
+            return null;
+        }
+
+        var packId = existing?.Id ?? LocalPackBuilder.NewId(draft.Name ?? string.Empty, i => _packs.Get(i) is not null);
+        var pack = LocalPackBuilder.Build(packId, (existing?.Version ?? 0) + 1, draft, nodes, out error);
+        if (pack is null)
+        {
+            return null;
+        }
+
+        _local.Set(pack);
+        if (existing is null && _choices.Get(user.Id) is { } chosen)
+        {
+            // The admin who made it wants to see it; everyone else finds it in the picker.
+            _choices.Set(user.Id, [.. chosen, pack.Id]);
+        }
+
+        _logger.LogInformation("{User} saved the franchise {Name} ({Id}) with {Count} titles", user.Username, pack.Name, pack.Id, pack.Nodes.Count);
+        return pack;
+    }
+
+    /// <summary>Deletes a franchise built on this server.</summary>
+    /// <param name="id">Pack id.</param>
+    /// <returns>True if there was one.</returns>
+    public bool Delete(string id) => _local.Remove(id);
+
+    /// <summary>The emblems a franchise can use, by name.</summary>
+    /// <returns>Emblem names, e.g. "skull-crack".</returns>
+    public static IReadOnlyList<string> Emblems() => typeof(LocalFranchises).Assembly
+        .GetManifestResourceNames()
+        .Where(n => n.StartsWith("web/emblems/", StringComparison.Ordinal) && n.EndsWith(".svg", StringComparison.Ordinal))
+        .Select(n => n["web/emblems/".Length..^".svg".Length])
+        .Order(StringComparer.Ordinal)
+        .ToList();
+
+    /// <summary>Turns a library movie or show into a title, or explains why it can't be one.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="error">Why not.</param>
+    /// <returns>The title, or null.</returns>
+    internal static PathNode? ToNode(BaseItem item, out string? error)
+    {
+        var type = item switch
+        {
+            Movie => NodeType.Movie,
+            Series => NodeType.Tv,
+            _ => (NodeType?)null,
+        };
+        if (type is null)
+        {
+            error = $"'{item.Name}' isn't a movie or a show.";
+            return null;
+        }
+
+        if (!int.TryParse(item.GetProviderId(MetadataProvider.Tmdb), NumberStyles.None, CultureInfo.InvariantCulture, out var tmdb) || tmdb <= 0)
+        {
+            error = $"'{item.Name}' has no TMDB id. Identify it in Jellyfin first.";
+            return null;
+        }
+
+        var imdb = item.GetProviderId(MetadataProvider.Imdb);
+        var tvdb = type == NodeType.Tv && int.TryParse(item.GetProviderId(MetadataProvider.Tvdb), NumberStyles.None, CultureInfo.InvariantCulture, out var t) && t > 0 ? t : (int?)null;
+        error = null;
+        return new PathNode
+        {
+            Key = LocalPackBuilder.Key(type.Value, tmdb),
+            Tmdb = tmdb,
+            Type = type.Value,
+            Title = item.Name,
+            Year = item.ProductionYear ?? item.PremiereDate?.Year ?? 0,
+            Imdb = imdb is not null && imdb.StartsWith("tt", StringComparison.Ordinal) && imdb.Length > 2 && imdb[2..].All(char.IsAsciiDigit) ? imdb : null,
+            Tvdb = tvdb,
+        };
+    }
+
+    private List<PathNode>? Resolve(JellyfinUser user, PathPack? existing, IReadOnlyList<LocalFranchiseTitle> titles, out string? error)
+    {
+        var kept = existing?.Nodes.ToDictionary(n => n.Key, StringComparer.Ordinal) ?? [];
+        var nodes = new List<PathNode>();
+        foreach (var title in titles)
+        {
+            if (title.Key is { } key)
+            {
+                if (!kept.TryGetValue(key, out var node))
+                {
+                    error = $"'{key}' isn't in this franchise.";
+                    return null;
+                }
+
+                nodes.Add(node);
+                continue;
+            }
+
+            var item = title.ItemId is { } itemId ? _libraryManager.GetItemById(itemId) : null;
+            if (item is null || !item.IsVisible(user))
+            {
+                error = "One of the titles is no longer in the library.";
+                return null;
+            }
+
+            // A collection adds what's in it, oldest first; anything without a TMDB id is left out.
+            if (item is BoxSet set)
+            {
+                var added = set.GetLinkedChildren()
+                    .Where(c => c is Movie or Series && c.IsVisible(user))
+                    .OrderBy(c => c.PremiereDate ?? DateTime.MaxValue)
+                    .ThenBy(c => c.ProductionYear)
+                    .Select(c => ToNode(c, out _))
+                    .OfType<PathNode>()
+                    .ToList();
+                if (added.Count == 0)
+                {
+                    error = $"The collection '{set.Name}' has no movies or shows with a TMDB id.";
+                    return null;
+                }
+
+                nodes.AddRange(added);
+                continue;
+            }
+
+            if (ToNode(item, out error) is not { } one)
+            {
+                return null;
+            }
+
+            nodes.Add(one);
+        }
+
+        error = null;
+        return nodes;
+    }
+}

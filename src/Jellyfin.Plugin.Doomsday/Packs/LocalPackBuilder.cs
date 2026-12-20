@@ -1,0 +1,134 @@
+using System.Globalization;
+using System.Text;
+
+namespace Jellyfin.Plugin.Doomsday.Packs;
+
+/// <summary>What an admin fills in when building a franchise, apart from its titles.</summary>
+/// <param name="Name">Full name, e.g. "The Alien films".</param>
+/// <param name="ShortName">Label for tabs and buttons; blank means the name.</param>
+/// <param name="Accent">Accent colour, "#rrggbb".</param>
+/// <param name="Emblem">One of the plugin's emblems; blank means Doomsday's mask.</param>
+public sealed record LocalPackDraft(string? Name, string? ShortName, string? Accent, string? Emblem);
+
+/// <summary>
+/// Turns a name, a look and an ordered list of titles into a pack. The order given becomes the
+/// "Watch order" route, and release order comes with it when the two differ.
+/// </summary>
+public static class LocalPackBuilder
+{
+    /// <summary>The id of the route in the admin's own order.</summary>
+    public const string OrderRoute = "order";
+
+    /// <summary>The id of the route sorted by year.</summary>
+    public const string ReleaseRoute = "release";
+
+    /// <summary>The longest name allowed.</summary>
+    public const int MaxNameLength = 60;
+
+    /// <summary>The longest short name allowed, so it fits a tab.</summary>
+    public const int MaxShortNameLength = 20;
+
+    /// <summary>The most titles one franchise can hold.</summary>
+    public const int MaxTitles = 300;
+
+    /// <summary>The key a title gets: stable across edits, so people's own orders and marks survive.</summary>
+    /// <param name="type">Movie or TV.</param>
+    /// <param name="tmdb">TMDB id.</param>
+    /// <returns>E.g. "movie-348".</returns>
+    public static string Key(NodeType type, int tmdb) =>
+        string.Create(CultureInfo.InvariantCulture, $"{(type == NodeType.Tv ? "tv" : "movie")}-{tmdb}");
+
+    /// <summary>Builds the pack.</summary>
+    /// <param name="id">Pack id, starting with <see cref="LocalPacks.IdPrefix"/>.</param>
+    /// <param name="version">Version; bump it on every edit.</param>
+    /// <param name="draft">Name and look.</param>
+    /// <param name="titles">Titles in the admin's order; repeats are dropped.</param>
+    /// <param name="error">Why it was refused.</param>
+    /// <returns>The pack, or null with <paramref name="error"/> set.</returns>
+    public static PathPack? Build(string id, int version, LocalPackDraft draft, IReadOnlyList<PathNode> titles, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(titles);
+
+        var name = draft.Name?.Trim() ?? string.Empty;
+        var shortName = string.IsNullOrWhiteSpace(draft.ShortName) ? null : draft.ShortName.Trim();
+        var emblem = string.IsNullOrWhiteSpace(draft.Emblem) ? PackTheme.DefaultEmblem : draft.Emblem.Trim();
+        var nodes = titles
+            .Select(t => t with { Key = Key(t.Type, t.Tmdb), Seasons = null, Introduces = null, Group = null })
+            .DistinctBy(t => t.Key)
+            .ToList();
+
+        error = name.Length == 0 ? "Give the franchise a name."
+            : name.Length > MaxNameLength ? $"Keep the name to {MaxNameLength} characters."
+            : shortName?.Length > MaxShortNameLength ? $"Keep the short name to {MaxShortNameLength} characters."
+            : nodes.Count == 0 ? "Add at least one title."
+            : nodes.Count > MaxTitles ? $"A franchise can hold up to {MaxTitles} titles."
+            : !PackTheme.EmblemExists(emblem) ? $"There's no emblem called '{emblem}'."
+            : null;
+        if (error is not null)
+        {
+            return null;
+        }
+
+        var order = nodes.Select(n => n.Key).ToList();
+        var release = nodes.OrderBy(n => n.Year).Select(n => n.Key).ToList();
+        var routes = new Dictionary<string, PathRoute>(StringComparer.Ordinal);
+        if (!order.SequenceEqual(release, StringComparer.Ordinal))
+        {
+            routes[OrderRoute] = new PathRoute { Name = "Watch order", Keys = order };
+        }
+
+        routes[ReleaseRoute] = new PathRoute { Name = "Release order", Keys = release };
+
+        var pack = new PathPack
+        {
+            Id = id,
+            Name = name,
+            ShortName = shortName,
+            Version = version,
+            Category = PackCategories.Local,
+            Theme = new PackTheme(draft.Accent?.Trim() ?? string.Empty, emblem),
+            Nodes = nodes,
+            Routes = routes,
+        };
+
+        var problems = PackValidator.Validate(pack);
+        error = problems.Count == 0 ? null : string.Join("; ", problems);
+        return error is null ? pack : null;
+    }
+
+    /// <summary>Makes an id for a new franchise from its name, unique among existing packs.</summary>
+    /// <param name="name">The franchise's name.</param>
+    /// <param name="taken">Whether an id is in use.</param>
+    /// <returns>E.g. "local-the-alien-films".</returns>
+    public static string NewId(string name, Func<string, bool> taken)
+    {
+        ArgumentNullException.ThrowIfNull(taken);
+        var slug = new StringBuilder();
+        foreach (var c in (name ?? string.Empty).Normalize(NormalizationForm.FormD).ToLowerInvariant())
+        {
+            if (c is >= 'a' and <= 'z' or >= '0' and <= '9')
+            {
+                slug.Append(c);
+            }
+            else if (c is '\'' or '\u2019')
+            {
+                // "Neo's" is "neos", not "neo-s".
+                continue;
+            }
+            else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && slug.Length > 0 && slug[^1] != '-')
+            {
+                slug.Append('-');
+            }
+        }
+
+        var stem = LocalPacks.IdPrefix + (slug.ToString().Trim('-') is { Length: > 0 } s ? s[..Math.Min(s.Length, 40)].TrimEnd('-') : "franchise");
+        var id = stem;
+        for (var n = 2; taken(id); n++)
+        {
+            id = string.Create(CultureInfo.InvariantCulture, $"{stem}-{n}");
+        }
+
+        return id;
+    }
+}
