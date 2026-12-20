@@ -170,7 +170,20 @@
 
 <section class="builder" style="--c: {accent}; {themeStyle({ Accent: accent, Emblem: emblem })}">
   <p class="eyebrow">Made on this server</p>
-  <h1>{pack ? 'Edit franchise' : 'Build a franchise'}</h1>
+  <div class="title">
+    <h1>{pack ? 'Edit franchise' : 'Build a franchise'}</h1>
+    {#if pack && ondeleted}
+      <div class="delete" role="group" aria-label="Delete this franchise">
+        {#if confirmDelete}
+          <span>Delete it for everyone? This can’t be undone.</span>
+          <button class="btn danger" type="button" onclick={remove_franchise} disabled={busy}>Delete</button>
+          <button class="btn" type="button" onclick={() => (confirmDelete = false)} disabled={busy}>Keep it</button>
+        {:else}
+          <button class="btn danger" type="button" onclick={() => (confirmDelete = true)} disabled={busy}>Delete franchise</button>
+        {/if}
+      </div>
+    {/if}
+  </div>
   <p class="hint">Pick titles from your library and put them in the order to watch them. Everyone on the server can choose it.</p>
 
   <div class="look">
@@ -282,13 +295,6 @@
       {#if error}{error}{:else if !name.trim()}Give it a name{:else if !titles.length}Add at least one title{:else}{titles.length} {titles.length === 1 ? 'title' : 'titles'}{/if}
     </span>
     <div class="actions">
-      {#if pack && ondeleted}
-        {#if confirmDelete}
-          <button class="btn danger" type="button" onclick={remove_franchise} disabled={busy}>Delete for everyone</button>
-        {:else}
-          <button class="btn" type="button" onclick={() => (confirmDelete = true)} disabled={busy}>Delete</button>
-        {/if}
-      {/if}
       <button class="btn" type="button" onclick={oncancel} disabled={busy}>Cancel</button>
       <button class="btn primary" type="button" onclick={save} disabled={!canSave}>{busy ? 'Saving…' : pack ? 'Save' : 'Build it'}</button>
     </div>
@@ -308,6 +314,24 @@
     font-size: clamp(36px, 7vw, 60px);
     line-height: 0.95;
     text-transform: uppercase;
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+  .delete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .delete span {
+    color: var(--danger);
+    font-size: 14px;
   }
   .hint {
     margin: 0 0 24px;
