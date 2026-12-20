@@ -1,6 +1,7 @@
 <script lang="ts">
   import { posterUrl } from './api';
   import { lockedPosterUrl } from './art';
+  import { lazyHref } from './lazy';
   import type { NodeState } from './types';
 
   // One stretch of road: the titles of a single chapter, winding down the page.
@@ -181,7 +182,7 @@
           <rect class="card" x={-layout.tw / 2} y={-layout.th / 2} width={layout.tw} height={layout.th} rx="5" filter="url(#dd-shadow)" />
           {#if n.ItemId && n.Status !== 'missing'}
             <image
-              href={posterUrl(n.ItemId, layout.mobile ? 160 : 240)}
+              use:lazyHref={posterUrl(n.ItemId, layout.mobile ? 160 : 240)}
               x={-layout.tw / 2}
               y={-layout.th / 2}
               width={layout.tw}
@@ -193,7 +194,7 @@
           {:else if n.MarkedWatched}
             <!-- Not in the library but seen elsewhere: the poster in full colour, no lock. -->
             <image
-              href={lockedPosterUrl(n.Type, n.Tmdb)}
+              use:lazyHref={lockedPosterUrl(n.Type, n.Tmdb)}
               x={-layout.tw / 2}
               y={-layout.th / 2}
               width={layout.tw}
@@ -206,7 +207,7 @@
             <!-- Not in the library: the real poster, drained of colour, under halftone and a lock. -->
             <image
               class="locked-art"
-              href={lockedPosterUrl(n.Type, n.Tmdb)}
+              use:lazyHref={lockedPosterUrl(n.Type, n.Tmdb)}
               x={-layout.tw / 2}
               y={-layout.th / 2}
               width={layout.tw}

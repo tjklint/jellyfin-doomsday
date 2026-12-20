@@ -77,8 +77,16 @@ public sealed class PathStateService
     /// <summary>Counts, per pack, how many of its titles the user has in the library (for the franchise picker).</summary>
     /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
     /// <returns>Owned title counts by pack id.</returns>
-    public IReadOnlyDictionary<string, int> CountOwned(JellyfinUser user) =>
-        _packs.All.Where(p => IsVisible(p.Id)).ToDictionary(p => p.Id, p => FindOwned(user, p.Nodes).Count, StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, int> CountOwned(JellyfinUser user)
+    {
+        // One look through the library for every pack together; a look per pack gets slow on a big library.
+        var packs = _packs.All.Where(p => IsVisible(p.Id)).ToList();
+        var owned = FindOwned(user, packs.SelectMany(p => p.Nodes).ToList());
+        return packs.ToDictionary(
+            p => p.Id,
+            p => p.Nodes.Select(n => (n.Type, n.Tmdb)).Distinct().Count(owned.ContainsKey),
+            StringComparer.Ordinal);
+    }
 
     /// <summary>Builds the user's state for one route, or null if the pack or route doesn't exist.</summary>
     /// <param name="user">The Jellyfin user; library access and parental controls apply.</param>
@@ -97,9 +105,9 @@ public sealed class PathStateService
         var routeNodes = route.Keys.Select(k => nodesByKey[k]).ToList();
         var owned = FindOwned(user, routeNodes);
 
-        // One batch read of watch data for every matched movie.
-        var movies = owned.Values.Where(i => i is not Series).ToList();
-        var movieData = UserDataFor(movies, user);
+        // One read for the episodes of every matched show, and one for all the watch data.
+        var episodes = GetEpisodes(user, owned.Values.OfType<Series>().ToList());
+        var data = UserDataFor([.. owned.Values.Where(i => i is not Series), .. episodes.SelectMany(e => e)], user);
 
         var states = new List<NodeState>(routeNodes.Count);
         foreach (var node in routeNodes)
@@ -108,8 +116,8 @@ public sealed class PathStateService
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
-                Series series => SeriesState(user, node, series),
-                _ => MovieState(node, item, movieData) with { Art = ArtworkOf(item) },
+                Series series => SeriesState(node, series, episodes[series.Id], data),
+                _ => MovieState(node, item, data) with { Art = ArtworkOf(item) },
             });
         }
 
@@ -155,7 +163,8 @@ public sealed class PathStateService
     /// <param name="routeId">Route id.</param>
     /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
     public IReadOnlyList<Guid>? GetPlayableItems(JellyfinUser user, string packId, string routeId) =>
-        GetRouteItems(user, packId, routeId, (node, series) => GetEpisodes(user, node, series)
+        GetRouteItems(user, packId, routeId, (node, series) => GetEpisodes(user, [series])[series.Id]
+            .Where(e => InSeasons(node, e))
             .OrderBy(e => e.ParentIndexNumber ?? 0)
             .ThenBy(e => e.IndexNumber ?? 0));
 
@@ -215,17 +224,24 @@ public sealed class PathStateService
         return ids.Distinct().ToList();
     }
 
-    private List<Episode> GetEpisodes(JellyfinUser user, PathNode node, Series series) =>
-        _libraryManager.GetItemList(new InternalItemsQuery(user)
-        {
-            AncestorIds = [series.Id],
-            IncludeItemTypes = [BaseItemKind.Episode],
-            Recursive = true,
-            IsVirtualItem = false,
-        })
-            .OfType<Episode>()
-            .Where(e => node.Seasons is null || (e.ParentIndexNumber is int s && node.Seasons.Contains(s)))
-            .ToList();
+    /// <summary>Reads the episodes of all these shows in one query, by series id.</summary>
+    private ILookup<Guid, Episode> GetEpisodes(JellyfinUser user, IReadOnlyList<Series> shows)
+    {
+        // Without an ancestor to look under, the query would return every episode in the library.
+        IEnumerable<BaseItem> items = shows.Count == 0
+            ? []
+            : _libraryManager.GetItemList(new InternalItemsQuery(user)
+            {
+                AncestorIds = shows.Select(s => s.Id).Distinct().ToArray(),
+                IncludeItemTypes = [BaseItemKind.Episode],
+                Recursive = true,
+                IsVirtualItem = false,
+            });
+        return items.OfType<Episode>().ToLookup(e => e.SeriesId == Guid.Empty ? e.FindSeriesId() : e.SeriesId);
+    }
+
+    private static bool InSeasons(PathNode node, Episode episode) =>
+        node.Seasons is null || (episode.ParentIndexNumber is int s && node.Seasons.Contains(s));
 
     /// <summary>Reads the user's watch data for these items, keyed by item id.</summary>
     private Dictionary<Guid, UserItemData> UserDataFor(IReadOnlyList<BaseItem> items, JellyfinUser user)
@@ -317,9 +333,9 @@ public sealed class PathStateService
         return ToState(node, status, item.Id, null);
     }
 
-    private NodeState SeriesState(JellyfinUser user, PathNode node, Series series)
+    private static NodeState SeriesState(PathNode node, Series series, IEnumerable<Episode> showEpisodes, Dictionary<Guid, UserItemData> data)
     {
-        var episodes = GetEpisodes(user, node, series).ToList<BaseItem>();
+        var episodes = showEpisodes.Where(e => InSeasons(node, e)).ToList();
         if (episodes.Count == 0)
         {
             // The show is here but none of this node's seasons are, so it's missing like any other title:
@@ -327,7 +343,6 @@ public sealed class PathStateService
             return ToState(node, NodeStatus.Missing, null, null);
         }
 
-        var data = UserDataFor(episodes, user);
         var watched = 0;
         var resume = false;
         foreach (var ep in episodes)
