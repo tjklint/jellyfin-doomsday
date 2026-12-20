@@ -3,7 +3,7 @@
   // a name, colour and emblem. It's saved as an ordinary pack, so the map and everything else works.
   import { onMount, untrack } from 'svelte';
   import { api, downloadPackFile, posterUrl } from './api';
-  import { collectionTitles, listCollections, searchLibrary, toTitle, type BuilderTitle, type LibraryItem } from './library';
+  import { collectionTitles, listCollections, searchLibrary, showSeasons, titleKey, toTitle, type BuilderTitle, type LibraryItem } from './library';
   import PackEmblem from './PackEmblem.svelte';
   import { themeStyle } from './theme';
   import type { PackSummary } from './types';
@@ -71,7 +71,7 @@
       for (const n of route.Nodes) {
         if (n.Group && n.Group !== group) loaded.push({ chapter: n.Group, id: ++chapterIds });
         group = n.Group;
-        loaded.push({ key: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type, seasons: n.Seasons });
+        loaded.push({ key: n.Key, savedKey: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type, tmdb: n.Tmdb, seasons: n.Seasons });
       }
       rows = loaded;
     } catch {
@@ -123,6 +123,11 @@
       return;
     }
     const t = toTitle(item);
+    // A show split by season is one entry per season; adding it whole again would overlap.
+    if (t?.type === 'tv' && titles.some((o) => o.type === 'tv' && o.tmdb === t.tmdb)) {
+      error = `${t.title} is already here; use its Seasons to split it.`;
+      return;
+    }
     if (t && !keys.has(t.key)) rows = [...rows, t];
   }
 
@@ -137,6 +142,61 @@
   function remove(i: number) {
     rows = rows.filter((_, j) => j !== i);
   }
+
+  /** The row whose seasons are open, by key. */
+  let seasonsOpen = $state<string | null>(null);
+  /** Each show's seasons in the library, by item id, once looked up. */
+  let seasonLists = $state<Record<string, { number: number; name: string }[]>>({});
+
+  async function toggleSeasons(t: BuilderTitle) {
+    if (seasonsOpen === t.key) {
+      seasonsOpen = null;
+      return;
+    }
+    seasonsOpen = t.key;
+    if (!t.itemId || seasonLists[t.itemId]) return;
+    try {
+      seasonLists[t.itemId] = await showSeasons(token, userId, t.itemId);
+    } catch {
+      error = 'Couldn’t read that show’s seasons.';
+    }
+  }
+
+  /** Whether another entry of the same show already covers this season. */
+  function takenElsewhere(t: BuilderTitle, season: number): boolean {
+    return titles.some((o) => o !== t && o.type === 'tv' && o.tmdb === t.tmdb && (!o.seasons?.length || o.seasons.includes(season)));
+  }
+
+  function setSeasons(i: number, seasons: number[]) {
+    const t = rows[i] as BuilderTitle;
+    const sorted = [...new Set(seasons)].sort((a, b) => a - b);
+    t.seasons = sorted.length ? sorted : undefined;
+    t.key = titleKey(t.type, t.tmdb, t.seasons);
+    seasonsOpen = t.key;
+  }
+
+  function toggleSeason(i: number, season: number) {
+    const t = rows[i] as BuilderTitle;
+    const now = t.seasons ?? [];
+    setSeasons(i, now.includes(season) ? now.filter((x) => x !== season) : [...now, season]);
+  }
+
+  /** The seasons of a show no entry covers yet, for a second entry (say Loki 2 in a later chapter). */
+  function leftOver(t: BuilderTitle): number[] {
+    return (seasonLists[t.itemId ?? ''] ?? []).map((x) => x.number).filter((n) => !t.seasons?.includes(n) && !takenElsewhere(t, n));
+  }
+
+  function splitOff(i: number) {
+    const t = rows[i] as BuilderTitle;
+    const rest = leftOver(t);
+    if (!t.seasons?.length || !rest.length) return;
+    const copy: BuilderTitle = { ...t, existing: false, savedKey: undefined, seasons: rest, key: titleKey(t.type, t.tmdb, rest) };
+    rows = [...rows.slice(0, i + 1), copy, ...rows.slice(i + 1)];
+    seasonsOpen = null;
+  }
+
+  const seasonLabel = (t: BuilderTitle) =>
+    t.seasons?.length ? `Season${t.seasons.length > 1 ? 's' : ''} ${t.seasons.join(', ')}` : 'All seasons';
 
   // A new chapter goes at the end, so the next titles added land in it.
   function addChapter() {
@@ -168,7 +228,7 @@
         group = r.chapter.trim() || undefined;
         return [];
       }
-      return [{ ...(r.existing ? { Key: r.key } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons }];
+      return [{ ...(r.existing ? { Key: r.savedKey ?? r.key } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons }];
     });
   }
 
@@ -370,13 +430,36 @@
               {#if t.itemId}<img src={posterUrl(t.itemId, 80)} alt="" loading="lazy" />{:else}<span class="ph"></span>{/if}
               <span class="what">
                 <span class="t">{t.title}</span>
-                <span class="m">{t.type === 'tv' ? 'Show' : 'Movie'}{t.year ? ` · ${t.year}` : ''}</span>
+                <span class="m">
+                  {t.type === 'tv' ? 'Show' : 'Movie'}{t.year ? ` · ${t.year}` : ''}
+                  {#if t.type === 'tv'}
+                    · {#if t.itemId}<button type="button" class="pick-seasons" aria-expanded={seasonsOpen === t.key} onclick={() => toggleSeasons(t)}>{seasonLabel(t)} ▾</button>{:else}{seasonLabel(t)}{/if}
+                  {/if}
+                </span>
               </span>
               <span class="ctl">
                 <button type="button" aria-label="Move {t.title} up" disabled={i === 0} onclick={() => move(i, i - 1)}>↑</button>
                 <button type="button" aria-label="Move {t.title} down" disabled={i === rows.length - 1} onclick={() => move(i, i + 1)}>↓</button>
                 <button type="button" aria-label="Remove {t.title}" onclick={() => remove(i)}>×</button>
               </span>
+              {#if seasonsOpen === t.key && t.itemId}
+                {@const list = seasonLists[t.itemId]}
+                <div class="seasons" role="group" aria-label="Seasons of {t.title}">
+                  {#if !list}
+                    <span class="hint-s">Loading seasons…</span>
+                  {:else}
+                    <button type="button" class="chip" aria-pressed={!t.seasons?.length} disabled={list.some((x) => takenElsewhere(t, x.number))} onclick={() => setSeasons(i, [])}>All</button>
+                    {#each list as season (season.number)}
+                      <button type="button" class="chip" aria-pressed={t.seasons?.includes(season.number) ?? false} disabled={takenElsewhere(t, season.number)} title={season.name} onclick={() => toggleSeason(i, season.number)}>
+                        {season.number === 0 ? 'Specials' : season.number}
+                      </button>
+                    {/each}
+                    {#if t.seasons?.length && leftOver(t).length}
+                      <button type="button" class="link split" onclick={() => splitOff(i)}>Put {leftOver(t).length === 1 ? `season ${leftOver(t)[0]}` : 'the other seasons'} in their own entry</button>
+                    {/if}
+                  {/if}
+                </div>
+              {/if}
             </li>
             {/if}
           {/each}
@@ -599,6 +682,54 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+  }
+  .order li {
+    flex-wrap: wrap;
+  }
+  .pick-seasons {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .seasons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    flex-basis: 100%;
+    padding: 4px 0 6px 62px;
+  }
+  .chip {
+    min-width: 34px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 15px;
+    background: transparent;
+    color: var(--fg);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  .chip:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .hint-s {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .split {
+    margin-left: 4px;
   }
   .tools {
     display: flex;
