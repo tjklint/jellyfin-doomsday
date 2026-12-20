@@ -62,7 +62,11 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
   headers.set('Authorization', authHeader(init.token));
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const res = await fetch(serverBase + path, { ...init, headers });
-  if (!res.ok) throw new HttpError(res.status, `${init.method ?? 'GET'} ${path} failed (${res.status})`);
+  if (!res.ok) {
+    // A 400 from our API explains itself (as a JSON string); show that rather than the status.
+    const said = res.status === 400 ? await res.text().then((t) => { try { return JSON.parse(t); } catch { return t; } }, () => '') : '';
+    throw new HttpError(res.status, typeof said === 'string' && said ? said : `${init.method ?? 'GET'} ${path} failed (${res.status})`);
+  }
   const text = await res.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
