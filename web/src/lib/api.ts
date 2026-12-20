@@ -73,7 +73,7 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
 
 export const api = {
   me: (token: string) =>
-    request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean }>('/Doomsday/api/me', { token }),
+    request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean; IsAdmin?: boolean }>('/Doomsday/api/me', { token }),
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
   franchises: (token: string) => request<FranchiseChoice>('/Doomsday/api/me/franchises', { token }),
   /** Owned title counts by pack id, for the picker. */

@@ -434,9 +434,9 @@ public partial class DoomsdayController : ControllerBase
             return Unauthorized();
         }
 
-        var canManageCollections = user.HasPermission(PermissionKind.IsAdministrator)
-            || user.HasPermission(PermissionKind.EnableCollectionManagement);
-        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled };
+        var isAdmin = user.HasPermission(PermissionKind.IsAdministrator);
+        var canManageCollections = isAdmin || user.HasPermission(PermissionKind.EnableCollectionManagement);
+        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled, IsAdmin = isAdmin };
     }
 
     /// <summary>Every installed franchise, hidden ones included, for the plugin settings page.</summary>
