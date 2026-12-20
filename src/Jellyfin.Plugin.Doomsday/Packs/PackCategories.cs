@@ -9,8 +9,12 @@ public static class PackCategories
     /// <summary>The shelf for packs that don't pick one.</summary>
     public const string Other = "other";
 
+    /// <summary>The shelf for franchises an admin built on this server; it comes first.</summary>
+    public const string Local = "local";
+
     private static readonly (string Id, string Label)[] Shelves =
     [
+        (Local, "Made on this server"),
         ("superheroes", "Superheroes"),
         ("sci-fi", "Sci-fi & space"),
         ("fantasy", "Fantasy & adventure"),

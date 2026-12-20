@@ -12,6 +12,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     /// <inheritdoc />
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
+        serviceCollection.AddSingleton<LocalPacks>();
         serviceCollection.AddSingleton<PackRegistry>();
         serviceCollection.AddSingleton<PathStateService>();
         serviceCollection.AddSingleton<PackChoices>();

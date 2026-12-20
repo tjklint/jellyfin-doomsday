@@ -12,6 +12,11 @@ public static partial class PackValidator
         var errors = new List<string>();
         var keys = new HashSet<string>(StringComparer.Ordinal);
 
+        if (string.IsNullOrWhiteSpace(pack.Id) || string.IsNullOrWhiteSpace(pack.Name))
+        {
+            errors.Add("pack needs an id and a name");
+        }
+
         if (pack.Category is not null && !PackCategories.IsKnown(pack.Category))
         {
             errors.Add($"unknown category '{pack.Category}' (expected one of: {string.Join(", ", PackCategories.Ids)})");
