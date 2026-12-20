@@ -10,6 +10,8 @@ export interface LibraryItem {
   ProductionYear?: number;
   PremiereDate?: string;
   ProviderIds?: Record<string, string>;
+  /** How many items a collection holds. */
+  ChildCount?: number;
 }
 
 /** One title in a franchise being built. */
@@ -62,6 +64,20 @@ export async function collectionTitles(token: string, userId: string, collection
     IncludeItemTypes: 'Movie,Series',
     Fields: FIELDS,
     SortBy: 'PremiereDate,ProductionYear,SortName',
+  });
+  const res = await request<{ Items: LibraryItem[] }>(`/Items?${q}`, { token });
+  return res.Items;
+}
+
+/** Every collection in the library, by name: the quickest way to start a franchise. */
+export async function listCollections(token: string, userId: string): Promise<LibraryItem[]> {
+  const q = new URLSearchParams({
+    userId,
+    IncludeItemTypes: 'BoxSet',
+    Recursive: 'true',
+    Fields: 'ChildCount',
+    SortBy: 'SortName',
+    Limit: '200',
   });
   const res = await request<{ Items: LibraryItem[] }>(`/Items?${q}`, { token });
   return res.Items;
