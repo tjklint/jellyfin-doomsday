@@ -45,6 +45,9 @@ Source: https://github.com/tjklint/jellyfin-doomsday
 - [Fast & Furious watch order](https://tjklint.com/jellyfin-doomsday/fast-and-furious/): 11 films; routes: Release order and Chronological.
   - Release order: The Fast and the Furious (2001); 2 Fast 2 Furious (2003); The Fast and the Furious: Tokyo Drift (2006); Fast & Furious (2009); Fast Five (2011); Fast & Furious 6 (2013); Furious 7 (2015); The Fate of the Furious (2017); Hobbs & Shaw (2019); F9 (2021); Fast X (2023)
   - Chronological: The Fast and the Furious (2001); 2 Fast 2 Furious (2003); Fast & Furious (2009); Fast Five (2011); Fast & Furious 6 (2013); The Fast and the Furious: Tokyo Drift (2006); Furious 7 (2015); The Fate of the Furious (2017); Hobbs & Shaw (2019); F9 (2021); Fast X (2023)
+- [Rocky watch order](https://tjklint.com/jellyfin-doomsday/rocky/): 9 films; routes: Release order and Rocky saga.
+  - Release order: Rocky (1976); Rocky II (1979); Rocky III (1982); Rocky IV (1985); Rocky V (1990); Rocky Balboa (2006); Creed (2015); Creed II (2018); Creed III (2023)
+  - Rocky saga: Rocky (1976); Rocky II (1979); Rocky III (1982); Rocky IV (1985); Rocky V (1990); Rocky Balboa (2006)
 - [John Wick watch order](https://tjklint.com/jellyfin-doomsday/john-wick/): 5 films and 1 series; routes: Release order, Chronological and Wick saga.
   - Release order: John Wick (2014); John Wick: Chapter 2 (2017); John Wick: Chapter 3 - Parabellum (2019); John Wick: Chapter 4 (2023); The Continental: From the World of John Wick (2023); Ballerina (2025)
   - Chronological: The Continental: From the World of John Wick (2023); John Wick (2014); John Wick: Chapter 2 (2017); John Wick: Chapter 3 - Parabellum (2019); Ballerina (2025); John Wick: Chapter 4 (2023)
