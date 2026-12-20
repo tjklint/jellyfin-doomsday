@@ -115,6 +115,22 @@
                             edit.textContent = 'Edit';
                             edit.style.cssText = 'margin-left:.6em;font-size:.85em';
                             name.appendChild(edit);
+                            var del = document.createElement('a');
+                            del.href = '#';
+                            del.textContent = 'Delete';
+                            del.style.cssText = 'margin-left:.6em;font-size:.85em';
+                            del.addEventListener('click', function (e) {
+                                e.preventDefault();
+                                if (!confirm('Delete ' + p.Name + ' for everyone? This can\'t be undone.')) return;
+                                ApiClient.ajax({ type: 'DELETE', url: ApiClient.getUrl('Doomsday/api/admin/franchises/' + encodeURIComponent(p.Id)) }).then(function () {
+                                    packs = packs.filter(function (x) { return x.Id !== p.Id; });
+                                    tr.remove();
+                                    Dashboard.alert(p.Name + ' was deleted.');
+                                }, function () {
+                                    Dashboard.alert('Couldn\'t delete ' + p.Name + '.');
+                                });
+                            });
+                            name.appendChild(del);
                         }
                         tr.appendChild(name);
                         [['show', !has(config.HiddenPacks, p.Id)], ['header', has(config.HeaderPacks, p.Id)], ['menu', has(config.MenuPacks, p.Id)]].forEach(function (c) {
