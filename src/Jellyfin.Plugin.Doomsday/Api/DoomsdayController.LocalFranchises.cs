@@ -19,7 +19,7 @@ public partial class DoomsdayController
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<IReadOnlyList<string>> GetEmblems() => Ok(LocalEmblems.All().Concat(LocalFranchises.Emblems()).ToList());
 
-    /// <summary>Uploads an icon for a franchise: a PNG or WebP, up to 512 KB, best with a transparent background.</summary>
+    /// <summary>Uploads an icon for a franchise: an SVG, PNG or WebP up to 512 KB, best with a transparent background.</summary>
     /// <param name="ct">Cancellation.</param>
     /// <returns>The emblem's name, to use as a franchise's emblem.</returns>
     [HttpPost("api/admin/emblems")]
@@ -58,6 +58,11 @@ public partial class DoomsdayController
         // Named by their content, so they never change.
         Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         Response.Headers.XContentTypeOptions = "nosniff";
+        if (file.ContentType == "image/svg+xml")
+        {
+            // Checked on upload too; this stops anything in it from running even if it's opened directly.
+            Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+        }
         return PhysicalFile(file.Path, file.ContentType);
     }
 
