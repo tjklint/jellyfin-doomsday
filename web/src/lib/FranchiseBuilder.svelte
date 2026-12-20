@@ -34,7 +34,13 @@
   let accent = $state(start?.Theme.Accent ?? ACCENTS[0]);
   let emblem = $state(start?.Theme.Emblem ?? 'mask');
   let emblems = $state<string[]>([]);
-  let titles = $state<BuilderTitle[]>([]);
+  /** A chapter heading in the list; the titles after it, up to the next one, are in that chapter. */
+  type Chapter = { chapter: string; id: number };
+  type Row = BuilderTitle | Chapter;
+  const isChapter = (r: Row): r is Chapter => 'chapter' in r;
+  let chapterIds = 0;
+  let rows = $state<Row[]>([]);
+  const titles = $derived(rows.filter((r): r is BuilderTitle => !isChapter(r)));
   let loading = $state(start !== null);
 
   let term = $state('');
@@ -59,7 +65,15 @@
     try {
       // The franchise's own order is its first route.
       const route = await api.route(token, start.Id, start.Routes.find((r) => !r.Custom)!.Id);
-      titles = route.Nodes.map((n) => ({ key: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type }));
+      // A heading goes in wherever the chapter changes.
+      const loaded: Row[] = [];
+      let group: string | undefined;
+      for (const n of route.Nodes) {
+        if (n.Group && n.Group !== group) loaded.push({ chapter: n.Group, id: ++chapterIds });
+        group = n.Group;
+        loaded.push({ key: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type, seasons: n.Seasons });
+      }
+      rows = loaded;
     } catch {
       error = 'Couldn’t load this franchise.';
     } finally {
@@ -100,7 +114,7 @@
         const fresh = inside.filter((t) => !keys.has(t.key));
         if (!fresh.length) error = inside.length ? 'Everything in that collection is already here.' : 'That collection has nothing with a TMDB id.';
         else if (skipped) error = `Left out ${skipped} ${skipped === 1 ? 'item' : 'items'} without a TMDB id.`;
-        titles = [...titles, ...fresh];
+        rows = [...rows, ...fresh];
         // "Alien Collection" is a good name for a franchise built from it, without the last word.
         if (fresh.length && !name.trim()) name = item.Name.replace(/\s+(collection|saga|series)$/i, '').trim();
       } catch {
@@ -109,24 +123,60 @@
       return;
     }
     const t = toTitle(item);
-    if (t && !keys.has(t.key)) titles = [...titles, t];
+    if (t && !keys.has(t.key)) rows = [...rows, t];
   }
 
   function move(from: number, to: number) {
-    if (to < 0 || to >= titles.length || from === to) return;
-    const next = [...titles];
-    const [t] = next.splice(from, 1);
-    next.splice(to, 0, t);
-    titles = next;
+    if (to < 0 || to >= rows.length || from === to) return;
+    const next = [...rows];
+    const [r] = next.splice(from, 1);
+    next.splice(to, 0, r);
+    rows = next;
   }
 
   function remove(i: number) {
-    titles = titles.filter((_, j) => j !== i);
+    rows = rows.filter((_, j) => j !== i);
   }
 
-  function sortByYear() {
-    titles = [...titles].sort((a, b) => a.year - b.year);
+  // A new chapter goes at the end, so the next titles added land in it.
+  function addChapter() {
+    rows = [...rows, { chapter: '', id: ++chapterIds }];
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.builder .chapter-row:last-of-type input')?.focus());
   }
+
+  // Sorts within each chapter; the chapters stay where they are.
+  function sortByYear() {
+    const out: Row[] = [];
+    let run: BuilderTitle[] = [];
+    const flush = () => out.push(...run.sort((a, b) => a.year - b.year));
+    for (const r of rows) {
+      if (isChapter(r)) {
+        flush();
+        run = [];
+        out.push(r);
+      } else run.push(r);
+    }
+    flush();
+    rows = out;
+  }
+
+  /** Each title with the chapter it falls under, for saving. */
+  function withChapters() {
+    let group: string | undefined;
+    return rows.flatMap((r) => {
+      if (isChapter(r)) {
+        group = r.chapter.trim() || undefined;
+        return [];
+      }
+      return [{ ...(r.existing ? { Key: r.key } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons }];
+    });
+  }
+
+  /** Where each title is counted from 1, skipping chapter headings. */
+  const numbers = $derived.by(() => {
+    let n = 0;
+    return rows.map((r) => (isChapter(r) ? 0 : ++n));
+  });
 
   async function save() {
     busy = true;
@@ -137,7 +187,7 @@
         ShortName: shortName?.trim() || undefined,
         Accent: accent,
         Emblem: emblem,
-        Titles: titles.map((t) => (t.existing ? { Key: t.key } : { ItemId: t.itemId! })),
+        Titles: withChapters(),
       });
       onsaved(saved.Id);
     } catch (e) {
@@ -280,15 +330,35 @@
     <section class="order" aria-label="Titles in order">
       <header>
         <h2>In this franchise <span class="n">{titles.length}</span></h2>
-        {#if titles.length > 1}<button type="button" class="link" onclick={sortByYear}>Sort by year</button>{/if}
+        <span class="tools">
+          <button type="button" class="link" onclick={addChapter} title="Split the franchise into chapters, like Phase One and Phase Two">Add chapter</button>
+          {#if titles.length > 1}<button type="button" class="link" onclick={sortByYear}>Sort by year</button>{/if}
+        </span>
       </header>
       {#if loading}
         <p class="empty">Loading…</p>
-      {:else if !titles.length}
+      {:else if !rows.length}
         <p class="empty">Nothing yet. Search your library and add movies, shows or a whole collection.</p>
       {:else}
         <ol>
-          {#each titles as t, i (t.key)}
+          {#each rows as t, i (isChapter(t) ? `chapter-${t.id}` : t.key)}
+            {#if isChapter(t)}
+              <li
+                class="chapter-row"
+                draggable="true"
+                class:dragging={dragging === i}
+                ondragstart={() => (dragging = i)}
+                ondragover={(e) => { e.preventDefault(); if (dragging !== null && dragging !== i) { move(dragging, i); dragging = i; } }}
+                ondragend={() => (dragging = null)}
+              >
+                <input bind:value={t.chapter} maxlength="40" placeholder="Chapter name, e.g. Phase One" aria-label="Chapter name" />
+                <span class="ctl">
+                  <button type="button" aria-label="Move chapter up" disabled={i === 0} onclick={() => move(i, i - 1)}>↑</button>
+                  <button type="button" aria-label="Move chapter down" disabled={i === rows.length - 1} onclick={() => move(i, i + 1)}>↓</button>
+                  <button type="button" aria-label="Remove chapter (its titles stay)" title="Remove the chapter; its titles stay" onclick={() => remove(i)}>×</button>
+                </span>
+              </li>
+            {:else}
             <li
               draggable="true"
               class:dragging={dragging === i}
@@ -296,7 +366,7 @@
               ondragover={(e) => { e.preventDefault(); if (dragging !== null && dragging !== i) { move(dragging, i); dragging = i; } }}
               ondragend={() => (dragging = null)}
             >
-              <span class="num">{i + 1}</span>
+              <span class="num">{numbers[i]}</span>
               {#if t.itemId}<img src={posterUrl(t.itemId, 80)} alt="" loading="lazy" />{:else}<span class="ph"></span>{/if}
               <span class="what">
                 <span class="t">{t.title}</span>
@@ -304,10 +374,11 @@
               </span>
               <span class="ctl">
                 <button type="button" aria-label="Move {t.title} up" disabled={i === 0} onclick={() => move(i, i - 1)}>↑</button>
-                <button type="button" aria-label="Move {t.title} down" disabled={i === titles.length - 1} onclick={() => move(i, i + 1)}>↓</button>
+                <button type="button" aria-label="Move {t.title} down" disabled={i === rows.length - 1} onclick={() => move(i, i + 1)}>↓</button>
                 <button type="button" aria-label="Remove {t.title}" onclick={() => remove(i)}>×</button>
               </span>
             </li>
+            {/if}
           {/each}
         </ol>
       {/if}
@@ -528,6 +599,32 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+  }
+  .tools {
+    display: flex;
+    gap: 14px;
+  }
+  li.chapter-row {
+    margin-top: 8px;
+    background: transparent;
+    border-bottom: 2px solid var(--c);
+    border-radius: 0;
+  }
+  li.chapter-row:first-child {
+    margin-top: 0;
+  }
+  .chapter-row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .link {
     padding: 2px;
