@@ -1,0 +1,86 @@
+using Jellyfin.Plugin.Doomsday.Packs;
+using Jellyfin.Plugin.Doomsday.Paths;
+
+namespace Jellyfin.Plugin.Doomsday.Tests;
+
+public class LocalPackBuilderTests
+{
+    private static readonly LocalPackDraft Draft = new("  The Alien films ", null, "#4a9a6a", "skull-crack");
+
+    private static PathNode Title(int tmdb, int year, NodeType type = NodeType.Movie) =>
+        new() { Key = "ignored", Tmdb = tmdb, Type = type, Title = $"T{tmdb}", Year = year };
+
+    [Fact]
+    public void YourOrderComesFirstAndReleaseOrderFollows()
+    {
+        var pack = LocalPackBuilder.Build("local-alien", 1, Draft, [Title(126889, 2017), Title(348, 1979), Title(679, 1986)], out var error);
+
+        Assert.Null(error);
+        Assert.Equal("The Alien films", pack!.Name);
+        Assert.Equal(PackCategories.Local, pack.Category);
+        Assert.Equal([LocalPackBuilder.OrderRoute, LocalPackBuilder.ReleaseRoute], pack.Routes.Keys);
+        Assert.Equal(["movie-126889", "movie-348", "movie-679"], pack.Routes["order"].Keys);
+        Assert.Equal(["movie-348", "movie-679", "movie-126889"], pack.Routes["release"].Keys);
+    }
+
+    [Fact]
+    public void ReleaseOrderAloneWhenTheyMatch()
+    {
+        var pack = LocalPackBuilder.Build("local-alien", 1, Draft, [Title(348, 1979), Title(679, 1986)], out _);
+        Assert.Equal([LocalPackBuilder.ReleaseRoute], pack!.Routes.Keys);
+    }
+
+    [Fact]
+    public void KeysComeFromTheTitleAndRepeatsAreDropped()
+    {
+        var pack = LocalPackBuilder.Build("local-x", 1, Draft, [Title(1399, 2011, NodeType.Tv), Title(348, 1979), Title(1399, 2011, NodeType.Tv)], out _);
+        Assert.Equal(["tv-1399", "movie-348"], pack!.Nodes.Select(n => n.Key));
+    }
+
+    [Theory]
+    [InlineData(" ", "#4a9a6a", "mask", "Give the franchise a name.")]
+    [InlineData("Alien", "green", "mask", "isn't a colour")]
+    [InlineData("Alien", "#4a9a6a", "no-such-emblem", "no emblem called")]
+    public void RefusesBadDrafts(string name, string accent, string emblem, string message)
+    {
+        var pack = LocalPackBuilder.Build("local-x", 1, new LocalPackDraft(name, null, accent, emblem), [Title(348, 1979)], out var error);
+        Assert.Null(pack);
+        Assert.Contains(message, error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RefusesAnEmptyFranchise()
+    {
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [], out var error));
+        Assert.Equal("Add at least one title.", error);
+    }
+
+    [Fact]
+    public void BlankEmblemMeansTheMask()
+    {
+        var pack = LocalPackBuilder.Build("local-x", 1, Draft with { Emblem = "" }, [Title(348, 1979)], out _);
+        Assert.Equal(PackTheme.DefaultEmblem, pack!.Theme!.Emblem);
+    }
+
+    [Theory]
+    [InlineData("The Alien Films", "local-the-alien-films")]
+    [InlineData("  Pokémon: Ash's Journey!! ", "local-pokemon-ash-s-journey")]
+    [InlineData("???", "local-franchise")]
+    public void IdsComeFromTheName(string name, string id) =>
+        Assert.Equal(id, LocalPackBuilder.NewId(name, _ => false));
+
+    [Fact]
+    public void IdsDontClash()
+    {
+        var taken = new HashSet<string> { "local-alien", "local-alien-2" };
+        Assert.Equal("local-alien-3", LocalPackBuilder.NewId("Alien", taken.Contains));
+    }
+
+    [Fact]
+    public void EveryEmblemIsListed()
+    {
+        var emblems = LocalFranchises.Emblems();
+        Assert.Contains(PackTheme.DefaultEmblem, emblems);
+        Assert.All(new PackRegistry().All, p => Assert.Contains(p.Theme?.Emblem ?? PackTheme.DefaultEmblem, emblems));
+    }
+}
