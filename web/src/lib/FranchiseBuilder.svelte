@@ -2,7 +2,7 @@
   // Lets an admin build a franchise from their own library: find titles, put them in order, give it
   // a name, colour and emblem. It's saved as an ordinary pack, so the map and everything else works.
   import { onMount, untrack } from 'svelte';
-  import { api, posterUrl } from './api';
+  import { api, downloadPackFile, posterUrl } from './api';
   import { collectionTitles, listCollections, searchLibrary, toTitle, type BuilderTitle, type LibraryItem } from './library';
   import PackEmblem from './PackEmblem.svelte';
   import type { PackSummary } from './types';
@@ -155,6 +155,15 @@
     }
   }
 
+  async function exportPack() {
+    error = null;
+    try {
+      await downloadPackFile(token, start!.Id);
+    } catch {
+      error = 'Couldn’t download it. Try again.';
+    }
+  }
+
   const kind = (i: LibraryItem) => (i.Type === 'BoxSet' ? 'Collection' : i.Type === 'Series' ? 'Show' : 'Movie');
 </script>
 
@@ -259,6 +268,13 @@
       {/if}
     </section>
   </div>
+
+  {#if start}
+    <p class="share">
+      Good enough for everyone? <button type="button" class="link" onclick={exportPack}>Download it as a pack file</button> and send it to
+      <a href="https://github.com/tjklint/jellyfin-doomsday/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Doomsday</a>.
+    </p>
+  {/if}
 
   <div class="bar">
     <span class="msg" aria-live="polite" class:err={error}>
@@ -562,6 +578,14 @@
     margin-top: 22px;
     padding-top: 18px;
     border-top: 1px solid var(--line);
+  }
+  .share {
+    margin: 18px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .share a {
+    color: var(--muted);
   }
   .msg {
     color: var(--muted);
