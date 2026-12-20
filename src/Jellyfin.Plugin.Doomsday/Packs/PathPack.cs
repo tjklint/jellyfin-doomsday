@@ -79,9 +79,10 @@ public sealed record PackTheme(string Accent, string Emblem = PackTheme.DefaultE
 
     /// <summary>Whether the plugin ships an emblem by this name.</summary>
     /// <param name="emblem">Emblem name, e.g. "skull-crack".</param>
-    /// <returns>True if web/emblems/{emblem}.svg is embedded.</returns>
+    /// <returns>True if web/emblems/{emblem}.svg is embedded, or an admin uploaded it (see <see cref="LocalEmblems"/>).</returns>
     public static bool EmblemExists(string? emblem) =>
-        !string.IsNullOrEmpty(emblem) && typeof(PackTheme).Assembly.GetManifestResourceInfo($"web/emblems/{emblem}.svg") is not null;
+        !string.IsNullOrEmpty(emblem)
+        && (typeof(PackTheme).Assembly.GetManifestResourceInfo($"web/emblems/{emblem}.svg") is not null || LocalEmblems.Exists(emblem));
 }
 
 /// <summary>An ordering of node keys.</summary>

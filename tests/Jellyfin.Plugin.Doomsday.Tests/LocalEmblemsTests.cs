@@ -60,4 +60,25 @@ public sealed class LocalEmblemsTests : IDisposable
     [InlineData("mask")]
     [InlineData(null)]
     public void OnlyFindsWellFormedNames(string? name) => Assert.Null(LocalEmblems.Find(name));
+
+    [Fact]
+    public void PacksCanUseAnUploadedEmblem()
+    {
+        var name = LocalEmblems.Save(Png, out _)!;
+        Assert.True(PackTheme.EmblemExists(name));
+        Assert.False(PackTheme.EmblemExists("upload-0000000000000000"));
+        var pack = LocalPackBuilder.Build("local-x", 1, new LocalPackDraft("X", null, "#123456", name),
+            [new PathNode { Key = "k", Tmdb = 1, Type = NodeType.Movie, Title = "X", Year = 2000 }], out var error);
+        Assert.Null(error);
+        Assert.Equal(name, pack!.Theme!.Emblem);
+    }
+
+    [Fact]
+    public void ThePackFileFallsBackToTheMask()
+    {
+        var name = LocalEmblems.Save(Png, out _)!;
+        var pack = LocalPackBuilder.Build("local-x", 1, new LocalPackDraft("X", null, "#123456", name),
+            [new PathNode { Key = "k", Tmdb = 1, Type = NodeType.Movie, Title = "X", Year = 2000 }], out _)!;
+        Assert.Equal(PackTheme.DefaultEmblem, PackExport.ToCurated(pack).Theme!.Emblem);
+    }
 }
