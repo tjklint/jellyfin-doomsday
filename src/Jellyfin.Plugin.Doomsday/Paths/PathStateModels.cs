@@ -16,6 +16,9 @@ public sealed record PackSummary(string Id, string Name, IReadOnlyList<RouteSumm
 
     /// <summary>Gets the heading of the shelf it sits on, e.g. "Superheroes".</summary>
     public required string Category { get; init; }
+
+    /// <summary>Gets a value indicating whether an admin built it on this server (so admins can edit it).</summary>
+    public bool Local { get; init; }
 }
 
 /// <summary>A route and how many nodes it has.</summary>

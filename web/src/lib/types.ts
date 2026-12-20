@@ -61,6 +61,8 @@ export interface PackSummary {
   Category: string;
   Routes: RouteSummary[];
   Finale?: Finale;
+  /** Built on this server by an admin, from titles in its library. */
+  Local?: boolean;
 }
 
 export interface NodeState {
