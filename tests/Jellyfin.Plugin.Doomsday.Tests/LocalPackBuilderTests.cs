@@ -84,4 +84,35 @@ public class LocalPackBuilderTests
         Assert.Contains(PackTheme.DefaultEmblem, emblems);
         Assert.All(new PackRegistry().All, p => Assert.Contains(p.Theme?.Emblem ?? PackTheme.DefaultEmblem, emblems));
     }
+
+    [Fact]
+    public void KeepsChaptersAndSeasons()
+    {
+        var pack = LocalPackBuilder.Build("local-x", 1, Draft,
+        [
+            Title(1726, 2008) with { Group = " Phase One " },
+            Title(84958, 2021, NodeType.Tv) with { Group = "Phase Four", Seasons = [1] },
+            Title(84958, 2021, NodeType.Tv) with { Group = "Phase Five", Seasons = [2, 2] },
+            Title(24428, 2012) with { Group = " " },
+        ], out var error);
+
+        Assert.Null(error);
+        Assert.Equal(["movie-1726", "tv-84958-s1", "tv-84958-s2", "movie-24428"], pack!.Nodes.Select(n => n.Key));
+        Assert.Equal(["Phase One", "Phase Four", "Phase Five", null], pack.Nodes.Select(n => n.Group));
+        Assert.Equal([2], pack.Nodes[2].Seasons);
+    }
+
+    [Fact]
+    public void RefusesSeasonsThatDontFit()
+    {
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [Title(348, 1979) with { Seasons = [1] }], out var error));
+        Assert.Contains("only shows have seasons", error, StringComparison.Ordinal);
+
+        // A whole show and one of its seasons overlap.
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [Title(84958, 2021, NodeType.Tv), Title(84958, 2021, NodeType.Tv) with { Seasons = [1] }], out error));
+        Assert.Contains("appears more than once", error, StringComparison.Ordinal);
+
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [Title(1, 2000) with { Group = new string('x', 41) }], out error));
+        Assert.Contains("chapter names", error, StringComparison.Ordinal);
+    }
 }
