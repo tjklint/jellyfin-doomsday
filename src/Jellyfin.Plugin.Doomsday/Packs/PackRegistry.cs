@@ -3,7 +3,10 @@ using System.Text.Json;
 
 namespace Jellyfin.Plugin.Doomsday.Packs;
 
-/// <summary>Loads the path packs embedded in the plugin (from the repo's packs/ folder).</summary>
+/// <summary>
+/// The path packs: the curated ones embedded in the plugin (from the repo's packs/ folder), plus any
+/// an admin built on this server (see <see cref="LocalPacks"/>).
+/// </summary>
 public sealed class PackRegistry
 {
     private const string ResourcePrefix = "packs/";
@@ -14,20 +17,27 @@ public sealed class PackRegistry
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    private readonly Dictionary<string, PathPack> _packs;
+    private readonly Dictionary<string, PathPack> _embedded;
+    private readonly LocalPacks? _local;
 
     public PackRegistry()
-        : this(typeof(PackRegistry).Assembly)
+        : this(typeof(PackRegistry).Assembly, null)
     {
     }
 
-    internal PackRegistry(Assembly assembly)
+    public PackRegistry(LocalPacks local)
+        : this(typeof(PackRegistry).Assembly, local)
     {
-        _packs = LoadEmbedded(assembly).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+    }
+
+    internal PackRegistry(Assembly assembly, LocalPacks? local = null)
+    {
+        _embedded = LoadEmbedded(assembly).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+        _local = local;
     }
 
     /// <summary>Gets all packs by shelf, then most popular first, then by name.</summary>
-    public IReadOnlyList<PathPack> All => _packs.Values
+    public IReadOnlyList<PathPack> All => Packs
         .OrderBy(p => PackCategories.Rank(p.Category))
         .ThenByDescending(p => p.Popularity)
         .ThenBy(p => p.Name, StringComparer.Ordinal)
@@ -36,13 +46,18 @@ public sealed class PackRegistry
     /// <summary>Finds a pack by id.</summary>
     /// <param name="id">Pack id, e.g. "mcu".</param>
     /// <returns>The pack, or null.</returns>
-    public PathPack? Get(string id) => _packs.GetValueOrDefault(id);
+    public PathPack? Get(string id) => _embedded.GetValueOrDefault(id) ?? _local?.Get(id);
+
+    /// <summary>Whether a pack was built on this server rather than shipped with the plugin.</summary>
+    /// <param name="id">Pack id.</param>
+    /// <returns>True for a local pack that exists.</returns>
+    public bool IsLocal(string id) => LocalPacks.IsLocalId(id) && _local?.Get(id) is not null;
 
     /// <summary>Finds the actor behind a slug, if any pack lists them (keeps the endpoint bounded).</summary>
     /// <param name="slug">Actor slug, e.g. "chadwick-boseman".</param>
     /// <returns>The actor's name, or null.</returns>
     public string? FindActor(string slug) =>
-        _packs.Values
+        Packs
             .SelectMany(p => p.Nodes.SelectMany(n => n.Introduces ?? []).Concat(p.Finale?.Introduces ?? []))
             .Select(c => c.Actor)
             .FirstOrDefault(a => Paths.Actors.Slug(a) == slug);
@@ -52,14 +67,16 @@ public sealed class PackRegistry
     /// <param name="tmdb">TMDB id.</param>
     /// <returns>True if a pack node uses it.</returns>
     public bool HasTitle(NodeType type, int tmdb) =>
-        _packs.Values.Any(p => p.Nodes.Any(n => n.Type == type && n.Tmdb == tmdb));
+        Packs.Any(p => p.Nodes.Any(n => n.Type == type && n.Tmdb == tmdb));
 
     /// <summary>Whether any pack curates this TMDB image (keeps the artwork endpoint bounded).</summary>
     /// <param name="file">TMDB image file name, e.g. "abc.jpg".</param>
     /// <returns>True if a pack uses it.</returns>
     public bool HasTmdbImage(string file) =>
-        _packs.Values.Any(p => p.Finale?.Backdrop == file
+        Packs.Any(p => p.Finale?.Backdrop == file
             || p.Nodes.SelectMany(n => n.Introduces ?? []).Concat(p.Finale?.Introduces ?? []).Any(c => c.Image == file));
+
+    private IEnumerable<PathPack> Packs => _local is null ? _embedded.Values : _embedded.Values.Concat(_local.All);
 
     /// <summary>Parses and validates one pack.</summary>
     /// <param name="json">Pack JSON.</param>
