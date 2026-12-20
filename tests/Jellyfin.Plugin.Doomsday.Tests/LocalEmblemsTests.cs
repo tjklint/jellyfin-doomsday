@@ -37,12 +37,42 @@ public sealed class LocalEmblemsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>", "PNG or WebP")]
     [InlineData("", "empty")]
+    [InlineData("GIF89a......", "SVG, PNG or WebP")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>", "scripts")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\" onload=\"alert(1)\"/>", "scripts")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><foreignObject><div/></foreignObject></svg>", "scripts")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:x=\"http://www.w3.org/1999/xlink\"><image x:href=\"https://evil.example/a.png\"/></svg>", "scripts")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><a href=\"javascript:alert(1)\"><path d=\"M0 0\"/></a></svg>", "scripts")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><style>@import 'https://evil.example/x.css';</style></svg>", "scripts")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><rect fill=\"url(https://evil.example/#g)\"/></svg>", "scripts")]
+    [InlineData("<?xml version=\"1.0\"?><!DOCTYPE svg [<!ENTITY x \"y\">]><svg xmlns=\"http://www.w3.org/2000/svg\">&x;</svg>", "couldn't be read")]
+    [InlineData("<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0\"></svg>", "couldn't be read")]
     public void RefusesOtherFiles(string content, string message)
     {
         Assert.Null(LocalEmblems.Save(Encoding.UTF8.GetBytes(content), out var error));
         Assert.Contains(message, error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AcceptsAPlainSvg()
+    {
+        const string Svg = "\uFEFF<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- by me -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\">"
+            + "<defs><linearGradient id=\"g\"><stop offset=\"0\"/></linearGradient></defs><use href=\"#p\"/>"
+            + "<path id=\"p\" fill=\"url(#g)\" style=\"fill: url( '#g' )\" d=\"M0 0h512v512H0z\"/></svg>";
+        var name = LocalEmblems.Save(Encoding.UTF8.GetBytes(Svg), out var error);
+        Assert.Null(error);
+        Assert.Equal("image/svg+xml", LocalEmblems.Find(name)!.Value.ContentType);
+    }
+
+    [Fact]
+    public void AcceptsAnSvgWithADoctype()
+    {
+        // Illustrator writes one; it's ignored rather than read.
+        const string Svg = "<?xml version=\"1.0\"?>\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n"
+            + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><path d=\"M0 0h10v10H0z\"/></svg>";
+        Assert.NotNull(LocalEmblems.Save(Encoding.UTF8.GetBytes(Svg), out var error));
+        Assert.Null(error);
     }
 
     [Fact]
