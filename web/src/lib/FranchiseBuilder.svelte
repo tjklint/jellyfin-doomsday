@@ -156,6 +156,27 @@
     }
   }
 
+  let uploading = $state(false);
+
+  // An uploaded icon is drawn like the built-in ones: a silhouette in the franchise's colour.
+  async function uploadIcon(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    error = null;
+    uploading = true;
+    try {
+      const { Name } = await api.uploadEmblem(token, file);
+      emblems = [Name, ...emblems.filter((x) => x !== Name)];
+      emblem = Name;
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Couldn’t upload that icon.';
+    } finally {
+      uploading = false;
+    }
+  }
+
   async function exportPack() {
     error = null;
     try {
@@ -196,6 +217,10 @@
 
   {#if emblems.length > 1}
     <div class="emblems" role="radiogroup" aria-label="Emblem">
+      <label class="emblem upload" title="Upload your own: a PNG or WebP with a transparent background, drawn in the franchise's colour" aria-busy={uploading}>
+        <input type="file" accept="image/png,image/webp" onchange={uploadIcon} disabled={uploading} aria-label="Upload an icon" />
+        <span aria-hidden="true">{uploading ? '…' : '+'}</span>
+      </label>
       {#each emblems as e (e)}
         <button type="button" class="emblem" role="radio" aria-checked={emblem === e} aria-label={e} title={e} onclick={() => (emblem = e)}>
           <PackEmblem emblem={e} color={emblem === e ? 'var(--c)' : 'var(--muted)'} size={24} />
@@ -410,6 +435,23 @@
     border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--ink-2);
+    cursor: pointer;
+  }
+  .emblem.upload {
+    position: relative;
+    border-style: dashed;
+    border-color: var(--line-strong);
+    color: var(--muted);
+    font-size: 22px;
+  }
+  .emblem.upload:hover {
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+  .emblem.upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
     cursor: pointer;
   }
   .emblem[aria-checked='true'] {
