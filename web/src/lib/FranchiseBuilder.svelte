@@ -455,7 +455,7 @@
                       </button>
                     {/each}
                     {#if t.seasons?.length && leftOver(t).length}
-                      <button type="button" class="link split" onclick={() => splitOff(i)}>Put {leftOver(t).length === 1 ? `season ${leftOver(t)[0]}` : 'the other seasons'} in their own entry</button>
+                      <button type="button" class="link split" onclick={() => splitOff(i)}>{leftOver(t).length === 1 ? `Put season ${leftOver(t)[0]} in its own entry` : 'Put the other seasons in their own entry'}</button>
                     {/if}
                   {/if}
                 </div>
