@@ -8,4 +8,7 @@ public sealed record MeResponse(Guid UserId, string Name, bool CanManageCollecti
 {
     /// <summary>Gets a value indicating whether missing titles can be requested through Seerr.</summary>
     public bool CanRequest { get; init; }
+
+    /// <summary>Gets a value indicating whether they're an admin, who can build franchises.</summary>
+    public bool IsAdmin { get; init; }
 }

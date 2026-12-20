@@ -14,6 +14,7 @@
   import PackEmblem from './lib/PackEmblem.svelte';
   import FranchisePicker from './lib/FranchisePicker.svelte';
   import FranchiseBar from './lib/FranchiseBar.svelte';
+  import FranchiseBuilder from './lib/FranchiseBuilder.svelte';
   import { themeStyle } from './lib/theme';
   import type { NodeState, PackSummary, PathState, Session } from './lib/types';
 
@@ -24,6 +25,8 @@
   const packRouteKey = (id: string) => `${ROUTE_KEY}:${id}`;
   const PACK_KEY = 'doomsday_pack';
   const TIP_KEY = 'doomsday_franchise_tip';
+  /** Franchises built on the server that this person has already been told about. */
+  const SEEN_LOCAL_KEY = 'doomsday_seen_local';
   /** Set by a header button just before it opens the app; read once. */
   const OPEN_KEY = 'doomsday_open';
   /** Fired by the header buttons when the app is already open (see Integrations/header.js). */
@@ -35,7 +38,8 @@
   /** Owned counts for the picker; null until it has asked for them. */
   let owned = $state<Record<string, number> | null>(null);
   let editing = $state(false);
-  let tip = $state(false);
+  /** Franchises the tip tells about; none means no tip. */
+  let tip = $state<PackSummary[]>([]);
   let error = $state<string | null>(null);
   let packs = $state<PackSummary[]>([]);
   let packId = $state(stored(PACK_KEY) ?? 'mcu');
@@ -44,6 +48,10 @@
   let selected = $state<NodeState | null>(null);
   let canRequest = $state(false);
   let ordering = $state(false);
+  let isAdmin = $state(false);
+  let userId = $state<string | null>(null);
+  /** The franchise builder, open on a franchise to edit or on a new one (pack null). */
+  let building = $state<{ pack: PackSummary | null } | null>(null);
 
   const pack = $derived(packs.find((p) => p.Id === packId) ?? packs[0]);
   // The person's own order for this franchise, if they made one (route id "mine").
@@ -142,7 +150,14 @@
     packs = all;
     if (!packs.length) throw new Error('No path packs are installed.');
     // Requests only show up when an admin connected Seerr; a failed check just hides them.
-    api.me(token).then((me) => (canRequest = me.CanRequest === true), () => (canRequest = false));
+    api.me(token).then(
+      (me) => {
+        canRequest = me.CanRequest === true;
+        isAdmin = me.IsAdmin === true;
+        userId = me.UserId;
+      },
+      () => (canRequest = false),
+    );
     let migrated = false;
     if (choice.Chosen?.length) {
       chosen = choice.Chosen;
@@ -161,9 +176,11 @@
       return;
     }
 
-    // Only people moved over from 1.x get the tip; anyone who used the picker has already seen
-    // every franchise.
-    tip = migrated && packs.length > chosen.length && stored(TIP_KEY) === null;
+    // People moved over from 1.x hear about every franchise once; everyone hears about franchises
+    // an admin built on the server since they last chose.
+    const seen = new Set((stored(SEEN_LOCAL_KEY) ?? '').split(',').filter(Boolean));
+    const unchosen = packs.filter((p) => !chosen.includes(p.Id));
+    tip = migrated && stored(TIP_KEY) === null ? unchosen : unchosen.filter((p) => p.Local && !seen.has(p.Id));
     const asked = requestedPack();
     const last = stored(PACK_KEY);
     const start = [asked, last].find((id) => id && packs.some((p) => p.Id === id) && (id === asked || chosen.includes(id))) ?? chosen[0];
@@ -207,9 +224,40 @@
     phase = 'ready';
   }
 
+  // A franchise was built or edited: show it, and make sure it's among the chosen ones.
+  async function afterBuild(id: string) {
+    const token = session!.token;
+    const [all, choice] = await Promise.all([api.packs(token), api.franchises(token)]);
+    packs = all;
+    chosen = choice.Chosen?.length ? choice.Chosen : [];
+    if (!chosen.includes(id)) {
+      chosen = [...chosen, id];
+      await api.setFranchises(token, chosen);
+    }
+    building = null;
+    editing = false;
+    phase = 'loading';
+    await openPack(id);
+    phase = 'ready';
+  }
+
+  async function afterDelete() {
+    const gone = building?.pack?.Id;
+    building = null;
+    packs = await api.packs(session!.token);
+    chosen = chosen.filter((id) => id !== gone && packs.some((p) => p.Id === id));
+    if (!chosen.length) {
+      await loadOwned();
+      phase = 'pick';
+      return;
+    }
+    if (packId === gone) await openPack(chosen[0]);
+  }
+
   function dismissTip() {
-    tip = false;
+    tip = [];
     store(TIP_KEY, '1');
+    store(SEEN_LOCAL_KEY, packs.filter((p) => p.Local).map((p) => p.Id).join(','));
   }
 
   async function loadRoute() {
@@ -288,6 +336,15 @@
       <p>{error}</p>
       <button class="btn" onclick={() => location.reload()}>Try again</button>
     </section>
+  {:else if building && session}
+    <FranchiseBuilder
+      token={session.token}
+      userId={userId ?? session.userId ?? ''}
+      pack={building.pack}
+      onsaved={(id) => afterBuild(id).catch(fail)}
+      ondeleted={() => afterDelete().catch(fail)}
+      oncancel={() => (building = null)}
+    />
   {:else if phase === 'pick' || editing}
     <FranchisePicker
       {packs}
@@ -295,6 +352,7 @@
       chosen={editing ? chosen : null}
       onsave={saveChoice}
       oncancel={editing ? () => (editing = false) : undefined}
+      onbuild={isAdmin ? () => (building = { pack: null }) : undefined}
     />
   {:else if phase === 'loading' || !path || !pack}
     <section class="message" aria-busy="true">
@@ -319,9 +377,9 @@
       {#if packs.length > 1}
         <FranchiseBar packs={shown} current={packId} onpick={(id) => openPack(id)} onedit={editFranchises} />
       {/if}
-      {#if tip}
+      {#if tip.length}
         <div class="tip" role="status">
-          <span><strong>New:</strong> {packs.filter((p) => !chosen.includes(p.Id)).map((p) => p.ShortName).join(', ')}.</span>
+          <span><strong>{tip.every((p) => p.Local) ? 'New on this server:' : 'New:'}</strong> {tip.map((p) => p.ShortName).join(', ')}.</span>
           <button class="btn" onclick={() => { dismissTip(); editFranchises(); }}>Choose franchises</button>
           <button class="close" aria-label="Dismiss" onclick={dismissTip}>×</button>
         </div>
@@ -344,6 +402,9 @@
             <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 3v14M3 14l3 3 3-3M14 17V3M11 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             {ownRoute ? 'Edit my order' : 'Make my own order'}
           </button>
+          {#if isAdmin && pack.Local}
+            <button class="btn" onclick={() => (building = { pack })} title="Change this franchise's titles, order, name or look">Edit franchise</button>
+          {/if}
           <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} custom={path.Route.Custom === true} />
         </div>
       </div>
