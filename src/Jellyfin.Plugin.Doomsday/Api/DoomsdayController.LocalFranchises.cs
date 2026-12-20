@@ -52,6 +52,24 @@ public partial class DoomsdayController
     public IActionResult DeleteFranchise([FromRoute] string packId) =>
         _packs.IsLocal(packId) && _local.Delete(packId) ? NoContent() : NotFound();
 
+    /// <summary>A franchise built on this server as a file for the repo's packs/ folder, to send upstream.</summary>
+    /// <param name="packId">Its id.</param>
+    /// <returns>The pack file.</returns>
+    [HttpGet("api/admin/franchises/{packId}/export")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult ExportFranchise([FromRoute] string packId)
+    {
+        if (!_packs.IsLocal(packId) || _packs.Get(packId) is not { } pack)
+        {
+            return NotFound();
+        }
+
+        var curated = PackExport.ToCurated(pack);
+        return File(System.Text.Encoding.UTF8.GetBytes(PackExport.ToJson(pack)), MediaTypeNames.Application.Json, curated.Id + ".json");
+    }
+
     private ActionResult<LocalFranchiseSaved> SaveFranchise(string? packId, LocalFranchiseRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
