@@ -229,12 +229,17 @@
     </label>
   </div>
 
+  <div class="icon-head">
+    <span>Icon</span>
+    <label class="upload" aria-busy={uploading}>
+      <input type="file" accept="image/svg+xml,.svg,image/png,image/webp" onchange={uploadIcon} disabled={uploading} />
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 11V2M4 6l4-4 4 4M2 11v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      {uploading ? 'Uploading…' : 'Upload your own'}
+    </label>
+    <i>SVG, PNG or WebP, drawn in the franchise’s colour</i>
+  </div>
   {#if emblems.length > 1}
-    <div class="emblems" role="radiogroup" aria-label="Emblem">
-      <label class="emblem upload" title="Upload your own: a PNG or WebP with a transparent background, drawn in the franchise's colour" aria-busy={uploading}>
-        <input type="file" accept="image/png,image/webp" onchange={uploadIcon} disabled={uploading} aria-label="Upload an icon" />
-        <span aria-hidden="true">{uploading ? '…' : '+'}</span>
-      </label>
+    <div class="emblems" role="radiogroup" aria-label="Icon">
       {#each emblems as e (e)}
         <button type="button" class="emblem" role="radio" aria-checked={emblem === e} aria-label={e} title={e} onclick={() => (emblem = e)}>
           <PackEmblem emblem={e} color={emblem === e ? 'var(--c)' : 'var(--muted)'} size={24} />
@@ -430,6 +435,9 @@
     gap: 8px;
     margin-top: 14px;
   }
+  .emblems {
+    margin-top: 10px;
+  }
   .swatch {
     position: relative;
     width: 30px;
@@ -462,18 +470,37 @@
     background: var(--ink-2);
     cursor: pointer;
   }
-  .emblem.upload {
-    position: relative;
-    border-style: dashed;
-    border-color: var(--line-strong);
+  .icon-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 18px;
+    font-size: 13px;
     color: var(--muted);
-    font-size: 22px;
   }
-  .emblem.upload:hover {
+  .icon-head i {
+    font-style: normal;
+    color: var(--dim);
+  }
+  .upload {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
     color: var(--fg);
-    border-color: var(--fg);
+    cursor: pointer;
   }
-  .emblem.upload input {
+  .upload:hover,
+  .upload:focus-within {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+  }
+  .upload input {
     position: absolute;
     inset: 0;
     opacity: 0;

@@ -112,7 +112,7 @@ export const api = {
       method: id ? 'PUT' : 'POST',
       body: JSON.stringify(franchise),
     }),
-  /** Uploads a PNG or WebP icon for franchises; returns its emblem name. Admins only. */
+  /** Uploads an SVG, PNG or WebP icon for franchises; returns its emblem name. Admins only. */
   uploadEmblem: (token: string, file: File) =>
     request<{ Name: string }>('/Doomsday/api/admin/emblems', { token, method: 'POST', body: file, headers: { 'Content-Type': file.type } }),
   deleteFranchise: (token: string, id: string) =>
