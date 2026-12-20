@@ -237,6 +237,9 @@
     building = null;
     editing = false;
     phase = 'loading';
+    // Show the order just made, not whichever route was open last somewhere else.
+    const first = all.find((p) => p.Id === id)?.Routes[0]?.Id;
+    if (first) store(packRouteKey(id), first);
     await openPack(id);
     phase = 'ready';
   }
