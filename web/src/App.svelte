@@ -32,7 +32,8 @@
   let session = $state<Session | null>(null);
   let phase = $state<'loading' | 'login' | 'pick' | 'ready' | 'error'>('loading');
   let chosen = $state<string[]>([]);
-  let owned = $state<Record<string, number>>({});
+  /** Owned counts for the picker; null until it has asked for them. */
+  let owned = $state<Record<string, number> | null>(null);
   let editing = $state(false);
   let tip = $state(false);
   let error = $state<string | null>(null);
@@ -140,7 +141,6 @@
     const [all, choice] = await Promise.all([api.packs(token), api.franchises(token)]);
     packs = all;
     if (!packs.length) throw new Error('No path packs are installed.');
-    owned = choice.Owned ?? {};
     // Requests only show up when an admin connected Seerr; a failed check just hides them.
     api.me(token).then((me) => (canRequest = me.CanRequest === true), () => (canRequest = false));
     let migrated = false;
@@ -155,6 +155,8 @@
       migrated = true;
       api.setFranchises(token, chosen).catch(() => {});
     } else {
+      // The first pick starts with the franchises they own ticked, so it needs the counts up front.
+      await loadOwned();
       phase = 'pick';
       return;
     }
@@ -167,6 +169,20 @@
     const start = [asked, last].find((id) => id && packs.some((p) => p.Id === id) && (id === asked || chosen.includes(id))) ?? chosen[0];
     await openPack(start);
     phase = 'ready';
+  }
+
+  // Counting goes through the library, so only the picker asks for it. It works without the counts.
+  async function loadOwned() {
+    try {
+      owned = await api.owned(session!.token);
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 401) throw e;
+    }
+  }
+
+  function editFranchises() {
+    editing = true;
+    loadOwned().catch(fail);
   }
 
   async function openPack(id: string) {
@@ -301,12 +317,12 @@
 
     <div class="page">
       {#if packs.length > 1}
-        <FranchiseBar packs={shown} current={packId} onpick={(id) => openPack(id)} onedit={() => (editing = true)} />
+        <FranchiseBar packs={shown} current={packId} onpick={(id) => openPack(id)} onedit={editFranchises} />
       {/if}
       {#if tip}
         <div class="tip" role="status">
           <span><strong>New:</strong> {packs.filter((p) => !chosen.includes(p.Id)).map((p) => p.ShortName).join(', ')}.</span>
-          <button class="btn" onclick={() => { dismissTip(); editing = true; }}>Choose franchises</button>
+          <button class="btn" onclick={() => { dismissTip(); editFranchises(); }}>Choose franchises</button>
           <button class="close" aria-label="Dismiss" onclick={dismissTip}>×</button>
         </div>
       {/if}

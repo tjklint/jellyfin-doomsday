@@ -72,6 +72,8 @@ export const api = {
     request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean }>('/Doomsday/api/me', { token }),
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
   franchises: (token: string) => request<FranchiseChoice>('/Doomsday/api/me/franchises', { token }),
+  /** Owned title counts by pack id, for the picker. */
+  owned: (token: string) => request<Record<string, number>>('/Doomsday/api/me/franchises/owned', { token }),
   setFranchises: (token: string, packs: string[]) =>
     request<void>('/Doomsday/api/me/franchises', { token, method: 'PUT', body: JSON.stringify({ Packs: packs }) }),
   titles: (token: string, pack: string) => request<PackTitles>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/titles`, { token }),

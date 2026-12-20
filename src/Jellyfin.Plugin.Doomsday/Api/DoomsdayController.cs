@@ -446,8 +446,8 @@ public partial class DoomsdayController : ControllerBase
     public ActionResult<IReadOnlyList<AdminPack>> GetAllPacks() =>
         Ok(_packs.All.Select(p => new AdminPack(p.Id, p.Name, p.ShortName ?? p.Name, PackCategories.Label(p.Category))).ToList());
 
-    /// <summary>The franchises the signed-in user chose to see, and how much of each they own.</summary>
-    /// <returns>Their choice (null if they haven't chosen) and owned counts per pack.</returns>
+    /// <summary>The franchises the signed-in user chose to see.</summary>
+    /// <returns>Their choice (null if they haven't chosen).</returns>
     [HttpGet("api/me/franchises")]
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
@@ -463,7 +463,23 @@ public partial class DoomsdayController : ControllerBase
 
         var known = _paths.ListPacks().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var chosen = _choices.Get(user.Id)?.Where(known.Contains).ToList();
-        return new FranchiseChoice(chosen is { Count: > 0 } ? chosen : null, _paths.CountOwned(user));
+        return new FranchiseChoice(chosen is { Count: > 0 } ? chosen : null);
+    }
+
+    /// <summary>
+    /// How much of each franchise the signed-in user owns. Only the picker shows this, and it means
+    /// going through the library, so it's kept apart from what the map needs to open.
+    /// </summary>
+    /// <returns>Owned title counts by pack id.</returns>
+    [HttpGet("api/me/franchises/owned")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public ActionResult<IReadOnlyDictionary<string, int>> GetOwnedCounts()
+    {
+        var user = CurrentUser();
+        return user is null ? Unauthorized() : Ok(_paths.CountOwned(user));
     }
 
     /// <summary>Saves which franchises the signed-in user wants to see.</summary>
