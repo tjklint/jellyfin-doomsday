@@ -20,6 +20,9 @@ export interface BuilderTitle {
   key: string;
   /** Set for titles the franchise already has, which are sent back by key. */
   existing?: boolean;
+  /** For those, the key the server knows them by; key changes when the seasons do. */
+  savedKey?: string;
+  tmdb: number;
   itemId?: string;
   title: string;
   year: number;
@@ -36,12 +39,24 @@ export function tmdbOf(item: LibraryItem): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+/** The key the server gives a title, as LocalPackBuilder.Key does: "movie-603", "tv-84958" or "tv-84958-s1-2". */
+export function titleKey(type: NodeType, tmdb: number, seasons?: number[]): string {
+  return `${type}-${tmdb}` + (seasons?.length ? `-s${[...new Set(seasons)].sort((a, b) => a - b).join('-')}` : '');
+}
+
+/** A show's seasons in the library, in order. */
+export async function showSeasons(token: string, userId: string, showId: string): Promise<{ number: number; name: string }[]> {
+  const q = new URLSearchParams({ userId });
+  const res = await request<{ Items: { IndexNumber?: number; Name: string }[] }>(`/Shows/${encodeURIComponent(showId)}/Seasons?${q}`, { token });
+  return res.Items.filter((s) => s.IndexNumber !== undefined).map((s) => ({ number: s.IndexNumber!, name: s.Name }));
+}
+
 /** A library movie or show as a franchise title; null without a TMDB id (the server needs it). */
 export function toTitle(item: LibraryItem): BuilderTitle | null {
   const tmdb = tmdbOf(item);
   if (tmdb === null || item.Type === 'BoxSet') return null;
   const type: NodeType = item.Type === 'Series' ? 'tv' : 'movie';
-  return { key: `${type}-${tmdb}`, itemId: item.Id, title: item.Name, year: item.ProductionYear ?? 0, type };
+  return { key: titleKey(type, tmdb), itemId: item.Id, title: item.Name, year: item.ProductionYear ?? 0, type, tmdb };
 }
 
 /** Movies, shows and collections whose name matches. */
