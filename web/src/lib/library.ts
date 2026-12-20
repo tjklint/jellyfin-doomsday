@@ -1,0 +1,68 @@
+// Looks things up in the Jellyfin library for the franchise builder, through Jellyfin's own API.
+import { request } from './api';
+import type { NodeType } from './types';
+
+/** A movie, show or collection in the library. */
+export interface LibraryItem {
+  Id: string;
+  Name: string;
+  Type: 'Movie' | 'Series' | 'BoxSet';
+  ProductionYear?: number;
+  PremiereDate?: string;
+  ProviderIds?: Record<string, string>;
+}
+
+/** One title in a franchise being built. */
+export interface BuilderTitle {
+  /** "movie-603": what the server will key it by, so repeats can be spotted before saving. */
+  key: string;
+  /** Set for titles the franchise already has, which are sent back by key. */
+  existing?: boolean;
+  itemId?: string;
+  title: string;
+  year: number;
+  type: NodeType;
+}
+
+const FIELDS = 'ProductionYear,PremiereDate,ProviderIds';
+
+/** The TMDB id Jellyfin knows for an item, if any. */
+export function tmdbOf(item: LibraryItem): number | null {
+  const id = Number(item.ProviderIds?.Tmdb ?? item.ProviderIds?.tmdb);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** A library movie or show as a franchise title; null without a TMDB id (the server needs it). */
+export function toTitle(item: LibraryItem): BuilderTitle | null {
+  const tmdb = tmdbOf(item);
+  if (tmdb === null || item.Type === 'BoxSet') return null;
+  const type: NodeType = item.Type === 'Series' ? 'tv' : 'movie';
+  return { key: `${type}-${tmdb}`, itemId: item.Id, title: item.Name, year: item.ProductionYear ?? 0, type };
+}
+
+/** Movies, shows and collections whose name matches. */
+export async function searchLibrary(token: string, userId: string, term: string, signal?: AbortSignal): Promise<LibraryItem[]> {
+  const q = new URLSearchParams({
+    userId,
+    searchTerm: term,
+    IncludeItemTypes: 'Movie,Series,BoxSet',
+    Recursive: 'true',
+    Fields: FIELDS,
+    Limit: '30',
+  });
+  const res = await request<{ Items: LibraryItem[] }>(`/Items?${q}`, { token, signal });
+  return res.Items;
+}
+
+/** The movies and shows in a collection, oldest first. */
+export async function collectionTitles(token: string, userId: string, collectionId: string): Promise<LibraryItem[]> {
+  const q = new URLSearchParams({
+    userId,
+    ParentId: collectionId,
+    IncludeItemTypes: 'Movie,Series',
+    Fields: FIELDS,
+    SortBy: 'PremiereDate,ProductionYear,SortName',
+  });
+  const res = await request<{ Items: LibraryItem[] }>(`/Items?${q}`, { token });
+  return res.Items;
+}
