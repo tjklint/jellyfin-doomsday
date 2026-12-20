@@ -12,7 +12,8 @@
     oncancel,
   }: {
     packs: PackSummary[];
-    owned: Record<string, number>;
+    /** Owned title counts by pack id; null while they load. */
+    owned: Record<string, number> | null;
     /** The current choice when editing; null on first run. */
     chosen: string[] | null;
     onsave: (ids: string[]) => Promise<void>;
@@ -21,7 +22,7 @@
 
   function initial(): string[] {
     if (chosen?.length) return chosen;
-    const have = packs.filter((p) => (owned[p.Id] ?? 0) > 0).map((p) => p.Id);
+    const have = packs.filter((p) => (owned?.[p.Id] ?? 0) > 0).map((p) => p.Id);
     return have.length ? have : [packs[0].Id];
   }
 
@@ -90,14 +91,14 @@
       </header>
       <div class="grid">
         {#each shelf.packs as p (p.Id)}
-          {@const have = owned[p.Id] ?? 0}
+          {@const have = owned?.[p.Id] ?? 0}
           <button type="button" class="card" style:--c={p.Theme.Accent} aria-pressed={picked.has(p.Id)} onclick={() => toggle(p.Id)}>
             <span class="check" aria-hidden="true">
               <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </span>
             <span class="glyph"><PackEmblem emblem={p.Theme.Emblem} color="var(--c)" size={30} /></span>
             <span class="name">{p.Name}</span>
-            <span class="own">{have ? `You have ${have} of ${p.Titles}` : `None on this server · ${p.Titles} titles`}</span>
+            <span class="own">{!owned ? `${p.Titles} titles` : have ? `You have ${have} of ${p.Titles}` : `None on this server · ${p.Titles} titles`}</span>
             <span class="meter"><i style:width="{(100 * have) / Math.max(1, p.Titles)}%"></i></span>
           </button>
         {/each}
