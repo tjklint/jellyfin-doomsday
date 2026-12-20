@@ -401,12 +401,15 @@
           {/each}
         </div>
         <div class="actions">
-          <button class="btn order" onclick={() => (ordering = true)} title="Put this franchise in the order you want to watch it">
+          <button class="btn compact" onclick={() => (ordering = true)} title="Put this franchise in the order you want to watch it">
             <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 3v14M3 14l3 3 3-3M14 17V3M11 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             {ownRoute ? 'Edit my order' : 'Make my own order'}
           </button>
           {#if isAdmin && pack.Local}
-            <button class="btn" onclick={() => (building = { pack })} title="Change this franchise's titles, order, name or look">Edit franchise</button>
+            <button class="btn compact" onclick={() => (building = { pack })} title="Change this franchise's titles, order, name or look">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8zM10 3l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+              Edit franchise
+            </button>
           {/if}
           <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} custom={path.Route.Custom === true} />
         </div>
@@ -582,7 +585,8 @@
     flex-wrap: wrap;
     padding-bottom: 12px;
   }
-  .actions .order {
+  /* The buttons beside the routes: smaller than the page's main ones. */
+  .actions .compact {
     min-height: 36px;
     padding: 0 14px;
     font-size: 14px;
