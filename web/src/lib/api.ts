@@ -1,4 +1,4 @@
-import type { FranchiseChoice, PackSummary, PackTitles, PathState, PlaylistSyncResult, RouteSummary, SeerrStatus } from './types';
+import type { FranchiseChoice, LocalFranchise, PackSummary, PackTitles, PathState, PlaylistSyncResult, RouteSummary, SeerrStatus } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
 // (which may include a reverse-proxy prefix like /jellyfin). In `vite dev` it's the dev origin.
@@ -62,7 +62,11 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
   headers.set('Authorization', authHeader(init.token));
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const res = await fetch(serverBase + path, { ...init, headers });
-  if (!res.ok) throw new HttpError(res.status, `${init.method ?? 'GET'} ${path} failed (${res.status})`);
+  if (!res.ok) {
+    // A 400 from our API explains itself (as a JSON string); show that rather than the status.
+    const said = res.status === 400 ? await res.text().then((t) => { try { return JSON.parse(t); } catch { return t; } }, () => '') : '';
+    throw new HttpError(res.status, typeof said === 'string' && said ? said : `${init.method ?? 'GET'} ${path} failed (${res.status})`);
+  }
   const text = await res.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
@@ -100,6 +104,16 @@ export const api = {
       token,
       method: 'POST',
     }),
+  emblems: (token: string) => request<string[]>('/Doomsday/api/emblems', { token }),
+  /** Saves a franchise built on this server; a new one without an id. Admins only. */
+  saveFranchise: (token: string, id: string | null, franchise: LocalFranchise) =>
+    request<{ Id: string }>(id ? `/Doomsday/api/admin/franchises/${encodeURIComponent(id)}` : '/Doomsday/api/admin/franchises', {
+      token,
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(franchise),
+    }),
+  deleteFranchise: (token: string, id: string) =>
+    request<void>(`/Doomsday/api/admin/franchises/${encodeURIComponent(id)}`, { token, method: 'DELETE' }),
   syncCollection: (token: string, pack: string, route: string) =>
     request<PlaylistSyncResult>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}/collection`, {
       token,
