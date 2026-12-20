@@ -1,13 +1,15 @@
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Xml;
 
 namespace Jellyfin.Plugin.Doomsday.Packs;
 
 /// <summary>
 /// Icons admins upload for franchises they build. Like the built-in emblems they're drawn as a
-/// silhouette in the franchise's colour, so a PNG or WebP with a transparent background works best.
-/// SVG isn't accepted: it can carry script, and these are served from Jellyfin's own address.
-/// Kept in the plugin's data folder, named by a hash of their content.
+/// silhouette in the franchise's colour, so an SVG, or a PNG or WebP with a transparent background,
+/// works best. An SVG is served from Jellyfin's own address, so one that could run anything (script,
+/// event attributes, embedded HTML, links out of the file) is refused, and they're served with a
+/// policy that blocks scripts anyway. Kept in the plugin's data folder, named by a hash of their content.
 /// </summary>
 public static partial class LocalEmblems
 {
@@ -17,7 +19,7 @@ public static partial class LocalEmblems
     /// <summary>The largest file accepted.</summary>
     public const int MaxBytes = 512 * 1024;
 
-    private static readonly (string Extension, string ContentType)[] Kinds = [(".png", "image/png"), (".webp", "image/webp")];
+    private static readonly (string Extension, string ContentType)[] Kinds = [(".png", "image/png"), (".webp", "image/webp"), (".svg", "image/svg+xml")];
 
     private static string? _folder;
 
@@ -37,8 +39,9 @@ public static partial class LocalEmblems
         var kind = Detect(data);
         error = data.Length == 0 ? "That file is empty."
             : data.Length > MaxBytes ? $"Keep the icon under {MaxBytes / 1024} KB."
-            : kind is null ? "Use a PNG or WebP image."
+            : kind is null ? "Use an SVG, PNG or WebP image."
             : Folder is null ? "Doomsday can't store files here."
+            : kind.Value.Extension == ".svg" ? SvgProblem(data)
             : null;
         if (error is not null)
         {
@@ -105,8 +108,78 @@ public static partial class LocalEmblems
             return Kinds[1];
         }
 
+        // SVG is text: an <svg> root, maybe after an XML declaration, a DOCTYPE, comments or a byte order mark.
+        var head = System.Text.Encoding.UTF8.GetString(data[..Math.Min(data.Length, 1024)]);
+        if (head.Contains("<svg", StringComparison.Ordinal) && SvgStart().IsMatch(head))
+        {
+            return Kinds[2];
+        }
+
         return null;
     }
+
+    /// <summary>Why an SVG can't be an icon, or null if it's fine: it must parse, and contain nothing that runs or loads.</summary>
+    private static string? SvgProblem(ReadOnlySpan<byte> data)
+    {
+        const string Unsafe = "That SVG has scripts, event handlers or links out of the file; save it as a plain icon.";
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
+        try
+        {
+            using var stream = new MemoryStream(data.ToArray());
+            using var reader = XmlReader.Create(stream, settings);
+            var root = true;
+            while (reader.Read())
+            {
+                // A <style> can load things too: no @import, no url() pointing out of the file.
+                if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA
+                    && (reader.Value.Contains("@import", StringComparison.OrdinalIgnoreCase) || UrlOutside().IsMatch(reader.Value)))
+                {
+                    return Unsafe;
+                }
+
+                if (reader.NodeType != XmlNodeType.Element)
+                {
+                    continue;
+                }
+
+                if (root && reader.LocalName != "svg")
+                {
+                    return "That file isn't an SVG image.";
+                }
+
+                root = false;
+                if (reader.LocalName is "script" or "foreignObject" or "iframe" or "embed" or "object" or "handler" or "listener")
+                {
+                    return Unsafe;
+                }
+
+                for (var more = reader.MoveToFirstAttribute(); more; more = reader.MoveToNextAttribute())
+                {
+                    var value = reader.Value.Trim();
+                    if (reader.LocalName.StartsWith("on", StringComparison.OrdinalIgnoreCase)
+                        || (reader.LocalName == "href" && !value.StartsWith('#'))
+                        || value.Contains("javascript:", StringComparison.OrdinalIgnoreCase)
+                        || UrlOutside().IsMatch(value))
+                    {
+                        return Unsafe;
+                    }
+                }
+            }
+
+            return root ? "That file isn't an SVG image." : null;
+        }
+        catch (XmlException)
+        {
+            return "That SVG couldn't be read.";
+        }
+    }
+
+    [GeneratedRegex(@"^\uFEFF?\s*(<\?xml[^>]*\?>\s*)?(<!--.*?-->\s*)*(<!DOCTYPE[^>\[]*(\[.*?\])?\s*>\s*)?(<!--.*?-->\s*)*<svg[\s>]", RegexOptions.Singleline)]
+    private static partial Regex SvgStart();
+
+    // url(...) that points anywhere but inside the file, e.g. url(https://...) rather than url(#grad).
+    [GeneratedRegex(@"url\(\s*['""]?\s*[^#'""\s)]", RegexOptions.IgnoreCase)]
+    private static partial Regex UrlOutside();
 
     [GeneratedRegex("^upload-[0-9a-f]{16}$")]
     private static partial Regex UploadName();
