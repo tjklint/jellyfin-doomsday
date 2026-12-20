@@ -25,6 +25,8 @@
   const packRouteKey = (id: string) => `${ROUTE_KEY}:${id}`;
   const PACK_KEY = 'doomsday_pack';
   const TIP_KEY = 'doomsday_franchise_tip';
+  /** Franchises built on the server that this person has already been told about. */
+  const SEEN_LOCAL_KEY = 'doomsday_seen_local';
   /** Set by a header button just before it opens the app; read once. */
   const OPEN_KEY = 'doomsday_open';
   /** Fired by the header buttons when the app is already open (see Integrations/header.js). */
@@ -174,9 +176,11 @@
       return;
     }
 
-    // Only people moved over from 1.x get the tip; anyone who used the picker has already seen
-    // every franchise.
-    tip = migrated && stored(TIP_KEY) === null ? packs.filter((p) => !chosen.includes(p.Id)) : [];
+    // People moved over from 1.x hear about every franchise once; everyone hears about franchises
+    // an admin built on the server since they last chose.
+    const seen = new Set((stored(SEEN_LOCAL_KEY) ?? '').split(',').filter(Boolean));
+    const unchosen = packs.filter((p) => !chosen.includes(p.Id));
+    tip = migrated && stored(TIP_KEY) === null ? unchosen : unchosen.filter((p) => p.Local && !seen.has(p.Id));
     const asked = requestedPack();
     const last = stored(PACK_KEY);
     const start = [asked, last].find((id) => id && packs.some((p) => p.Id === id) && (id === asked || chosen.includes(id))) ?? chosen[0];
@@ -253,6 +257,7 @@
   function dismissTip() {
     tip = [];
     store(TIP_KEY, '1');
+    store(SEEN_LOCAL_KEY, packs.filter((p) => p.Local).map((p) => p.Id).join(','));
   }
 
   async function loadRoute() {
@@ -374,7 +379,7 @@
       {/if}
       {#if tip.length}
         <div class="tip" role="status">
-          <span><strong>New:</strong> {tip.map((p) => p.ShortName).join(', ')}.</span>
+          <span><strong>{tip.every((p) => p.Local) ? 'New on this server:' : 'New:'}</strong> {tip.map((p) => p.ShortName).join(', ')}.</span>
           <button class="btn" onclick={() => { dismissTip(); editFranchises(); }}>Choose franchises</button>
           <button class="close" aria-label="Dismiss" onclick={dismissTip}>×</button>
         </div>
