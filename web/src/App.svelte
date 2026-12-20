@@ -36,7 +36,8 @@
   /** Owned counts for the picker; null until it has asked for them. */
   let owned = $state<Record<string, number> | null>(null);
   let editing = $state(false);
-  let tip = $state(false);
+  /** Franchises the tip tells about; none means no tip. */
+  let tip = $state<PackSummary[]>([]);
   let error = $state<string | null>(null);
   let packs = $state<PackSummary[]>([]);
   let packId = $state(stored(PACK_KEY) ?? 'mcu');
@@ -175,7 +176,7 @@
 
     // Only people moved over from 1.x get the tip; anyone who used the picker has already seen
     // every franchise.
-    tip = migrated && packs.length > chosen.length && stored(TIP_KEY) === null;
+    tip = migrated && stored(TIP_KEY) === null ? packs.filter((p) => !chosen.includes(p.Id)) : [];
     const asked = requestedPack();
     const last = stored(PACK_KEY);
     const start = [asked, last].find((id) => id && packs.some((p) => p.Id === id) && (id === asked || chosen.includes(id))) ?? chosen[0];
@@ -250,7 +251,7 @@
   }
 
   function dismissTip() {
-    tip = false;
+    tip = [];
     store(TIP_KEY, '1');
   }
 
@@ -371,9 +372,9 @@
       {#if packs.length > 1}
         <FranchiseBar packs={shown} current={packId} onpick={(id) => openPack(id)} onedit={editFranchises} />
       {/if}
-      {#if tip}
+      {#if tip.length}
         <div class="tip" role="status">
-          <span><strong>New:</strong> {packs.filter((p) => !chosen.includes(p.Id)).map((p) => p.ShortName).join(', ')}.</span>
+          <span><strong>New:</strong> {tip.map((p) => p.ShortName).join(', ')}.</span>
           <button class="btn" onclick={() => { dismissTip(); editFranchises(); }}>Choose franchises</button>
           <button class="close" aria-label="Dismiss" onclick={dismissTip}>×</button>
         </div>
