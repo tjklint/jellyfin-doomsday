@@ -24,6 +24,8 @@ export interface BuilderTitle {
   title: string;
   year: number;
   type: NodeType;
+  /** For a show, the seasons this entry covers; none means all of it. */
+  seasons?: number[];
 }
 
 const FIELDS = 'ProductionYear,PremiereDate,ProviderIds';
