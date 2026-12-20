@@ -107,6 +107,15 @@
                         var name = document.createElement('td');
                         name.style.padding = '.6em .6em .6em 0';
                         name.textContent = p.Name;
+                        if (p.Id.indexOf('local-') === 0) {
+                            // Built on this server: edited in Doomsday itself, on the franchise's own page.
+                            var edit = document.createElement('a');
+                            edit.href = '../Doomsday/?pack=' + encodeURIComponent(p.Id);
+                            edit.target = '_blank';
+                            edit.textContent = 'Edit';
+                            edit.style.cssText = 'margin-left:.6em;font-size:.85em';
+                            name.appendChild(edit);
+                        }
                         tr.appendChild(name);
                         [['show', !has(config.HiddenPacks, p.Id)], ['header', has(config.HeaderPacks, p.Id)], ['menu', has(config.MenuPacks, p.Id)]].forEach(function (c) {
                             var td = document.createElement('td');
