@@ -5,6 +5,7 @@
   import { api, downloadPackFile, posterUrl } from './api';
   import { collectionTitles, listCollections, searchLibrary, toTitle, type BuilderTitle, type LibraryItem } from './library';
   import PackEmblem from './PackEmblem.svelte';
+  import { themeStyle } from './theme';
   import type { PackSummary } from './types';
 
   let {
@@ -167,7 +168,7 @@
   const kind = (i: LibraryItem) => (i.Type === 'BoxSet' ? 'Collection' : i.Type === 'Series' ? 'Show' : 'Movie');
 </script>
 
-<section class="builder" style:--c={accent}>
+<section class="builder" style="--c: {accent}; {themeStyle({ Accent: accent, Emblem: emblem })}">
   <p class="eyebrow">Made on this server</p>
   <h1>{pack ? 'Edit franchise' : 'Build a franchise'}</h1>
   <p class="hint">Pick titles from your library and put them in the order to watch them. Everyone on the server can choose it.</p>
