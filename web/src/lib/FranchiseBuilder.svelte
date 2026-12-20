@@ -3,7 +3,7 @@
   // a name, colour and emblem. It's saved as an ordinary pack, so the map and everything else works.
   import { onMount, untrack } from 'svelte';
   import { api, posterUrl } from './api';
-  import { collectionTitles, searchLibrary, toTitle, type BuilderTitle, type LibraryItem } from './library';
+  import { collectionTitles, listCollections, searchLibrary, toTitle, type BuilderTitle, type LibraryItem } from './library';
   import PackEmblem from './PackEmblem.svelte';
   import type { PackSummary } from './types';
 
@@ -38,6 +38,10 @@
 
   let term = $state('');
   let results = $state<LibraryItem[]>([]);
+  /** The library's collections, shown until someone searches. */
+  let collections = $state<LibraryItem[]>([]);
+  const searched = $derived(term.trim().length >= 2);
+  const shown = $derived(searched ? results : collections);
   let searching = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -49,6 +53,7 @@
 
   onMount(async () => {
     api.emblems(token).then((e) => (emblems = e), () => (emblems = ['mask']));
+    listCollections(token, userId).then((c) => (collections = c), () => (collections = []));
     if (!start) return;
     try {
       // The franchise's own order is its first route.
@@ -191,15 +196,18 @@
     <section class="find" aria-label="Find in your library">
       <h2>Find in your library</h2>
       <input class="search" type="search" bind:value={term} placeholder="Search movies, shows and collections" autocomplete="off" />
+      {#if !searched && collections.length}
+        <p class="sub">Or start from one of your collections:</p>
+      {/if}
       <ul class="results" aria-busy={searching}>
-        {#each results as r (r.Id)}
+        {#each shown as r (r.Id)}
           {@const t = r.Type === 'BoxSet' ? null : toTitle(r)}
           {@const added = t !== null && keys.has(t.key)}
           <li>
             <img src={posterUrl(r.Id, 80)} alt="" loading="lazy" />
             <span class="what">
               <span class="t">{r.Name}</span>
-              <span class="m">{kind(r)}{r.ProductionYear ? ` · ${r.ProductionYear}` : ''}</span>
+              <span class="m">{kind(r)}{r.Type === 'BoxSet' && r.ChildCount ? ` · ${r.ChildCount} ${r.ChildCount === 1 ? 'title' : 'titles'}` : r.ProductionYear ? ` · ${r.ProductionYear}` : ''}</span>
             </span>
             {#if r.Type !== 'BoxSet' && !t}
               <span class="no" title="Identify it in Jellyfin so it has a TMDB id">No TMDB id</span>
@@ -208,7 +216,7 @@
             {/if}
           </li>
         {:else}
-          {#if term.trim().length >= 2 && !searching}<li class="empty">Nothing in your library matches.</li>{/if}
+          {#if searched && !searching}<li class="empty">Nothing in your library matches.</li>{/if}
         {/each}
       </ul>
     </section>
@@ -428,6 +436,11 @@
     padding: 0;
     display: grid;
     gap: 6px;
+  }
+  .sub {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: var(--muted);
   }
   .results {
     max-height: 480px;
