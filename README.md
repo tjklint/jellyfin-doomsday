@@ -21,7 +21,7 @@ The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with p
 
 ## What you get
 
-- 🗺️ **Road maps**: 22 franchises, from the MCU to Middle-earth, many added by the community.
+- 🗺️ **Road maps**: 24 franchises, from the MCU to Middle-earth, many added by the community.
 - 🧭 **Real watch orders**: Release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
 - ✅ **Your progress**: From Jellyfin's watch history, plus titles you saw elsewhere.
 - 🦸 **Character debuts**: Who shows up first in every chapter.
@@ -31,10 +31,10 @@ The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with p
 - ⏳ **A countdown**: To *Avengers: Doomsday*.
 
 <details>
-<summary><b>All 22 franchises</b></summary>
+<summary><b>All 24 franchises</b></summary>
 <br>
 
-Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · The Boys · The Hunger Games · Alien & Predator · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
+Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
 
 </details>
 
