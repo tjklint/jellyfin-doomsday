@@ -1,0 +1,574 @@
+<script lang="ts">
+  // Lets an admin build a franchise from their own library: find titles, put them in order, give it
+  // a name, colour and emblem. It's saved as an ordinary pack, so the map and everything else works.
+  import { onMount, untrack } from 'svelte';
+  import { api, posterUrl } from './api';
+  import { collectionTitles, searchLibrary, toTitle, type BuilderTitle, type LibraryItem } from './library';
+  import PackEmblem from './PackEmblem.svelte';
+  import type { PackSummary } from './types';
+
+  let {
+    token,
+    userId,
+    pack = null,
+    onsaved,
+    ondeleted,
+    oncancel,
+  }: {
+    token: string;
+    userId: string;
+    /** The franchise to edit; null to build a new one. */
+    pack?: PackSummary | null;
+    onsaved: (id: string) => void;
+    ondeleted?: () => void;
+    oncancel: () => void;
+  } = $props();
+
+  const ACCENTS = ['#e62429', '#f4b13e', '#5ce39a', '#3aa0ff', '#a970ff', '#ff6fb1', '#d9d4c7'];
+
+  // The form starts from the franchise being edited; it doesn't follow later changes to the prop.
+  const start = untrack(() => pack);
+  let name = $state(start?.Name ?? '');
+  let shortName = $state(start && start.ShortName !== start.Name ? start.ShortName : '');
+  let accent = $state(start?.Theme.Accent ?? ACCENTS[0]);
+  let emblem = $state(start?.Theme.Emblem ?? 'mask');
+  let emblems = $state<string[]>([]);
+  let titles = $state<BuilderTitle[]>([]);
+  let loading = $state(start !== null);
+
+  let term = $state('');
+  let results = $state<LibraryItem[]>([]);
+  let searching = $state(false);
+  let busy = $state(false);
+  let error = $state<string | null>(null);
+  let confirmDelete = $state(false);
+  let dragging = $state<number | null>(null);
+
+  const keys = $derived(new Set(titles.map((t) => t.key)));
+  const canSave = $derived(name.trim().length > 0 && titles.length > 0 && !busy && !loading);
+
+  onMount(async () => {
+    api.emblems(token).then((e) => (emblems = e), () => (emblems = ['mask']));
+    if (!start) return;
+    try {
+      // The franchise's own order is its first route.
+      const route = await api.route(token, start.Id, start.Routes.find((r) => !r.Custom)!.Id);
+      titles = route.Nodes.map((n) => ({ key: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type }));
+    } catch {
+      error = 'Couldn’t load this franchise.';
+    } finally {
+      loading = false;
+    }
+  });
+
+  // Search as you type, a moment after the last key; an older search never overwrites a newer one.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let controller: AbortController | undefined;
+  $effect(() => {
+    const q = term.trim();
+    clearTimeout(timer);
+    controller?.abort();
+    if (q.length < 2) {
+      results = [];
+      searching = false;
+      return;
+    }
+    searching = true;
+    timer = setTimeout(async () => {
+      controller = new AbortController();
+      try {
+        results = await searchLibrary(token, userId, q, controller.signal);
+      } catch (e) {
+        if ((e as Error).name !== 'AbortError') results = [];
+      } finally {
+        searching = false;
+      }
+    }, 250);
+  });
+
+  async function add(item: LibraryItem) {
+    error = null;
+    if (item.Type === 'BoxSet') {
+      try {
+        const inside = (await collectionTitles(token, userId, item.Id)).map(toTitle).filter((t) => t !== null);
+        const fresh = inside.filter((t) => !keys.has(t.key));
+        if (!fresh.length) error = inside.length ? 'Everything in that collection is already here.' : 'That collection has nothing with a TMDB id.';
+        titles = [...titles, ...fresh];
+      } catch {
+        error = 'Couldn’t open that collection.';
+      }
+      return;
+    }
+    const t = toTitle(item);
+    if (t && !keys.has(t.key)) titles = [...titles, t];
+  }
+
+  function move(from: number, to: number) {
+    if (to < 0 || to >= titles.length || from === to) return;
+    const next = [...titles];
+    const [t] = next.splice(from, 1);
+    next.splice(to, 0, t);
+    titles = next;
+  }
+
+  function remove(i: number) {
+    titles = titles.filter((_, j) => j !== i);
+  }
+
+  function sortByYear() {
+    titles = [...titles].sort((a, b) => a.year - b.year);
+  }
+
+  async function save() {
+    busy = true;
+    error = null;
+    try {
+      const saved = await api.saveFranchise(token, pack?.Id ?? null, {
+        Name: name.trim(),
+        ShortName: shortName?.trim() || undefined,
+        Accent: accent,
+        Emblem: emblem,
+        Titles: titles.map((t) => (t.existing ? { Key: t.key } : { ItemId: t.itemId! })),
+      });
+      onsaved(saved.Id);
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Couldn’t save that. Try again.';
+      busy = false;
+    }
+  }
+
+  async function remove_franchise() {
+    busy = true;
+    try {
+      await api.deleteFranchise(token, pack!.Id);
+      ondeleted?.();
+    } catch {
+      error = 'Couldn’t delete it. Try again.';
+      busy = false;
+    }
+  }
+
+  const kind = (i: LibraryItem) => (i.Type === 'BoxSet' ? 'Collection' : i.Type === 'Series' ? 'Show' : 'Movie');
+</script>
+
+<section class="builder" style:--c={accent}>
+  <p class="eyebrow">Made on this server</p>
+  <h1>{pack ? 'Edit franchise' : 'Build a franchise'}</h1>
+  <p class="hint">Pick titles from your library and put them in the order to watch them. Everyone on the server can choose it.</p>
+
+  <div class="look">
+    <span class="preview"><PackEmblem {emblem} color="var(--c)" size={40} /></span>
+    <label class="field name">
+      <span>Name</span>
+      <input bind:value={name} maxlength="60" placeholder="The Alien films" required />
+    </label>
+    <label class="field short">
+      <span>Short name <i>optional</i></span>
+      <input bind:value={shortName} maxlength="20" placeholder={name.trim() || 'Alien'} />
+    </label>
+  </div>
+
+  <div class="swatches" role="radiogroup" aria-label="Colour">
+    {#each ACCENTS as c (c)}
+      <button type="button" class="swatch" style:background={c} role="radio" aria-checked={accent === c} aria-label={c} onclick={() => (accent = c)}></button>
+    {/each}
+    <label class="swatch custom" title="Any colour">
+      <input type="color" bind:value={accent} aria-label="Any colour" />
+    </label>
+  </div>
+
+  {#if emblems.length > 1}
+    <div class="emblems" role="radiogroup" aria-label="Emblem">
+      {#each emblems as e (e)}
+        <button type="button" class="emblem" role="radio" aria-checked={emblem === e} aria-label={e} title={e} onclick={() => (emblem = e)}>
+          <PackEmblem emblem={e} color={emblem === e ? 'var(--c)' : 'var(--muted)'} size={24} />
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="cols">
+    <section class="find" aria-label="Find in your library">
+      <h2>Find in your library</h2>
+      <input class="search" type="search" bind:value={term} placeholder="Search movies, shows and collections" autocomplete="off" />
+      <ul class="results" aria-busy={searching}>
+        {#each results as r (r.Id)}
+          {@const t = r.Type === 'BoxSet' ? null : toTitle(r)}
+          {@const added = t !== null && keys.has(t.key)}
+          <li>
+            <img src={posterUrl(r.Id, 80)} alt="" loading="lazy" />
+            <span class="what">
+              <span class="t">{r.Name}</span>
+              <span class="m">{kind(r)}{r.ProductionYear ? ` · ${r.ProductionYear}` : ''}</span>
+            </span>
+            {#if r.Type !== 'BoxSet' && !t}
+              <span class="no" title="Identify it in Jellyfin so it has a TMDB id">No TMDB id</span>
+            {:else}
+              <button type="button" class="add" disabled={added} onclick={() => add(r)}>{added ? 'Added' : r.Type === 'BoxSet' ? 'Add all' : 'Add'}</button>
+            {/if}
+          </li>
+        {:else}
+          {#if term.trim().length >= 2 && !searching}<li class="empty">Nothing in your library matches.</li>{/if}
+        {/each}
+      </ul>
+    </section>
+
+    <section class="order" aria-label="Titles in order">
+      <header>
+        <h2>In this franchise <span class="n">{titles.length}</span></h2>
+        {#if titles.length > 1}<button type="button" class="link" onclick={sortByYear}>Sort by year</button>{/if}
+      </header>
+      {#if loading}
+        <p class="empty">Loading…</p>
+      {:else if !titles.length}
+        <p class="empty">Nothing yet. Search your library and add movies, shows or a whole collection.</p>
+      {:else}
+        <ol>
+          {#each titles as t, i (t.key)}
+            <li
+              draggable="true"
+              class:dragging={dragging === i}
+              ondragstart={() => (dragging = i)}
+              ondragover={(e) => { e.preventDefault(); if (dragging !== null && dragging !== i) { move(dragging, i); dragging = i; } }}
+              ondragend={() => (dragging = null)}
+            >
+              <span class="num">{i + 1}</span>
+              {#if t.itemId}<img src={posterUrl(t.itemId, 80)} alt="" loading="lazy" />{:else}<span class="ph"></span>{/if}
+              <span class="what">
+                <span class="t">{t.title}</span>
+                <span class="m">{t.type === 'tv' ? 'Show' : 'Movie'}{t.year ? ` · ${t.year}` : ''}</span>
+              </span>
+              <span class="ctl">
+                <button type="button" aria-label="Move {t.title} up" disabled={i === 0} onclick={() => move(i, i - 1)}>↑</button>
+                <button type="button" aria-label="Move {t.title} down" disabled={i === titles.length - 1} onclick={() => move(i, i + 1)}>↓</button>
+                <button type="button" aria-label="Remove {t.title}" onclick={() => remove(i)}>×</button>
+              </span>
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    </section>
+  </div>
+
+  <div class="bar">
+    <span class="msg" aria-live="polite" class:err={error}>
+      {#if error}{error}{:else if !name.trim()}Give it a name{:else if !titles.length}Add at least one title{:else}{titles.length} {titles.length === 1 ? 'title' : 'titles'}{/if}
+    </span>
+    <div class="actions">
+      {#if pack && ondeleted}
+        {#if confirmDelete}
+          <button class="btn danger" type="button" onclick={remove_franchise} disabled={busy}>Delete for everyone</button>
+        {:else}
+          <button class="btn" type="button" onclick={() => (confirmDelete = true)} disabled={busy}>Delete</button>
+        {/if}
+      {/if}
+      <button class="btn" type="button" onclick={oncancel} disabled={busy}>Cancel</button>
+      <button class="btn primary" type="button" onclick={save} disabled={!canSave}>{busy ? 'Saving…' : pack ? 'Save' : 'Build it'}</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .builder {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: max(72px, 10vh) max(18px, env(safe-area-inset-right)) 64px max(18px, env(safe-area-inset-left));
+  }
+  h1 {
+    margin: 8px 0 6px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(36px, 7vw, 60px);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .hint {
+    margin: 0 0 24px;
+    color: var(--muted);
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .n {
+    margin-left: 6px;
+    letter-spacing: 0;
+    color: var(--fg);
+  }
+  .look {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .preview {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--c) 18%, transparent);
+    border: 2px solid var(--c);
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .field.name {
+    flex: 2 1 260px;
+  }
+  .field.short {
+    flex: 1 1 160px;
+  }
+  .field i {
+    font-style: normal;
+    color: var(--dim);
+  }
+  input:not([type='color']) {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--ink-2);
+    color: var(--fg);
+    font: inherit;
+    font-size: 16px;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--c);
+  }
+  .swatches,
+  .emblems {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .swatch {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  .swatch[aria-checked='true'] {
+    border-color: var(--fg);
+  }
+  .swatch.custom {
+    overflow: hidden;
+    background: conic-gradient(#e62429, #f4b13e, #5ce39a, #3aa0ff, #a970ff, #e62429);
+  }
+  .swatch.custom input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .emblem {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    cursor: pointer;
+  }
+  .emblem[aria-checked='true'] {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 14%, var(--ink-2));
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 28px;
+  }
+  .find,
+  .order {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--ink-2);
+  }
+  .order header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .link {
+    padding: 2px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .link:hover {
+    color: var(--fg);
+  }
+  ul,
+  ol {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .results {
+    max-height: 480px;
+    overflow-y: auto;
+  }
+  .order ol {
+    max-height: 560px;
+    overflow-y: auto;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--ink-3);
+  }
+  .order li {
+    cursor: grab;
+  }
+  li.dragging {
+    opacity: 0.5;
+  }
+  li img,
+  .ph {
+    flex: none;
+    width: 30px;
+    height: 45px;
+    border-radius: 3px;
+    object-fit: cover;
+    background: var(--ink);
+  }
+  .num {
+    flex: none;
+    width: 22px;
+    text-align: right;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  .what {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .t {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .add {
+    flex: none;
+    min-width: 64px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--c);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .add:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  .add:disabled {
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: default;
+  }
+  .no {
+    flex: none;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .ctl {
+    display: flex;
+    flex: none;
+    gap: 2px;
+  }
+  .ctl button {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .ctl button:hover:not(:disabled) {
+    background: var(--ink-2);
+    color: var(--fg);
+  }
+  .ctl button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .empty {
+    display: block;
+    margin: 12px 0 0;
+    padding: 10px;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .msg {
+    color: var(--muted);
+  }
+  .msg.err {
+    color: var(--danger);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  @media (max-width: 760px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .results {
+      max-height: 320px;
+    }
+  }
+</style>
