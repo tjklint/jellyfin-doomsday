@@ -13,3 +13,7 @@ public sealed record LocalFranchiseRequest(string? Name, string? ShortName, stri
 /// <summary>A saved franchise.</summary>
 /// <param name="Id">Its pack id.</param>
 public sealed record LocalFranchiseSaved(string Id);
+
+/// <summary>An uploaded icon.</summary>
+/// <param name="Name">Its emblem name, e.g. "upload-0123456789abcdef".</param>
+public sealed record EmblemUploaded(string Name);

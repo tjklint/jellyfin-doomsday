@@ -45,6 +45,10 @@ public static class PackExport
             Version = 1,
             Category = PackCategories.Other,
             Popularity = 50,
+            // An uploaded icon only exists on this server; the pack file falls back to the mask.
+            Theme = pack.Theme is { } theme && theme.Emblem.StartsWith(LocalEmblems.Prefix, StringComparison.Ordinal)
+                ? theme with { Emblem = PackTheme.DefaultEmblem }
+                : pack.Theme,
             Nodes = pack.Nodes.Select(n => n with { Key = keys[n.Key] }).ToList(),
             Routes = pack.Routes.ToDictionary(
                 r => r.Key,
