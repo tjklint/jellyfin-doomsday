@@ -24,3 +24,4 @@
 - `time-bomb`: [time-bomb](https://game-icons.net/1x1/lorc/time-bomb.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `boxing-glove`: [boxing-glove](https://game-icons.net/1x1/lorc/boxing-glove.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `pill`: [pill](https://game-icons.net/1x1/lorc/pill.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `jerrycan`: [jerrycan](https://game-icons.net/1x1/delapouite/jerrycan.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
