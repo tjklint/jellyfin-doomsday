@@ -11,8 +11,10 @@ namespace Jellyfin.Plugin.Doomsday.Paths;
 
 /// <summary>One title in a franchise an admin is building: a library item, or a title it already has.</summary>
 /// <param name="ItemId">A movie, show or collection in the library. A collection adds its movies and shows by release.</param>
-/// <param name="Key">The key of a title the franchise already has, kept as it is (it may have left the library).</param>
-public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key);
+/// <param name="Key">The key of a title the franchise already has (it may have left the library).</param>
+/// <param name="Group">The chapter it's in, e.g. "Phase One"; blank for none.</param>
+/// <param name="Seasons">For a show, the seasons this entry covers; empty or null for all of it.</param>
+public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key, string? Group = null, IReadOnlyList<int>? Seasons = null);
 
 /// <summary>Builds franchises from the library and keeps them (see <see cref="LocalPacks"/>).</summary>
 public sealed class LocalFranchises
@@ -142,7 +144,8 @@ public sealed class LocalFranchises
                     return null;
                 }
 
-                nodes.Add(node);
+                // The chapter and seasons come from the request, so moving a title or changing them sticks.
+                nodes.Add(node with { Group = title.Group, Seasons = title.Seasons });
                 continue;
             }
 
@@ -169,7 +172,7 @@ public sealed class LocalFranchises
                     return null;
                 }
 
-                nodes.AddRange(added);
+                nodes.AddRange(added.Select(n => n with { Group = title.Group }));
                 continue;
             }
 
@@ -178,7 +181,7 @@ public sealed class LocalFranchises
                 return null;
             }
 
-            nodes.Add(one);
+            nodes.Add(one with { Group = title.Group, Seasons = title.Seasons });
         }
 
         error = null;

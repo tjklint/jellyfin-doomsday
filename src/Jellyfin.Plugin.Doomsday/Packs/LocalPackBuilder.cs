@@ -31,12 +31,17 @@ public static class LocalPackBuilder
     /// <summary>The most titles one franchise can hold.</summary>
     public const int MaxTitles = 300;
 
+    /// <summary>The longest chapter name allowed.</summary>
+    public const int MaxGroupLength = 40;
+
     /// <summary>The key a title gets: stable across edits, so people's own orders and marks survive.</summary>
     /// <param name="type">Movie or TV.</param>
     /// <param name="tmdb">TMDB id.</param>
-    /// <returns>E.g. "movie-348".</returns>
-    public static string Key(NodeType type, int tmdb) =>
-        string.Create(CultureInfo.InvariantCulture, $"{(type == NodeType.Tv ? "tv" : "movie")}-{tmdb}");
+    /// <param name="seasons">For a show, the seasons this entry covers; null for all of it.</param>
+    /// <returns>E.g. "movie-348", "tv-84958" or "tv-84958-s2".</returns>
+    public static string Key(NodeType type, int tmdb, IReadOnlyList<int>? seasons = null) =>
+        string.Create(CultureInfo.InvariantCulture, $"{(type == NodeType.Tv ? "tv" : "movie")}-{tmdb}")
+        + (seasons is { Count: > 0 } ? "-s" + string.Join('-', seasons) : string.Empty);
 
     /// <summary>Builds the pack.</summary>
     /// <param name="id">Pack id, starting with <see cref="LocalPacks.IdPrefix"/>.</param>
@@ -54,7 +59,7 @@ public static class LocalPackBuilder
         var shortName = string.IsNullOrWhiteSpace(draft.ShortName) ? null : draft.ShortName.Trim();
         var emblem = string.IsNullOrWhiteSpace(draft.Emblem) ? PackTheme.DefaultEmblem : draft.Emblem.Trim();
         var nodes = titles
-            .Select(t => t with { Key = Key(t.Type, t.Tmdb), Seasons = null, Introduces = null, Group = null })
+            .Select(Tidy)
             .DistinctBy(t => t.Key)
             .ToList();
 
@@ -63,6 +68,9 @@ public static class LocalPackBuilder
             : shortName?.Length > MaxShortNameLength ? $"Keep the short name to {MaxShortNameLength} characters."
             : nodes.Count == 0 ? "Add at least one title."
             : nodes.Count > MaxTitles ? $"A franchise can hold up to {MaxTitles} titles."
+            : nodes.FirstOrDefault(n => n.Group?.Length > MaxGroupLength) is { } longGroup ? $"Keep chapter names to {MaxGroupLength} characters ('{longGroup.Group}')."
+            : nodes.FirstOrDefault(n => n.Seasons is not null && n.Type != NodeType.Tv) is { } movie ? $"'{movie.Title}' is a movie; only shows have seasons."
+            : nodes.FirstOrDefault(n => n.Seasons?.Any(x => x < 0) == true) is { } badSeason ? $"'{badSeason.Title}' has a season number below zero."
             : !PackTheme.EmblemExists(emblem) ? $"There's no emblem called '{emblem}'."
             : null;
         if (error is not null)
@@ -95,6 +103,17 @@ public static class LocalPackBuilder
         var problems = PackValidator.Validate(pack);
         error = problems.Count == 0 ? null : string.Join("; ", problems);
         return error is null ? pack : null;
+    }
+
+    /// <summary>
+    /// Keeps what a franchise built here can set on a title: its chapter (trimmed, blank means none)
+    /// and, for a show, which seasons (sorted, once each; none means all). Debuts and the rest are dropped.
+    /// </summary>
+    private static PathNode Tidy(PathNode t)
+    {
+        var seasons = t.Seasons is { Count: > 0 } s ? s.Distinct().Order().ToList() : null;
+        var group = string.IsNullOrWhiteSpace(t.Group) ? null : t.Group.Trim();
+        return t with { Key = Key(t.Type, t.Tmdb, seasons), Seasons = seasons, Group = group, Introduces = null };
     }
 
     /// <summary>Makes an id for a new franchise from its name, unique among existing packs.</summary>
