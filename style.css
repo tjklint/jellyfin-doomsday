@@ -91,8 +91,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 8px 16px 48px; }
 
 .features { display: grid; gap: 56px; margin-top: 88px; }
 .feature { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
-.feature:nth-child(even) img { order: 2; }
-.feature img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+.feature:nth-child(even) :is(img, video) { order: 2; }
+.feature :is(img, video) { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
 .feature h3 { font-size: clamp(28px, 4vw, 40px); }
 .feature p { color: var(--soft); margin: 0; }
 
@@ -150,7 +150,7 @@ footer p { max-width: 1120px; margin: 0 auto; padding: 24px 16px 40px; }
   .hero-home { grid-template-columns: 1fr; gap: 28px; padding-top: 16px; }
   .screen { transform: none; }
   .feature { grid-template-columns: 1fr; gap: 18px; }
-  .feature:nth-child(even) img { order: 0; }
+  .feature:nth-child(even) :is(img, video) { order: 0; }
   .stop b { display: none; }
 }
 @media (max-width: 560px) {
