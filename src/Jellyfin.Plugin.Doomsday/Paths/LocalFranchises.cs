@@ -1,4 +1,5 @@
 using System.Globalization;
+using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.Doomsday.Packs;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
@@ -146,7 +147,7 @@ public sealed class LocalFranchises
                 }
 
                 // The chapter, seasons and episodes come from the request, so moving a title or changing them sticks.
-                nodes.Add(node with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange });
+                nodes.Add(Dated(user, node with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, title.ItemId));
                 continue;
             }
 
@@ -182,10 +183,37 @@ public sealed class LocalFranchises
                 return null;
             }
 
-            nodes.Add(one with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange });
+            nodes.Add(Dated(user, one with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, item.Id));
         }
 
         error = null;
         return nodes;
+    }
+
+    /// <summary>
+    /// A show's entry is as old as its first season, so Arrow season 3 sits in 2014 rather than 2012,
+    /// and release order puts it there. The whole show is as old as the show.
+    /// </summary>
+    private PathNode Dated(JellyfinUser user, PathNode node, Guid? itemId)
+    {
+        if (node.Type != NodeType.Tv || itemId is not { } id || _libraryManager.GetItemById(id) is not Series series)
+        {
+            return node;
+        }
+
+        var year = series.ProductionYear ?? series.PremiereDate?.Year;
+        if (node.Seasons is { Count: > 0 } seasons)
+        {
+            var first = seasons.Min();
+            var season = _libraryManager.GetItemList(new InternalItemsQuery(user)
+            {
+                AncestorIds = [series.Id],
+                IncludeItemTypes = [BaseItemKind.Season],
+                Recursive = true,
+            }).OfType<Season>().FirstOrDefault(s => s.IndexNumber == first);
+            year = season?.ProductionYear ?? season?.PremiereDate?.Year ?? year;
+        }
+
+        return year is int y and > 0 ? node with { Year = y } : node;
     }
 }
