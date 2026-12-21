@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { partLabel } from './parts';
   import { itemUrl, posterUrl } from './api';
   import { lockedPosterUrl } from './art';
   import { portal } from './portal';
@@ -101,7 +102,7 @@
     }
   });
 
-  const seasons = $derived(node.Seasons?.length ? `Season ${node.Seasons.join(', ')}` : null);
+  const seasons = $derived(partLabel(node));
   const owned = $derived(!!node.ItemId && node.Status !== 'missing');
 </script>
 

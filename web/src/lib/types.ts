@@ -1,5 +1,7 @@
 // Mirrors the plugin's JSON (PascalCase; null fields are omitted by Jellyfin's serializer).
 
+import type { EpisodeRange } from './parts';
+
 export type NodeType = 'movie' | 'tv';
 export type NodeStatus = 'missing' | 'owned' | 'inProgress' | 'watched';
 
@@ -23,6 +25,7 @@ export interface PackTitle {
   Tmdb: number;
   Group?: string;
   Seasons?: number[];
+  EpisodeRange?: EpisodeRange | null;
 }
 
 export interface PackTitles {
@@ -72,6 +75,8 @@ export interface NodeState {
   Type: NodeType;
   Group?: string;
   Seasons?: number[];
+  /** For part of a season split by episode. */
+  EpisodeRange?: EpisodeRange | null;
   Tmdb: number;
   Status: NodeStatus;
   ItemId?: string;
