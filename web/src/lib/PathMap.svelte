@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { shortPartLabel } from './parts';
   import { posterUrl } from './api';
   import { lockedPosterUrl } from './art';
   import { lazyHref } from './lazy';
@@ -125,6 +126,12 @@
     missing: 'Not in library',
   };
 
+  /** "2014 · S3 E1–8 · Watched": the year, for a show which part of it (unless the title says), and the status. */
+  function metaLine(n: NodeState): string {
+    const part = n.Type !== 'tv' ? null : (/season/i.test(n.Title) && !n.EpisodeRange ? null : shortPartLabel(n)) ?? 'Series';
+    return [String(n.Year), part, statusText[n.Status]].filter(Boolean).join(' · ');
+  }
+
   function key(e: KeyboardEvent, n: NodeState) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -245,7 +252,7 @@
             <text class="title" text-anchor={p.labelLeft ? 'end' : 'start'} y={li * (layout.mobile ? 17 : 23)}>{line}</text>
           {/each}
           <text class="meta" text-anchor={p.labelLeft ? 'end' : 'start'} y={p.lines.length * (layout.mobile ? 17 : 23) + 2}>
-            {n.Year}{n.Type === 'tv' ? ' · Series' : ''} · {statusText[n.Status]}
+            {metaLine(n)}
           </text>
         </g>
       </g>
