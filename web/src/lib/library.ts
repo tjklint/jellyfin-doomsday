@@ -1,6 +1,7 @@
 // Looks things up in the Jellyfin library for the franchise builder, through Jellyfin's own API.
 import { request } from './api';
 import type { NodeType } from './types';
+import type { EpisodeRange } from './parts';
 
 /** A movie, show or collection in the library. */
 export interface LibraryItem {
@@ -29,6 +30,8 @@ export interface BuilderTitle {
   type: NodeType;
   /** For a show, the seasons this entry covers; none means all of it. */
   seasons?: number[];
+  /** For one season, the episodes this entry covers; none means all of it. */
+  episodeRange?: EpisodeRange;
 }
 
 const FIELDS = 'ProductionYear,PremiereDate,ProviderIds';
@@ -39,9 +42,23 @@ export function tmdbOf(item: LibraryItem): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/** The key the server gives a title, as LocalPackBuilder.Key does: "movie-603", "tv-84958" or "tv-84958-s1-2". */
-export function titleKey(type: NodeType, tmdb: number, seasons?: number[]): string {
-  return `${type}-${tmdb}` + (seasons?.length ? `-s${[...new Set(seasons)].sort((a, b) => a - b).join('-')}` : '');
+/** The key the server gives a title, as LocalPackBuilder.Key does: "movie-603", "tv-84958", "tv-84958-s1-2" or "tv-1412-s3-e1-8". */
+export function titleKey(type: NodeType, tmdb: number, seasons?: number[], episodes?: EpisodeRange): string {
+  return (
+    `${type}-${tmdb}` +
+    (seasons?.length ? `-s${[...new Set(seasons)].sort((a, b) => a - b).join('-')}` : '') +
+    (episodes ? `-e${episodes.From}-${episodes.To ?? 'end'}` : '')
+  );
+}
+
+/** A season's episodes in the library, in order. */
+export async function seasonEpisodes(token: string, userId: string, showId: string, season: number): Promise<{ number: number; name: string }[]> {
+  const q = new URLSearchParams({ userId, season: String(season) });
+  const res = await request<{ Items: { IndexNumber?: number; ParentIndexNumber?: number; Name: string }[] }>(`/Shows/${encodeURIComponent(showId)}/Episodes?${q}`, { token });
+  const seen = new Set<number>();
+  return res.Items.filter((e) => e.IndexNumber !== undefined && e.ParentIndexNumber === season && !seen.has(e.IndexNumber) && seen.add(e.IndexNumber))
+    .map((e) => ({ number: e.IndexNumber!, name: e.Name }))
+    .sort((a, b) => a.number - b.number);
 }
 
 /** A show's seasons in the library, in order. */
