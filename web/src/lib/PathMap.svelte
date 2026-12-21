@@ -189,7 +189,7 @@
           <rect class="card" x={-layout.tw / 2} y={-layout.th / 2} width={layout.tw} height={layout.th} rx="5" filter="url(#dd-shadow)" />
           {#if n.ItemId && n.Status !== 'missing'}
             <image
-              use:lazyHref={posterUrl(n.ItemId, layout.mobile ? 160 : 240)}
+              use:lazyHref={posterUrl(n.PosterId ?? n.ItemId, layout.mobile ? 160 : 240)}
               x={-layout.tw / 2}
               y={-layout.th / 2}
               width={layout.tw}
