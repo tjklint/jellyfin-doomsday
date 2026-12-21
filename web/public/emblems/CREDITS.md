@@ -26,3 +26,4 @@
 - `pill`: [pill](https://game-icons.net/1x1/lorc/pill.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `jerrycan`: [jerrycan](https://game-icons.net/1x1/delapouite/jerrycan.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `outback-hat`: [outback-hat](https://game-icons.net/1x1/delapouite/outback-hat.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `high-shot`: [high-shot](https://game-icons.net/1x1/lorc/high-shot.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)

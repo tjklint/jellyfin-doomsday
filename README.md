@@ -34,7 +34,7 @@ The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with p
 <summary><b>All 24 franchises</b></summary>
 <br>
 
-Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
+Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · Arrowverse · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
 
 </details>
 
