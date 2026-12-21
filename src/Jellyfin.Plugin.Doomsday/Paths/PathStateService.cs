@@ -157,7 +157,7 @@ public sealed class PathStateService
 
     /// <summary>
     /// The owned, playable items on a route in watch order: movies as themselves, and TV nodes as
-    /// their episodes from just the node's seasons (adding a whole series would add every season).
+    /// their episodes from just the node's seasons and episodes (adding a whole series would add every season).
     /// </summary>
     /// <param name="user">The Jellyfin user.</param>
     /// <param name="packId">Pack id.</param>
@@ -171,7 +171,8 @@ public sealed class PathStateService
 
     /// <summary>
     /// The owned items on a route in watch order, as a collection shows them: movies, and TV nodes
-    /// as their seasons (or the whole series for a node that doesn't name seasons).
+    /// as their seasons (or the whole series for a node that doesn't name seasons). A season split by
+    /// episode is added once, where its first part is.
     /// </summary>
     /// <param name="user">The Jellyfin user.</param>
     /// <param name="packId">Pack id.</param>
@@ -242,7 +243,9 @@ public sealed class PathStateService
     }
 
     private static bool InSeasons(PathNode node, Episode episode) =>
-        node.Seasons is null || (episode.ParentIndexNumber is int s && node.Seasons.Contains(s));
+        node.Seasons is null
+        || (episode.ParentIndexNumber is int s && node.Seasons.Contains(s)
+            && (node.EpisodeRange is not { } range || (episode.IndexNumber is int e && range.Contains(e))));
 
     /// <summary>Reads the user's watch data for these items, keyed by item id.</summary>
     private Dictionary<Guid, UserItemData> UserDataFor(IReadOnlyList<BaseItem> items, JellyfinUser user)
@@ -386,5 +389,5 @@ public sealed class PathStateService
         new(item.HasImage(ImageType.Backdrop, 0), item.HasImage(ImageType.Logo, 0));
 
     private static NodeState ToState(PathNode node, NodeStatus status, Guid? itemId, EpisodeProgress? episodes) =>
-        new(node.Key, node.Title, node.Year, node.Type, node.Group, node.Seasons, node.Tmdb, status, itemId, episodes);
+        new(node.Key, node.Title, node.Year, node.Type, node.Group, node.Seasons, node.Tmdb, status, itemId, episodes) { EpisodeRange = node.EpisodeRange };
 }

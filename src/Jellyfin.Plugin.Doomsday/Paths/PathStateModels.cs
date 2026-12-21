@@ -66,6 +66,9 @@ public sealed record NodeState(
     /// </summary>
     public bool MarkedWatched { get; init; }
 
+    /// <summary>Gets the part of the season this node covers, for a season split by episode.</summary>
+    public EpisodeRange? EpisodeRange { get; init; }
+
     /// <summary>Gets which artwork the library has for this title (owned titles only).</summary>
     public Artwork? Art { get; init; }
 
