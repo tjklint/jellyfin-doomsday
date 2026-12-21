@@ -19,7 +19,7 @@ SITE = "https://tjklint.com/jellyfin-doomsday"
 REPO = "https://github.com/tjklint/jellyfin-doomsday"
 MANIFEST = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json"
 TAGLINE = "Franchise watch orders for Jellyfin"
-MEDIA = ["chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
+MEDIA = ["builder.jpg", "builder.mp4", "chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
 
 esc = html.escape
 
@@ -331,6 +331,9 @@ def home_page(packs):
                    f'{", ".join(names[:6])} and {len(names) - 6} more.')
 
     features = [
+        ("builder.mp4", "Build your own",
+         "Not in the list? Build it from your own library: pick movies, shows or a whole collection, put them in order, "
+         "split them into chapters and seasons, and give it a colour and icon. It gets the same road map, progress and playlists."),
         ("chapter.jpg", "Every order, one road",
          "Each franchise is a road, chapter by chapter, in its own colours. Switch between release order, story order "
          "and fan favourites, and see who debuts where."),
@@ -341,8 +344,16 @@ def home_page(packs):
          "Reads your watch history, so watched titles light up and owned ones unlock. Mark what you saw elsewhere, and "
          "request what's missing through Seerr."),
     ]
+    def media(name):
+        # A clip loops silently, with its first frame as the poster; anything else is a screenshot.
+        if name.endswith(".mp4"):
+            poster = name.removesuffix(".mp4") + ".jpg"
+            return (f'<video autoplay muted loop playsinline preload="none" poster="media/{poster}" width="1280" height="720" '
+                    f'aria-label="Building a franchise in Doomsday"><source src="media/{name}" type="video/mp4"></video>')
+        return f'<img src="media/{name}" alt="" width="1440" height="900" loading="lazy">'
+
     feature_html = "".join(f"""<div class="feature">
-<img src="media/{img}" alt="" width="1440" height="900" loading="lazy">
+{media(img)}
 <div><h3>{esc(h)}</h3><p>{esc(t)}</p></div></div>""" for img, h, t in features)
 
     body = f"""<main class="home">
