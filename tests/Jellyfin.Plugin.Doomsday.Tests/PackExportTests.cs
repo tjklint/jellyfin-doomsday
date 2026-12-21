@@ -41,4 +41,20 @@ public class PackExportTests
         Assert.Equal("tt0078748", pack.Nodes[1].Imdb);
         Assert.Equal("alien-skull", pack.Theme!.Emblem);
     }
+
+    [Fact]
+    public void KeepsASeasonSplitByEpisode()
+    {
+        var arrow = new PathNode { Key = "x", Tmdb = 1412, Type = NodeType.Tv, Title = "Arrow", Year = 2012, Seasons = [3] };
+        var local = LocalPackBuilder.Build("local-arrowverse", 1, new LocalPackDraft("Arrowverse", null, "#2f8f3f", null),
+            [arrow with { EpisodeRange = new EpisodeRange(1, 8) }, arrow with { EpisodeRange = new EpisodeRange(9) }], out _)!;
+
+        var json = PackExport.ToJson(local);
+        Assert.Contains("\"episodeRange\": {\n        \"from\": 9\n      }", json.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        var pack = PackRegistry.Parse(stream);
+        Assert.Equal([new EpisodeRange(1, 8), new EpisodeRange(9)], pack.Nodes.Select(n => n.EpisodeRange));
+        Assert.Empty(PackValidator.Validate(pack));
+    }
 }

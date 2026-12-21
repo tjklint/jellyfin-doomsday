@@ -115,4 +115,37 @@ public class LocalPackBuilderTests
         Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [Title(1, 2000) with { Group = new string('x', 41) }], out error));
         Assert.Contains("chapter names", error, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void SplitsASeasonByEpisode()
+    {
+        var arrow = Title(1412, 2012, NodeType.Tv) with { Seasons = [3] };
+        var pack = LocalPackBuilder.Build("local-x", 1, Draft,
+        [
+            arrow with { EpisodeRange = new EpisodeRange(1, 8) },
+            Title(60735, 2014, NodeType.Tv) with { Seasons = [1] },
+            arrow with { EpisodeRange = new EpisodeRange(9) },
+            Title(1412, 2012, NodeType.Tv) with { Seasons = [4], EpisodeRange = new EpisodeRange(1) },
+        ], out var error);
+
+        Assert.Null(error);
+        Assert.Equal(["tv-1412-s3-e1-8", "tv-60735-s1", "tv-1412-s3-e9-end", "tv-1412-s4"], pack!.Nodes.Select(n => n.Key));
+
+        // From episode 1 to the end is the whole season.
+        Assert.Null(pack.Nodes[3].EpisodeRange);
+    }
+
+    [Fact]
+    public void RefusesEpisodeRangesThatDontFit()
+    {
+        var arrow = Title(1412, 2012, NodeType.Tv) with { Seasons = [3] };
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [arrow with { EpisodeRange = new EpisodeRange(1, 8) }, arrow with { EpisodeRange = new EpisodeRange(8) }], out var error));
+        Assert.Contains("appears more than once", error, StringComparison.Ordinal);
+
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [arrow with { Seasons = [2, 3], EpisodeRange = new EpisodeRange(1, 8) }], out error));
+        Assert.Contains("within one season", error, StringComparison.Ordinal);
+
+        Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [arrow with { EpisodeRange = new EpisodeRange(9, 2) }], out error));
+        Assert.Contains("isn't a range", error, StringComparison.Ordinal);
+    }
 }

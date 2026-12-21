@@ -38,10 +38,12 @@ public static class LocalPackBuilder
     /// <param name="type">Movie or TV.</param>
     /// <param name="tmdb">TMDB id.</param>
     /// <param name="seasons">For a show, the seasons this entry covers; null for all of it.</param>
-    /// <returns>E.g. "movie-348", "tv-84958" or "tv-84958-s2".</returns>
-    public static string Key(NodeType type, int tmdb, IReadOnlyList<int>? seasons = null) =>
+    /// <param name="episodes">For one season, the episodes this entry covers; null for all of it.</param>
+    /// <returns>E.g. "movie-348", "tv-84958", "tv-84958-s2", "tv-1412-s3-e1-8" or "tv-1412-s3-e9-end".</returns>
+    public static string Key(NodeType type, int tmdb, IReadOnlyList<int>? seasons = null, EpisodeRange? episodes = null) =>
         string.Create(CultureInfo.InvariantCulture, $"{(type == NodeType.Tv ? "tv" : "movie")}-{tmdb}")
-        + (seasons is { Count: > 0 } ? "-s" + string.Join('-', seasons) : string.Empty);
+        + (seasons is { Count: > 0 } ? "-s" + string.Join('-', seasons) : string.Empty)
+        + (episodes is { } e ? string.Create(CultureInfo.InvariantCulture, $"-e{e.From}-{(e.To is int to ? to.ToString(CultureInfo.InvariantCulture) : "end")}") : string.Empty);
 
     /// <summary>Builds the pack.</summary>
     /// <param name="id">Pack id, starting with <see cref="LocalPacks.IdPrefix"/>.</param>
@@ -71,6 +73,8 @@ public static class LocalPackBuilder
             : nodes.FirstOrDefault(n => n.Group?.Length > MaxGroupLength) is { } longGroup ? $"Keep chapter names to {MaxGroupLength} characters ('{longGroup.Group}')."
             : nodes.FirstOrDefault(n => n.Seasons is not null && n.Type != NodeType.Tv) is { } movie ? $"'{movie.Title}' is a movie; only shows have seasons."
             : nodes.FirstOrDefault(n => n.Seasons?.Any(x => x < 0) == true) is { } badSeason ? $"'{badSeason.Title}' has a season number below zero."
+            : nodes.FirstOrDefault(n => n.EpisodeRange is not null && n.Seasons is not { Count: 1 }) is { } manySeasons ? $"'{manySeasons.Title}' can only be split by episode within one season."
+            : nodes.FirstOrDefault(n => n.EpisodeRange is { } r && (r.From < 1 || r.To < r.From)) is { } badRange ? $"'{badRange.Title}' has episodes {badRange.EpisodeRange!.From} to {badRange.EpisodeRange.To}, which isn't a range."
             : !PackTheme.EmblemExists(emblem) ? $"There's no emblem called '{emblem}'."
             : null;
         if (error is not null)
@@ -107,13 +111,15 @@ public static class LocalPackBuilder
 
     /// <summary>
     /// Keeps what a franchise built here can set on a title: its chapter (trimmed, blank means none)
-    /// and, for a show, which seasons (sorted, once each; none means all). Debuts and the rest are dropped.
+    /// and, for a show, which seasons (sorted, once each; none means all) and which episodes of one
+    /// season (from episode 1 to the end means all of it). Debuts and the rest are dropped.
     /// </summary>
     private static PathNode Tidy(PathNode t)
     {
         var seasons = t.Seasons is { Count: > 0 } s ? s.Distinct().Order().ToList() : null;
         var group = string.IsNullOrWhiteSpace(t.Group) ? null : t.Group.Trim();
-        return t with { Key = Key(t.Type, t.Tmdb, seasons), Seasons = seasons, Group = group, Introduces = null };
+        var episodes = t.EpisodeRange is { From: <= 1, To: null } ? null : t.EpisodeRange;
+        return t with { Key = Key(t.Type, t.Tmdb, seasons, episodes), Seasons = seasons, EpisodeRange = episodes, Group = group, Introduces = null };
     }
 
     /// <summary>Makes an id for a new franchise from its name, unique among existing packs.</summary>
