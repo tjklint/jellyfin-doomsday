@@ -3,7 +3,8 @@
   // a name, colour and emblem. It's saved as an ordinary pack, so the map and everything else works.
   import { onMount, untrack } from 'svelte';
   import { api, downloadPackFile, posterUrl } from './api';
-  import { collectionTitles, listCollections, searchLibrary, showSeasons, titleKey, toTitle, type BuilderTitle, type LibraryItem } from './library';
+  import { collectionTitles, listCollections, searchLibrary, seasonEpisodes, showSeasons, titleKey, toTitle, type BuilderTitle, type LibraryItem } from './library';
+  import { partLabel, type EpisodeRange } from './parts';
   import PackEmblem from './PackEmblem.svelte';
   import { themeStyle } from './theme';
   import type { PackSummary } from './types';
@@ -71,7 +72,7 @@
       for (const n of route.Nodes) {
         if (n.Group && n.Group !== group) loaded.push({ chapter: n.Group, id: ++chapterIds });
         group = n.Group;
-        loaded.push({ key: n.Key, savedKey: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type, tmdb: n.Tmdb, seasons: n.Seasons });
+        loaded.push({ key: n.Key, savedKey: n.Key, existing: true, itemId: n.ItemId, title: n.Title, year: n.Year, type: n.Type, tmdb: n.Tmdb, seasons: n.Seasons, episodeRange: n.EpisodeRange ?? undefined });
       }
       rows = loaded;
     } catch {
@@ -154,12 +155,80 @@
       return;
     }
     seasonsOpen = t.key;
+    if (t.seasons?.length === 1) loadEpisodes(t);
     if (!t.itemId || seasonLists[t.itemId]) return;
     try {
       seasonLists[t.itemId] = await showSeasons(token, userId, t.itemId);
     } catch {
       error = 'Couldn’t read that show’s seasons.';
     }
+  }
+
+  // Splitting a season by episode, say Arrow season 3 around its crossovers with The Flash.
+
+  /** Each season's episodes in the library, by "item id:season", once looked up. */
+  let episodeLists = $state<Record<string, { number: number; name: string }[]>>({});
+  /** The episode each open row would split after. */
+  let splitAt = $state<Record<string, number | undefined>>({});
+
+  const episodesKey = (t: BuilderTitle) => `${t.itemId}:${t.seasons?.[0]}`;
+
+  async function loadEpisodes(t: BuilderTitle) {
+    const k = episodesKey(t);
+    if (!t.itemId || t.seasons?.length !== 1 || episodeLists[k]) return;
+    try {
+      episodeLists[k] = await seasonEpisodes(token, userId, t.itemId, t.seasons[0]);
+    } catch {
+      error = 'Couldn’t read that season’s episodes.';
+    }
+  }
+
+  /** The episodes this entry covers, of those in the library. */
+  function ownEpisodes(t: BuilderTitle) {
+    const r = t.episodeRange;
+    return (episodeLists[episodesKey(t)] ?? []).filter((e) => !r || (e.number >= r.From && (r.To == null || e.number <= r.To)));
+  }
+
+  /** A range from..to, or none when it's the whole season. */
+  function range(from: number, to: number | null | undefined): EpisodeRange | undefined {
+    return from <= 1 && to == null ? undefined : { From: from, To: to ?? null };
+  }
+
+  /** Cuts this entry after an episode; the rest of it becomes a new entry right below, to drag where it goes. */
+  function splitAfter(i: number, episode: number) {
+    const t = rows[i] as BuilderTitle;
+    const from = t.episodeRange?.From ?? 1;
+    const to = t.episodeRange?.To;
+    if (episode < from || (to != null && episode >= to)) return;
+    t.episodeRange = range(from, episode);
+    rekey(t);
+    const restRange = { From: episode + 1, To: to ?? null };
+    const rest: BuilderTitle = { ...t, existing: false, savedKey: undefined, episodeRange: restRange, key: titleKey(t.type, t.tmdb, t.seasons, restRange) };
+    rows = [...rows.slice(0, i + 1), rest, ...rows.slice(i + 1)];
+    splitAt[t.key] = undefined;
+  }
+
+  /** The other part of this season that picks up right where this one ends, or ends where it starts. */
+  function neighbour(t: BuilderTitle): BuilderTitle | undefined {
+    const r = t.episodeRange;
+    if (!r) return undefined;
+    return titles.find(
+      (o) =>
+        o !== t && o.type === 'tv' && o.tmdb === t.tmdb && o.seasons?.length === 1 && o.seasons[0] === t.seasons?.[0] && o.episodeRange &&
+        ((r.To != null && o.episodeRange.From === r.To + 1) || (o.episodeRange.To != null && o.episodeRange.To + 1 === r.From)),
+    );
+  }
+
+  /** Puts two parts of a season back together, in this entry's place. */
+  function join(i: number) {
+    const t = rows[i] as BuilderTitle;
+    const o = neighbour(t);
+    if (!o || !t.episodeRange || !o.episodeRange) return;
+    const from = Math.min(t.episodeRange.From, o.episodeRange.From);
+    const to = t.episodeRange.To == null || o.episodeRange.To == null ? null : Math.max(t.episodeRange.To, o.episodeRange.To);
+    t.episodeRange = range(from, to);
+    rekey(t);
+    rows = rows.filter((r) => r !== o);
   }
 
   /** Whether another entry of the same show already covers this season. */
@@ -171,8 +240,16 @@
     const t = rows[i] as BuilderTitle;
     const sorted = [...new Set(seasons)].sort((a, b) => a - b);
     t.seasons = sorted.length ? sorted : undefined;
-    t.key = titleKey(t.type, t.tmdb, t.seasons);
-    seasonsOpen = t.key;
+    t.episodeRange = undefined;
+    rekey(t);
+    if (t.seasons?.length === 1) loadEpisodes(t);
+  }
+
+  /** The key follows the seasons and episodes; the open panel follows the key. */
+  function rekey(t: BuilderTitle) {
+    const open = seasonsOpen === t.key;
+    t.key = titleKey(t.type, t.tmdb, t.seasons, t.episodeRange);
+    if (open) seasonsOpen = t.key;
   }
 
   function toggleSeason(i: number, season: number) {
@@ -195,8 +272,7 @@
     seasonsOpen = null;
   }
 
-  const seasonLabel = (t: BuilderTitle) =>
-    t.seasons?.length ? `Season${t.seasons.length > 1 ? 's' : ''} ${t.seasons.join(', ')}` : 'All seasons';
+  const seasonLabel = (t: BuilderTitle) => partLabel({ Seasons: t.seasons, EpisodeRange: t.episodeRange }) ?? 'All seasons';
 
   // A new chapter goes at the end, so the next titles added land in it.
   function addChapter() {
@@ -228,7 +304,8 @@
         group = r.chapter.trim() || undefined;
         return [];
       }
-      return [{ ...(r.existing ? { Key: r.savedKey ?? r.key } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons }];
+      // A title already here goes by its key; its item, when known, dates a season by when it aired.
+      return [{ ...(r.existing ? { Key: r.savedKey ?? r.key, ItemId: r.itemId } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange }];
     });
   }
 
@@ -448,17 +525,43 @@
                   {#if !list}
                     <span class="hint-s">Loading seasons…</span>
                   {:else}
-                    <button type="button" class="chip" aria-pressed={!t.seasons?.length} disabled={list.some((x) => takenElsewhere(t, x.number))} onclick={() => setSeasons(i, [])}>All</button>
+                    <button type="button" class="chip" aria-pressed={!t.seasons?.length} disabled={!!t.episodeRange || list.some((x) => takenElsewhere(t, x.number))} onclick={() => setSeasons(i, [])}>All</button>
                     {#each list as season (season.number)}
-                      <button type="button" class="chip" aria-pressed={t.seasons?.includes(season.number) ?? false} disabled={takenElsewhere(t, season.number)} title={season.name} onclick={() => toggleSeason(i, season.number)}>
+                      <button type="button" class="chip" aria-pressed={t.seasons?.includes(season.number) ?? false} disabled={!!t.episodeRange || takenElsewhere(t, season.number)} title={season.name} onclick={() => toggleSeason(i, season.number)}>
                         {season.number === 0 ? 'Specials' : season.number}
                       </button>
                     {/each}
-                    {#if t.seasons?.length && leftOver(t).length}
+                    {#if t.seasons?.length && !t.episodeRange && leftOver(t).length}
                       <button type="button" class="link split" onclick={() => splitOff(i)}>{leftOver(t).length === 1 ? `Put season ${leftOver(t)[0]} in its own entry` : 'Put the other seasons in their own entry'}</button>
                     {/if}
                   {/if}
                 </div>
+                {#if list && t.seasons?.length === 1}
+                  {@const eps = ownEpisodes(t)}
+                  {@const other = neighbour(t)}
+                  <div class="episodes" role="group" aria-label="Episodes of {t.title} season {t.seasons[0]}">
+                    {#if !episodeLists[episodesKey(t)]}
+                      <span class="hint-s">Loading episodes…</span>
+                    {:else if eps.length > 1}
+                      <label>
+                        <span>Split after</span>
+                        <select bind:value={splitAt[t.key]} aria-label="Episode to split {t.title} after">
+                          <option value={undefined}>episode…</option>
+                          {#each eps.slice(0, -1) as ep (ep.number)}
+                            <option value={ep.number}>{ep.number} · {ep.name}</option>
+                          {/each}
+                        </select>
+                      </label>
+                      <button type="button" class="chip" disabled={splitAt[t.key] === undefined} onclick={() => splitAfter(i, splitAt[t.key]!)}>Split</button>
+                    {/if}
+                    {#if other}
+                      <button type="button" class="link" onclick={() => join(i)}>Join with {partLabel({ Seasons: other.seasons, EpisodeRange: other.episodeRange })?.replace(/^Season \d+, /, '')}</button>
+                    {/if}
+                    <span class="hint-s">{t.episodeRange ? 'Drag the parts to where they go, like around a crossover.' : 'For crossovers: split the season and put the parts where they go.'}</span>
+                  </div>
+                {:else if list && !t.seasons?.length && list.length > 1}
+                  <p class="hint-s episodes">Pick one season to split it by episode, say around a crossover.</p>
+                {/if}
               {/if}
             </li>
             {/if}
@@ -730,6 +833,36 @@
   }
   .split {
     margin-left: 4px;
+  }
+  .episodes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0 0 8px 62px;
+  }
+  .episodes label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .episodes select {
+    max-width: 260px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--ink);
+    color-scheme: dark;
+    color: var(--fg);
+    font: inherit;
+    font-size: 13px;
+  }
+  .episodes .hint-s {
+    flex-basis: 100%;
   }
   .tools {
     display: flex;

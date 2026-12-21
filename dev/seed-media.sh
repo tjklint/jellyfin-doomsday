@@ -33,3 +33,11 @@ show="data/media/shows/Loki (2021) [tmdbid-84958]"
 clip "$show/Season 01/Loki S01E01.mkv"
 clip "$show/Season 01/Loki S01E02.mkv"
 clip "$show/Season 02/Loki S02E01.mkv"
+
+# Arrow season 3 and The Flash season 1 cross over at Flash E8 and Arrow E8, to try splitting a season by episode.
+arrow="data/media/shows/Arrow (2012) [tmdbid-1412]"
+flash="data/media/shows/The Flash (2014) [tmdbid-60735]"
+for e in $(seq -w 1 12); do
+  clip "$arrow/Season 03/Arrow S03E$e.mkv"
+  clip "$flash/Season 01/The Flash S01E$e.mkv"
+done
