@@ -19,7 +19,7 @@ SITE = "https://tjklint.com/jellyfin-doomsday"
 REPO = "https://github.com/tjklint/jellyfin-doomsday"
 MANIFEST = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json"
 TAGLINE = "Franchise watch orders for Jellyfin"
-MEDIA = ["chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
+MEDIA = ["builder.jpg", "builder.mp4", "chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
 
 esc = html.escape
 
@@ -328,9 +328,12 @@ def home_page(packs):
         for p in sorted(packs, key=lambda p: p["_updated"], reverse=True)[:4])
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
-                   f'{", ".join(names[:6])} and {len(names) - 6} more.')
+                   f'{", ".join(names[:6])} and {len(names) - 6} more, or build your own from your library.')
 
     features = [
+        ("builder.mp4", "Build your own",
+         "Not in the list? Build it from your own library: pick movies, shows or a whole collection, put them in order, "
+         "split them into chapters and seasons, and give it a colour and icon. It gets the same road map, progress and playlists."),
         ("chapter.jpg", "Every order, one road",
          "Each franchise is a road, chapter by chapter, in its own colours. Switch between release order, story order "
          "and fan favourites, and see who debuts where."),
@@ -341,8 +344,16 @@ def home_page(packs):
          "Reads your watch history, so watched titles light up and owned ones unlock. Mark what you saw elsewhere, and "
          "request what's missing through Seerr."),
     ]
+    def media(name):
+        # A clip loops silently, with its first frame as the poster; anything else is a screenshot.
+        if name.endswith(".mp4"):
+            poster = name.removesuffix(".mp4") + ".jpg"
+            return (f'<video autoplay muted loop playsinline preload="none" poster="media/{poster}" width="1280" height="720" '
+                    f'aria-label="Building a franchise in Doomsday"><source src="media/{name}" type="video/mp4"></video>')
+        return f'<img src="media/{name}" alt="" width="1440" height="900" loading="lazy">'
+
     feature_html = "".join(f"""<div class="feature">
-<img src="media/{img}" alt="" width="1440" height="900" loading="lazy">
+{media(img)}
 <div><h3>{esc(h)}</h3><p>{esc(t)}</p></div></div>""" for img, h, t in features)
 
     body = f"""<main class="home">
@@ -351,7 +362,7 @@ def home_page(packs):
 <p class="kicker">A free Jellyfin plugin</p>
 <h1><span class="wordmark">Doomsday</span><span class="sub">{TAGLINE}</span></h1>
 <p class="lede">Your franchises as road maps: release order, story order, or a fan favourite like the Machete order.
-Titles you own unlock, watched ones light up, and any route becomes a playlist.</p>
+Titles you own unlock, watched ones light up, and any route becomes a playlist. Or build your own from your library.</p>
 <p class="ctas"><a class="button" href="#install">Install</a> <a class="button ghost" href="#franchises">Browse watch orders</a></p>
 <ul class="stats"><li><b>{len(packs)}</b> franchises</li><li><b>{titles}</b> films and series</li><li><b>{debuts:,}</b> character debuts</li></ul>
 </div>
@@ -376,6 +387,8 @@ aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and po
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Doomsday",
          "description": description, "applicationCategory": "MultimediaApplication",
          "applicationSubCategory": "Jellyfin plugin", "operatingSystem": "Jellyfin 10.10, 10.11, 12.4+",
+         "featureList": ["Franchise watch orders as road maps", "Watch progress from Jellyfin", "Routes as playlists and collections",
+                         "Your own watch order for any franchise", "Build your own franchise from your library, with chapters and seasons"],
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "url": f"{SITE}/", "downloadUrl": f"{REPO}/releases/latest", "codeRepository": REPO,
          "license": f"{REPO}/blob/main/LICENSE", "image": f"{SITE}/media/social-preview.png",
@@ -423,7 +436,9 @@ def stats_json(packs):
 def llms_txt(packs):
     lines = [f"# Doomsday", "",
              f"> {TAGLINE}. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10, 10.11 and 12.4+) that shows franchise "
-             "watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist.", "",
+             "watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist. "
+             "Admins can also build their own franchises from movies, shows and collections in their library, "
+             "with chapters, chosen seasons of a show, a colour and their own icon.", "",
              f"Install: in Jellyfin, Dashboard → Plugins → Repositories, add {MANIFEST}, then install Doomsday from the catalog.",
              f"Source: {REPO}", "", "## Watch orders", ""]
     for p in packs:
