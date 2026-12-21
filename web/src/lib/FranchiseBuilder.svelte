@@ -304,7 +304,8 @@
         group = r.chapter.trim() || undefined;
         return [];
       }
-      return [{ ...(r.existing ? { Key: r.savedKey ?? r.key } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange }];
+      // A title already here goes by its key; its item, when known, dates a season by when it aired.
+      return [{ ...(r.existing ? { Key: r.savedKey ?? r.key, ItemId: r.itemId } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange }];
     });
   }
 

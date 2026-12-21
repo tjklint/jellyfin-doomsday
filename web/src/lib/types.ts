@@ -154,5 +154,5 @@ export interface LocalFranchise {
   Accent: string;
   Emblem: string;
   /** In order: a library item to add, or a title the franchise already has, by key. */
-  Titles: (({ ItemId: string } | { Key: string }) & { Group?: string; Seasons?: number[]; EpisodeRange?: EpisodeRange })[];
+  Titles: (({ ItemId: string } | { Key: string; ItemId?: string }) & { Group?: string; Seasons?: number[]; EpisodeRange?: EpisodeRange })[];
 }
