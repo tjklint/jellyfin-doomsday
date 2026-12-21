@@ -38,3 +38,4 @@
 - `magnifying-glass`: [magnifying-glass](https://game-icons.net/1x1/lorc/magnifying-glass.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `revolver`: [revolver](https://game-icons.net/1x1/skoll/revolver.html) by Skoll, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `hearts`: [hearts](https://game-icons.net/1x1/skoll/hearts.html) by Skoll, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `high-shot`: [high-shot](https://game-icons.net/1x1/lorc/high-shot.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)

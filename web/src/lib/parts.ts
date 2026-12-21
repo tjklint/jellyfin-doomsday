@@ -21,11 +21,11 @@ export function partLabel(t: Part): string | null {
   return r.To === r.From ? `${seasons}, episode ${r.From}` : `${seasons}, episodes ${r.From}–${r.To}`;
 }
 
-/** The same, short enough for the map: "S3 E1–8", "S3 E9+", "Season 2". */
+/** The same, short enough for the map on a phone: "S3 E1–8", "S3 E9+", "S2", "S1, S2". */
 export function shortPartLabel(t: Part): string | null {
   if (!t.Seasons?.length) return null;
   const r = t.EpisodeRange;
-  if (!r) return partLabel(t);
+  if (!r) return t.Seasons.map((n) => `S${n}`).join(', ');
   const s = `S${t.Seasons[0]}`;
   if (r.To == null) return `${s} E${r.From}+`;
   return r.To === r.From ? `${s} E${r.From}` : `${s} E${r.From}–${r.To}`;

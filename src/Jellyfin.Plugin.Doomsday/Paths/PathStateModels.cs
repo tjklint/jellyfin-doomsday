@@ -69,6 +69,9 @@ public sealed record NodeState(
     /// <summary>Gets the part of the season this node covers, for a season split by episode.</summary>
     public EpisodeRange? EpisodeRange { get; init; }
 
+    /// <summary>Gets the item whose poster to show instead of the title's own: a season's, for a node of one season.</summary>
+    public Guid? PosterId { get; init; }
+
     /// <summary>Gets which artwork the library has for this title (owned titles only).</summary>
     public Artwork? Art { get; init; }
 

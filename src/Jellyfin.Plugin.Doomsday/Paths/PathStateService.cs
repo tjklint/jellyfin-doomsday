@@ -359,7 +359,7 @@ public sealed class PathStateService
         }
 
         var status = StatusRules.ForSeasons(episodes.Count, watched, resume);
-        return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count)) with { Art = ArtworkOf(series) };
+        return ToState(node, status, series.Id, new EpisodeProgress(watched, episodes.Count)) with { Art = ArtworkOf(series), PosterId = SeasonPoster(node, episodes) };
     }
 
     /// <summary>
@@ -384,6 +384,15 @@ public sealed class PathStateService
 
     private static RouteSummary Summary(string id, PathRoute route) =>
         new(id, route.Name, route.Description, route.Keys.Count) { Custom = id == CustomRoutes.RouteId };
+
+    /// <summary>
+    /// For a node of one season, that season's own poster when the library has one, so Arrow
+    /// seasons 3 and 7 don't look the same on the map.
+    /// </summary>
+    private static Guid? SeasonPoster(PathNode node, List<Episode> episodes) =>
+        node.Seasons is { Count: 1 }
+            ? episodes.Select(e => e.Season).FirstOrDefault(s => s is not null && s.HasImage(ImageType.Primary, 0))?.Id
+            : null;
 
     private static Artwork ArtworkOf(BaseItem item) =>
         new(item.HasImage(ImageType.Backdrop, 0), item.HasImage(ImageType.Logo, 0));

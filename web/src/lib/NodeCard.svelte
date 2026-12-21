@@ -116,7 +116,7 @@
   </button>
   <div class="art">
     {#if owned}
-      <img src={posterUrl(node.ItemId!, 320)} alt="" />
+      <img src={posterUrl(node.PosterId ?? node.ItemId!, 320)} alt="" />
     {:else}
       <img class:locked-art={!node.MarkedWatched} src={lockedPosterUrl(node.Type, node.Tmdb)} alt="" />
       {#if !node.MarkedWatched}

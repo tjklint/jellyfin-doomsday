@@ -80,6 +80,8 @@ export interface NodeState {
   Tmdb: number;
   Status: NodeStatus;
   ItemId?: string;
+  /** A season's poster to show instead of the show's, for a node of one season. */
+  PosterId?: string;
   Episodes?: { Watched: number; Owned: number };
   /** Watched only because the person marked it by hand (seen outside Jellyfin). */
   MarkedWatched?: boolean;
