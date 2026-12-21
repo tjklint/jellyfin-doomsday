@@ -34,6 +34,7 @@
     tilt: number;
     labelLeft: boolean;
     lines: string[];
+    meta: string[];
   }
 
   const layout = $derived.by(() => {
@@ -60,6 +61,7 @@
         tilt: (i % 2 ? 1 : -1) * (mobile ? 1.5 : 2.5),
         labelLeft,
         lines: wrap(node.Title, Math.max(9, Math.floor(room / (mobile ? 8.4 : 11)))),
+        meta: wrapMeta(metaParts(node), Math.max(12, Math.floor(room / (mobile ? 6.4 : 7.4)))),
       };
     });
 
@@ -126,10 +128,21 @@
     missing: 'Not in library',
   };
 
-  /** "2014 · S3 E1–8 · Watched": the year, for a show which part of it (unless the title says), and the status. */
-  function metaLine(n: NodeState): string {
+  /** "2014", "S3 E1–8", "Watched": the year, for a show which part of it (unless the title says), and the status. */
+  function metaParts(n: NodeState): string[] {
     const part = n.Type !== 'tv' ? null : (/season/i.test(n.Title) && !n.EpisodeRange ? null : shortPartLabel(n)) ?? 'Series';
-    return [String(n.Year), part, statusText[n.Status]].filter(Boolean).join(' · ');
+    return [String(n.Year), part, statusText[n.Status]].filter((x): x is string => !!x);
+  }
+
+  /** Joins the parts with " · ", starting a new line where one would run past the edge (on a phone). */
+  function wrapMeta(parts: string[], max: number): string[] {
+    const lines: string[] = [];
+    for (const part of parts) {
+      const last = lines.at(-1);
+      if (last !== undefined && (last + ' · ' + part).length <= max) lines[lines.length - 1] = last + ' · ' + part;
+      else lines.push(part);
+    }
+    return lines;
   }
 
   function key(e: KeyboardEvent, n: NodeState) {
@@ -189,7 +202,7 @@
           <rect class="card" x={-layout.tw / 2} y={-layout.th / 2} width={layout.tw} height={layout.th} rx="5" filter="url(#dd-shadow)" />
           {#if n.ItemId && n.Status !== 'missing'}
             <image
-              use:lazyHref={posterUrl(n.ItemId, layout.mobile ? 160 : 240)}
+              use:lazyHref={posterUrl(n.PosterId ?? n.ItemId, layout.mobile ? 160 : 240)}
               x={-layout.tw / 2}
               y={-layout.th / 2}
               width={layout.tw}
@@ -247,13 +260,13 @@
           {/if}
         </g>
 
-        <g class="label" transform="translate({p.labelLeft ? -(layout.tw / 2 + 18) : layout.tw / 2 + 18},{-((p.lines.length - 1) * (layout.mobile ? 17 : 23)) / 2 - 6})">
+        <g class="label" transform="translate({p.labelLeft ? -(layout.tw / 2 + 18) : layout.tw / 2 + 18},{-((p.lines.length - 1) * (layout.mobile ? 17 : 23) + (p.meta.length - 1) * 15) / 2 - 6})">
           {#each p.lines as line, li (li)}
             <text class="title" text-anchor={p.labelLeft ? 'end' : 'start'} y={li * (layout.mobile ? 17 : 23)}>{line}</text>
           {/each}
-          <text class="meta" text-anchor={p.labelLeft ? 'end' : 'start'} y={p.lines.length * (layout.mobile ? 17 : 23) + 2}>
-            {metaLine(n)}
-          </text>
+          {#each p.meta as line, mi (mi)}
+            <text class="meta" text-anchor={p.labelLeft ? 'end' : 'start'} y={p.lines.length * (layout.mobile ? 17 : 23) + 2 + mi * 15}>{line}</text>
+          {/each}
         </g>
       </g>
     {/each}
