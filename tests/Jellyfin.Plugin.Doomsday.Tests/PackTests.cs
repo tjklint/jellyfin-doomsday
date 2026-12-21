@@ -152,6 +152,59 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorAllowsASeasonSplitByEpisode()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"a","tmdb":5,"type":"tv","seasons":[3],"episodeRange":{"from":1,"to":8},"title":"S","year":2014},
+                      {"key":"b","tmdb":5,"type":"tv","seasons":[3],"episodeRange":{"from":9},"title":"S","year":2014}],
+             "routes":{"r":{"name":"R","keys":["a","b"]}}}
+            """, validate: false);
+        Assert.Empty(PackValidator.Validate(pack));
+        Assert.Equal(new EpisodeRange(1, 8), pack.Nodes[0].EpisodeRange);
+        Assert.Null(pack.Nodes[1].EpisodeRange!.To);
+    }
+
+    [Theory]
+    [InlineData("""{"from":1,"to":8}""", """{"from":8}""", "without distinct seasons or episodes")]
+    [InlineData("""{"from":1,"to":8}""", null, "without distinct seasons or episodes")]
+    [InlineData("""{"from":5,"to":2}""", """{"from":6}""", "isn't a range")]
+    [InlineData("""{"from":0,"to":2}""", """{"from":3}""", "isn't a range")]
+    public void ValidatorRejectsEpisodeRangesThatDontFit(string first, string? second, string expected)
+    {
+        var b = second is null ? string.Empty : ",\"episodeRange\":" + second;
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"a","tmdb":5,"type":"tv","seasons":[3],"episodeRange":FIRST,"title":"S","year":2014},
+                      {"key":"b","tmdb":5,"type":"tv","seasons":[3]SECOND,"title":"S","year":2014}],
+             "routes":{"r":{"name":"R","keys":["a","b"]}}}
+            """.Replace("FIRST", first, StringComparison.Ordinal).Replace("SECOND", b, StringComparison.Ordinal), validate: false);
+        Assert.Contains(PackValidator.Validate(pack), e => e.Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ValidatorWantsOneSeasonForAnEpisodeRange()
+    {
+        var pack = Parse("""
+            {"id":"t","name":"T","version":1,
+             "nodes":[{"key":"a","tmdb":5,"type":"tv","seasons":[2,3],"episodeRange":{"from":1,"to":8},"title":"S","year":2014}],
+             "routes":{"r":{"name":"R","keys":["a"]}}}
+            """, validate: false);
+        Assert.Contains(PackValidator.Validate(pack), e => e.Contains("doesn't cover exactly one season", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(1, 8, 9, null, false)]
+    [InlineData(1, 8, 8, null, true)]
+    [InlineData(5, null, 1, 4, false)]
+    [InlineData(5, null, 1, null, true)]
+    public void EpisodeRangesOverlap(int a, int? aTo, int b, int? bTo, bool expected)
+    {
+        Assert.Equal(expected, new EpisodeRange(a, aTo).Overlaps(new EpisodeRange(b, bTo)));
+        Assert.Equal(expected, new EpisodeRange(b, bTo).Overlaps(new EpisodeRange(a, aTo)));
+    }
+
+    [Fact]
     public void ValidatorRejectsACharacterIntroducedTwice()
     {
         var pack = Parse("""

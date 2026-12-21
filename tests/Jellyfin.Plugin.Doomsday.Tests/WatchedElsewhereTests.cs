@@ -20,6 +20,8 @@ public sealed class WatchedElsewhereTests : IDisposable
         Assert.Equal("movie:9532", WatchedElsewhere.TitleId(Movie));
         Assert.Equal("tv:1403:1", WatchedElsewhere.TitleId(SeasonOne));
         Assert.Equal("tv:1403:2,3", WatchedElsewhere.TitleId(SeasonsTwoAndThree));
+        Assert.Equal("tv:1403:1:e1-8", WatchedElsewhere.TitleId(SeasonOne with { EpisodeRange = new EpisodeRange(1, 8) }));
+        Assert.Equal("tv:1403:1:e9-", WatchedElsewhere.TitleId(SeasonOne with { EpisodeRange = new EpisodeRange(9) }));
     }
 
     [Fact]
