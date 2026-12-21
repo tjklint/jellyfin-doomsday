@@ -197,7 +197,7 @@ public partial class DoomsdayController : ControllerBase
         }
 
         return new PackTitles(
-            pack.Nodes.Select(n => new PackTitle(n.Key, n.Title, n.Year, n.Type, n.Tmdb, n.Group, n.Seasons)).ToList(),
+            pack.Nodes.Select(n => new PackTitle(n.Key, n.Title, n.Year, n.Type, n.Tmdb, n.Group, n.Seasons) { EpisodeRange = n.EpisodeRange }).ToList(),
             pack.Routes.ToDictionary(r => r.Key, r => r.Value.Keys, StringComparer.Ordinal))
         {
             Mine = User.GetJellyfinUserId() is { } userId ? _custom.GetRoute(userId, pack)?.Keys : null,
