@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { partLabel } from './parts';
   import { itemUrl } from './api';
   import { logoUrl, sceneUrl } from './art';
   import SagaBar from './SagaBar.svelte';
@@ -34,7 +35,7 @@
   });
 
   function meta(n: NodeState): string {
-    const bits = [String(n.Year), n.Group, n.Type === 'tv' && n.Seasons?.length ? `Season ${n.Seasons.join(', ')}` : null];
+    const bits = [String(n.Year), n.Group, n.Type === 'tv' ? partLabel(n) : null];
     return bits.filter(Boolean).join('  ·  ');
   }
 </script>

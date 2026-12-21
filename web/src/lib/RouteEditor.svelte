@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { partLabel } from './parts';
   import { flushSync, onDestroy, onMount, tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import { api } from './api';
@@ -71,7 +72,7 @@
 
   function meta(t: PackTitle) {
     const parts = [String(t.Year)];
-    if (t.Seasons?.length) parts.push(`Season ${t.Seasons.join(', ')}`);
+    if (t.Seasons?.length) parts.push(partLabel(t)!);
     else if (t.Type === 'tv') parts.push('Series');
     if (t.Group) parts.push(t.Group);
     return parts.join(' · ');
