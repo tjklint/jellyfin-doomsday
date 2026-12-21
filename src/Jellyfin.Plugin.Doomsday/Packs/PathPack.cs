@@ -30,7 +30,7 @@ public sealed record PathPack
     public required IReadOnlyDictionary<string, PathRoute> Routes { get; init; }
 }
 
-/// <summary>One title on the map. A TV node can cover specific seasons.</summary>
+/// <summary>One title on the map. A TV node can cover specific seasons, or part of one season.</summary>
 public sealed record PathNode
 {
     public required string Key { get; init; }
@@ -48,6 +48,12 @@ public sealed record PathNode
 
     public IReadOnlyList<int>? Seasons { get; init; }
 
+    /// <summary>
+    /// Gets the episodes this node covers, for a node of exactly one season that's split around
+    /// crossovers (say Arrow season 3, episodes 1 to 8); null for the whole season.
+    /// </summary>
+    public EpisodeRange? EpisodeRange { get; init; }
+
     public required string Title { get; init; }
 
     public required int Year { get; init; }
@@ -56,6 +62,26 @@ public sealed record PathNode
 
     /// <summary>Gets the characters who first appear in this title, by release.</summary>
     public IReadOnlyList<PackCharacter>? Introduces { get; init; }
+}
+
+/// <summary>Part of a season: episodes <paramref name="From"/> to <paramref name="To"/>, both included.</summary>
+/// <param name="From">First episode number, from 1.</param>
+/// <param name="To">Last episode number; null for the rest of the season.</param>
+public sealed record EpisodeRange(int From, int? To = null)
+{
+    /// <summary>Whether an episode number falls in the range.</summary>
+    /// <param name="episode">Episode number within its season.</param>
+    /// <returns>True if it's covered.</returns>
+    public bool Contains(int episode) => episode >= From && (To is null || episode <= To);
+
+    /// <summary>Whether two ranges share an episode.</summary>
+    /// <param name="other">The other range.</param>
+    /// <returns>True if they overlap.</returns>
+    public bool Overlaps(EpisodeRange other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return (To is null || other.From <= To) && (other.To is null || From <= other.To);
+    }
 }
 
 /// <summary>A character debut, curated in the pack.</summary>

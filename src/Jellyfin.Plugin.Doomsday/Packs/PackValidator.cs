@@ -44,6 +44,15 @@ public static partial class PackValidator
                 errors.Add($"node '{node.Key}' lists seasons but is not tv");
             }
 
+            if (node.EpisodeRange is { } range && (node.Type != NodeType.Tv || node.Seasons is not { Count: 1 }))
+            {
+                errors.Add($"node '{node.Key}' lists episodes but doesn't cover exactly one season");
+            }
+            else if (node.EpisodeRange is { } r && (r.From < 1 || r.To < r.From))
+            {
+                errors.Add($"node '{node.Key}' has episodes {r.From} to {r.To}, which isn't a range");
+            }
+
             if (node.Imdb is not null && !ImdbId().IsMatch(node.Imdb))
             {
                 errors.Add($"node '{node.Key}' has an invalid IMDb id '{node.Imdb}' (expected tt followed by digits)");
@@ -64,13 +73,16 @@ public static partial class PackValidator
             }
         }
 
-        // The same TMDB title may appear twice only as different seasons of a show.
+        // The same TMDB title may appear twice only as different seasons of a show, or different episodes of a season.
         foreach (var dup in pack.Nodes.GroupBy(n => (n.Type, n.Tmdb)).Where(g => g.Count() > 1))
         {
-            var seasons = dup.SelectMany(n => n.Seasons ?? []).ToList();
-            if (dup.Key.Type != NodeType.Tv || dup.Any(n => n.Seasons is null) || seasons.Count != seasons.Distinct().Count())
+            var nodes = dup.ToList();
+            var overlap = dup.Key.Type != NodeType.Tv
+                || nodes.Any(n => n.Seasons is null)
+                || nodes.SelectMany((a, i) => nodes.Skip(i + 1).Select(b => (a, b))).Any(p => Overlap(p.a, p.b));
+            if (overlap)
             {
-                errors.Add($"TMDB {dup.Key.Type} {dup.Key.Tmdb} appears more than once without distinct seasons");
+                errors.Add($"TMDB {dup.Key.Type} {dup.Key.Tmdb} appears more than once without distinct seasons or episodes");
             }
         }
 
@@ -142,6 +154,11 @@ public static partial class PackValidator
 
         return errors;
     }
+
+    /// <summary>Whether two nodes of one show share an episode: a season in common, unless both cover different parts of it.</summary>
+    private static bool Overlap(PathNode a, PathNode b) =>
+        a.Seasons!.Intersect(b.Seasons!).Any()
+        && (a.EpisodeRange is not { } x || b.EpisodeRange is not { } y || x.Overlaps(y));
 
     [System.Text.RegularExpressions.GeneratedRegex("^#[0-9a-fA-F]{6}$")]
     private static partial System.Text.RegularExpressions.Regex AccentColor();

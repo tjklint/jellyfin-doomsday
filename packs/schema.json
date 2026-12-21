@@ -164,6 +164,24 @@
             },
             "minItems": 1
           },
+          "episodeRange": {
+            "description": "TV only, with exactly one season: the episodes this node covers, for a season split around crossovers. Leave out 'to' for the rest of the season.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "from"
+            ],
+            "additionalProperties": false
+          },
           "title": {
             "type": "string"
           },
