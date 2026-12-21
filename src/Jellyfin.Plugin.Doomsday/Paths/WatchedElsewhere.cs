@@ -30,15 +30,19 @@ public sealed class WatchedElsewhere
 
     /// <summary>
     /// The id a mark is stored under: the title's type and TMDB id, plus its seasons for a node that
-    /// covers only some of a show (so marking Season 1 doesn't tick off Season 2).
+    /// covers only some of a show (so marking Season 1 doesn't tick off Season 2), and its episodes
+    /// for part of a season.
     /// </summary>
     /// <param name="node">The pack node.</param>
-    /// <returns>E.g. "movie:9532" or "tv:1403:1,2".</returns>
+    /// <returns>E.g. "movie:9532", "tv:1403:1,2" or "tv:1412:3:e1-8".</returns>
     public static string TitleId(PathNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
         var id = (node.Type == NodeType.Tv ? "tv:" : "movie:") + node.Tmdb.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return node.Seasons is { Count: > 0 } seasons ? id + ":" + string.Join(',', seasons.Order()) : id;
+        id = node.Seasons is { Count: > 0 } seasons ? id + ":" + string.Join(',', seasons.Order()) : id;
+        return node.EpisodeRange is { } range
+            ? id + string.Create(System.Globalization.CultureInfo.InvariantCulture, $":e{range.From}-{range.To}")
+            : id;
     }
 
     /// <summary>The titles a person marked as watched.</summary>
