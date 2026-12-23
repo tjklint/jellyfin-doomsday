@@ -1,6 +1,6 @@
 # Doomsday
 
-> Franchise watch orders for Jellyfin. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10, 10.11 and 12.4+) that shows franchise watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist. Admins can also build their own franchises from movies, shows and collections in their library, with chapters, chosen seasons of a show, a colour and their own icon.
+> Franchise watch orders for Jellyfin. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10, 10.11 and 12.4+) that shows franchise watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist. Admins can also build their own franchises from movies, shows and collections in their library, with chapters, chosen seasons of a show, a colour and their own icon. Any season can be split at any episode, so parts of a season sit anywhere in the order: half a season before a crossover and the rest after it, or two shows interleaved episode by episode. The Arrowverse watch order is built this way.
 
 Install: in Jellyfin, Dashboard → Plugins → Repositories, add https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json, then install Doomsday from the catalog.
 Source: https://github.com/tjklint/jellyfin-doomsday
