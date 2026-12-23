@@ -41,3 +41,10 @@ for e in $(seq -w 1 12); do
   clip "$arrow/Season 03/Arrow S03E$e.mkv"
   clip "$flash/Season 01/The Flash S01E$e.mkv"
 done
+
+# Doctor Who: a season split where the First Doctor regenerates (S4 E8/E9), and specials from season 0.
+who="data/media/shows/Doctor Who (1963) [tmdbid-121]"
+clip "$who/Season 04/Doctor Who S04E08.mkv"
+clip "$who/Season 04/Doctor Who S04E09.mkv"
+new="data/media/shows/Doctor Who (2005) [tmdbid-57243]"
+for e in 82 83 84; do clip "$new/Season 00/Doctor Who S00E$e.mkv"; done
