@@ -19,7 +19,7 @@ SITE = "https://tjklint.com/jellyfin-doomsday"
 REPO = "https://github.com/tjklint/jellyfin-doomsday"
 MANIFEST = "https://raw.githubusercontent.com/tjklint/jellyfin-doomsday/gh-pages/manifest.json"
 TAGLINE = "Franchise watch orders for Jellyfin"
-MEDIA = ["builder.jpg", "builder.mp4", "chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
+MEDIA = ["builder.jpg", "builder.mp4", "split-season.jpg", "chapter.jpg", "collection.jpg", "inapp.jpg", "social-preview.png"]
 
 esc = html.escape
 
@@ -253,6 +253,9 @@ def franchise_page(pack):
         (f'How do I watch {pack["name"]} in order in Jellyfin?',
          'Install the free Doomsday plugin from its plugin repository. It shows each watch order as a road map '
          'and turns any route into a Jellyfin playlist.'),
+        (f'Can I change the {pack["name"]} order or make my own?',
+         'Yes. Drag, skip and add titles to make your own order, or have an admin build a whole franchise from your '
+         'library, with seasons split at any episode.'),
     ]
     if upcoming:
         faq.insert(1, upcoming)
@@ -328,12 +331,16 @@ def home_page(packs):
         for p in sorted(packs, key=lambda p: p["_updated"], reverse=True)[:4])
     names = [p.get("shortName") or p["name"] for p in packs]
     description = (f'Doomsday is a free Jellyfin plugin that turns franchise watch orders into a road map with playlists: '
-                   f'{", ".join(names[:6])} and {len(names) - 6} more, or build your own from your library.')
+                   f'{", ".join(names[:6])} and {len(names) - 6} more, or build your own from your library, '
+                   f'down to splitting a season by episode.')
 
     features = [
         ("builder.mp4", "Build your own",
          "Not in the list? Build it from your own library: pick movies, shows or a whole collection, put them in order, "
          "split them into chapters and seasons, and give it a colour and icon. It gets the same road map, progress and playlists."),
+        ("split-season.jpg", "Split a season by episode",
+         "Cut any season at any episode and put the parts where they belong: half a season before a crossover and the "
+         "rest after it, or two shows interleaved episode by episode. Progress and playlists count just that part's episodes."),
         ("chapter.jpg", "Every order, one road",
          "Each franchise is a road, chapter by chapter, in its own colours. Switch between release order, story order "
          "and fan favourites, and see who debuts where."),
@@ -352,6 +359,23 @@ def home_page(packs):
                     f'aria-label="Building a franchise in Doomsday"><source src="media/{name}" type="video/mp4"></video>')
         return f'<img src="media/{name}" alt="" width="1440" height="900" loading="lazy">'
 
+    home_faq = [
+        ("Can I make my own franchise, not just the premade ones?",
+         "Yes. Admins can build a franchise from any movies, shows or collections in their Jellyfin library: add titles, "
+         "put them in order, split them into chapters and give it a name, colour and icon. It gets the same road map, "
+         "progress and playlists as the premade ones."),
+        ("Can Doomsday split a TV season by episode?",
+         "Yes. A show can cover chosen seasons, and any season can be split at any episode into parts you place anywhere "
+         "in the order, down to single episodes. That's how the Arrowverse watch order handles crossovers, and how you "
+         "interleave shows like Star Trek or Stargate episode by episode."),
+        ("Does it make Jellyfin playlists?",
+         "Yes. Any route, premade or your own, becomes a Jellyfin playlist or collection in order, and a split season "
+         "only adds that part's episodes."),
+        ("Which Jellyfin versions does it support?",
+         "Jellyfin 10.10, 10.11 and 12.4 and up. It's free and open source."),
+    ]
+    home_faq_html = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in home_faq)
+
     feature_html = "".join(f"""<div class="feature">
 {media(img)}
 <div><h3>{esc(h)}</h3><p>{esc(t)}</p></div></div>""" for img, h, t in features)
@@ -362,7 +386,8 @@ def home_page(packs):
 <p class="kicker">A free Jellyfin plugin</p>
 <h1><span class="wordmark">Doomsday</span><span class="sub">{TAGLINE}</span></h1>
 <p class="lede">Your franchises as road maps: release order, story order, or a fan favourite like the Machete order.
-Titles you own unlock, watched ones light up, and any route becomes a playlist. Or build your own from your library.</p>
+Titles you own unlock, watched ones light up, and any route becomes a playlist. Or build your own from your library,
+down to single episodes.</p>
 <p class="ctas"><a class="button" href="#install">Install</a> <a class="button ghost" href="#franchises">Browse watch orders</a></p>
 <ul class="stats"><li><b>{len(packs)}</b> franchises</li><li><b>{titles}</b> films and series</li><li><b>{debuts:,}</b> character debuts</li></ul>
 </div>
@@ -381,6 +406,7 @@ aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and po
 {"".join(shelves)}
 </section>
 <section class="features">{feature_html}</section>
+<section class="faq"><h2>Questions</h2><dl>{home_faq_html}</dl></section>
 {install_block()}
 </main>"""
     jsonld = [
@@ -388,12 +414,15 @@ aria-label="Scrolling the Doomsday map: the hero, a countdown, a chapter, and po
          "description": description, "applicationCategory": "MultimediaApplication",
          "applicationSubCategory": "Jellyfin plugin", "operatingSystem": "Jellyfin 10.10, 10.11, 12.4+",
          "featureList": ["Franchise watch orders as road maps", "Watch progress from Jellyfin", "Routes as playlists and collections",
-                         "Your own watch order for any franchise", "Build your own franchise from your library, with chapters and seasons"],
+                         "Your own watch order for any franchise", "Build your own franchise from your library, with chapters and seasons",
+                         "Split a season by episode and interleave shows, for crossovers like the Arrowverse"],
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "url": f"{SITE}/", "downloadUrl": f"{REPO}/releases/latest", "codeRepository": REPO,
          "license": f"{REPO}/blob/main/LICENSE", "image": f"{SITE}/media/social-preview.png",
          "screenshot": f"{SITE}/media/chapter.jpg"},
         {"@context": "https://schema.org", "@type": "WebSite", "name": "Doomsday", "url": f"{SITE}/"},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in home_faq]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": "Franchise watch orders",
          "itemListElement": [{"@type": "ListItem", "position": i, "url": f'{SITE}/{p["id"]}/', "name": f'{p["name"]} watch order'}
                              for i, p in enumerate(packs, 1)]},
@@ -438,7 +467,9 @@ def llms_txt(packs):
              f"> {TAGLINE}. Doomsday is a free, open-source Jellyfin plugin (Jellyfin 10.10, 10.11 and 12.4+) that shows franchise "
              "watch orders as road maps, tracks what you've watched, and turns any watch order into a Jellyfin playlist. "
              "Admins can also build their own franchises from movies, shows and collections in their library, "
-             "with chapters, chosen seasons of a show, a colour and their own icon.", "",
+             "with chapters, chosen seasons of a show, a colour and their own icon. Any season can be split at any episode, "
+             "so parts of a season sit anywhere in the order: half a season before a crossover and the rest after it, "
+             "or two shows interleaved episode by episode. The Arrowverse watch order is built this way.", "",
              f"Install: in Jellyfin, Dashboard → Plugins → Repositories, add {MANIFEST}, then install Doomsday from the catalog.",
              f"Source: {REPO}", "", "## Watch orders", ""]
     for p in packs:
