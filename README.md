@@ -3,7 +3,8 @@
 # DOOMSDAY
 
 **Franchise watch orders for Jellyfin.**<br>
-The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.
+The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with playlists in any order.<br>
+Or build your own franchise from your library, down to single episodes.
 
 [![Jellyfin 10.x: 10.10 and 10.11](https://img.shields.io/badge/Jellyfin%2010.x-10.10%20%7C%2010.11-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](#install)
 [![Jellyfin 12.x: 12.4 and up](https://img.shields.io/badge/Jellyfin%2012.x-12.4%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](#install)
@@ -22,6 +23,8 @@ The MCU, Star Wars, Star Trek, Middle-earth, X-Men and more as road maps, with p
 ## What you get
 
 - 🗺️ **Road maps**: 25 franchises, from the MCU to Middle-earth, many added by the community.
+- 🧱 **Build your own**: Not just premade franchises. Turn any movies, shows or collections in your library into a franchise with its own road map.
+- ✂️ **Split seasons by episode**: Cut a season at any episode, so half a season plays before a crossover and the rest after it, or interleave two shows episode by episode.
 - 🧭 **Real watch orders**: Release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
 - ✅ **Your progress**: From Jellyfin's watch history, plus titles you saw elsewhere.
 - 🦸 **Character debuts**: Who shows up first in every chapter.
@@ -88,6 +91,14 @@ Save any route as a playlist (plays in order in every app) or a collection (some
     <td width="50%"><img src="docs/media/franchise-covers.jpg" alt="Collection covers for Star Wars, Middle-earth, Star Trek and X-Men routes"></td>
   </tr>
 </table>
+
+### Build your own franchise
+
+Admins can build a franchise from anything in the library: open *Edit* next to the franchises and choose **Build your own**. Add movies, shows or a whole collection, put them in order, split them into chapters, and give it a name, colour and icon. It gets the same road map, progress and playlists as the premade ones.
+
+A show can cover chosen seasons, and **Split after** cuts a season at any episode. Each part is its own stop you can move anywhere, so you can watch half of *Arrow* season 3, then *The Flash* up to the crossover, then the rest of *Arrow*. **Join** puts the parts back together. Premade packs use the same splits: the Arrowverse pack splits every season at its crossovers.
+
+<img src="docs/media/split-season.jpg" alt="Building an Arrowverse franchise: Arrow season 3 and The Flash season 1 each split at episode 8 and interleaved" width="100%">
 
 ## Develop
 
