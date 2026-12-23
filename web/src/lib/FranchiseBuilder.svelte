@@ -555,7 +555,7 @@
                       <button type="button" class="chip" disabled={splitAt[t.key] === undefined} onclick={() => splitAfter(i, splitAt[t.key]!)}>Split</button>
                     {/if}
                     {#if other}
-                      <button type="button" class="link" onclick={() => join(i)}>Join with {partLabel({ Seasons: other.seasons, EpisodeRange: other.episodeRange })?.replace(/^Season \d+, /, '')}</button>
+                      <button type="button" class="link" onclick={() => join(i)}>Join with {partLabel({ Seasons: other.seasons, EpisodeRange: other.episodeRange })?.replace(/^(Season \d+|Specials), /, '')}</button>
                     {/if}
                     <span class="hint-s">{t.episodeRange ? 'Drag the parts to where they go, like around a crossover.' : 'For crossovers: split the season and put the parts where they go.'}</span>
                   </div>
