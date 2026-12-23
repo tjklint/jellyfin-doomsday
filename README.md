@@ -22,7 +22,7 @@ Or build your own franchise from your library, down to single episodes.
 
 ## What you get
 
-- 🗺️ **Road maps**: 25 franchises, from the MCU to Middle-earth, many added by the community.
+- 🗺️ **Road maps**: 26 franchises, from the MCU to Middle-earth, many added by the community.
 - 🧱 **Build your own**: Not just premade franchises. Turn any movies, shows or collections in your library into a franchise with its own road map.
 - ✂️ **Split seasons by episode**: Cut a season at any episode, so half a season plays before a crossover and the rest after it, or interleave two shows episode by episode.
 - 🧭 **Real watch orders**: Release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
@@ -34,10 +34,10 @@ Or build your own franchise from your library, down to single episodes.
 - ⏳ **A countdown**: To *Avengers: Doomsday*.
 
 <details>
-<summary><b>All 25 franchises</b></summary>
+<summary><b>All 26 franchises</b></summary>
 <br>
 
-Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · Arrowverse · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
+Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · Arrowverse · Doctor Who · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender
 
 </details>
 
