@@ -1,6 +1,6 @@
 // Looks things up in the Jellyfin library for the franchise builder, through Jellyfin's own API.
 import { request } from './api';
-import type { NodeType } from './types';
+import type { NodeType, RemoteTitle } from './types';
 import type { EpisodeRange } from './parts';
 
 /** A movie, show or collection in the library. */
@@ -32,6 +32,21 @@ export interface BuilderTitle {
   seasons?: number[];
   /** For one season, the episodes this entry covers; none means all of it. */
   episodeRange?: EpisodeRange;
+  /** Not in the library: found on TMDB, so it shows as missing and can be requested. */
+  remote?: boolean;
+  /** For a remote title, TMDB's small poster. */
+  posterUrl?: string;
+  imdb?: string;
+}
+
+/** A movie or show TMDB knows, from Jellyfin's own metadata search. */
+export interface TmdbResult {
+  type: NodeType;
+  tmdb: number;
+  title: string;
+  year: number;
+  imdb?: string;
+  posterUrl?: string;
 }
 
 const FIELDS = 'ProductionYear,PremiereDate,ProviderIds';
@@ -141,4 +156,53 @@ export async function listCollections(token: string, userId: string): Promise<Li
   });
   const res = await request<{ Items: LibraryItem[] }>(`/Items?${q}`, { token });
   return res.Items;
+}
+
+/**
+ * Movies and shows on TMDB whose name matches, through Jellyfin's metadata search (admins only,
+ * like the builder). Results without a TMDB id, from other metadata providers, are left out.
+ */
+export async function searchTmdb(token: string, term: string, signal?: AbortSignal): Promise<TmdbResult[]> {
+  type Found = { Name: string; ProductionYear?: number; PremiereDate?: string; ProviderIds?: Record<string, string>; ImageUrl?: string };
+  const look = (kind: 'Movie' | 'Series') =>
+    request<Found[]>(`/Items/RemoteSearch/${kind}`, {
+      token,
+      signal,
+      method: 'POST',
+      body: JSON.stringify({ SearchInfo: { Name: term }, IncludeDisabledProviders: true }),
+    }).catch((e) => {
+      if ((e as Error).name === 'AbortError') throw e;
+      return [] as Found[];
+    });
+  const [movies, shows] = await Promise.all([look('Movie'), look('Series')]);
+  const out: TmdbResult[] = [];
+  const seen = new Set<string>();
+  for (const [type, list] of [['movie', movies], ['tv', shows]] as const) {
+    for (const f of list) {
+      const tmdb = Number(f.ProviderIds?.Tmdb);
+      const year = f.ProductionYear ?? (f.PremiereDate ? new Date(f.PremiereDate).getFullYear() : 0);
+      if (!Number.isInteger(tmdb) || tmdb <= 0 || !year || seen.has(`${type}-${tmdb}`)) continue;
+      seen.add(`${type}-${tmdb}`);
+      out.push({
+        type,
+        tmdb,
+        title: f.Name,
+        year,
+        imdb: f.ProviderIds?.Imdb,
+        // TMDB's full-size poster is megabytes; its w154 size is plenty for a list.
+        posterUrl: f.ImageUrl?.replace('/t/p/original/', '/t/p/w154/'),
+      });
+    }
+  }
+  return out;
+}
+
+/** A TMDB result as a franchise title that isn't in the library. */
+export function remoteTitle(r: TmdbResult): BuilderTitle {
+  return { key: titleKey(r.type, r.tmdb), tmdb: r.tmdb, title: r.title, year: r.year, type: r.type, remote: true, posterUrl: r.posterUrl, imdb: r.imdb };
+}
+
+/** What the server needs to add a title that isn't in the library. */
+export function toRemote(t: BuilderTitle): RemoteTitle {
+  return { Type: t.type, Tmdb: t.tmdb, Title: t.title, Year: t.year, Imdb: t.imdb };
 }
