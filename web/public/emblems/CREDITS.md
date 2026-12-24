@@ -45,3 +45,4 @@
 - `cracked-glass`: [cracked-glass](https://game-icons.net/1x1/lorc/cracked-glass.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `footprint`: [footprint](https://game-icons.net/1x1/lorc/footprint.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `unicorn`: [unicorn](https://game-icons.net/1x1/delapouite/unicorn.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `robot-helmet`: [robot-helmet](https://game-icons.net/1x1/delapouite/robot-helmet.html) by Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
