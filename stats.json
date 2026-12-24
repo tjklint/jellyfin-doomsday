@@ -1,7 +1,7 @@
 {
-  "franchises": 32,
-  "titles": 383,
-  "debuts": 1995,
+  "franchises": 33,
+  "titles": 389,
+  "debuts": 2043,
   "names": [
     "Marvel Cinematic Universe",
     "Star Wars",
@@ -33,6 +33,7 @@
     "MonsterVerse",
     "Battlestar Galactica",
     "DC Animated Universe",
+    "Stargate",
     "Blade Runner",
     "Unbreakable Trilogy"
   ]
