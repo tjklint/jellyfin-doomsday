@@ -264,9 +264,74 @@ public sealed class SeerrClient
         {
             throw new SeerrException($"Seerr answered {(int)response.StatusCode}. Try again in a bit.");
         }
+        else
+        {
+            // Seerr only added the lookup by Jellyfin id in 2026, so older Seerr and Jellyseerr answer
+            // 404 for everyone. Their user list has each user's Jellyfin id; look there.
+            id = await SeerrUserFromListAsync(jellyfinUserId, ct).ConfigureAwait(false);
+        }
 
         _users[jellyfinUserId] = (id, DateTime.UtcNow);
         return id;
+    }
+
+    private async Task<int?> SeerrUserFromListAsync(Guid jellyfinUserId, CancellationToken ct)
+    {
+        const int Take = 100;
+        for (var skip = 0; skip < 10_000; skip += Take)
+        {
+            using var request = Message(HttpMethod.Get, $"api/v1/user?take={Take}&skip={skip}", null);
+            using var response = await Send(request, ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var page = await response.Content.ReadFromJsonAsync<JsonNode>(ct).ConfigureAwait(false);
+            var users = UserList(page);
+            foreach (var (jellyfinId, seerrId) in users)
+            {
+                // Everyone on this page is worth remembering; the next person asking is likely here too.
+                _users[jellyfinId] = (seerrId, DateTime.UtcNow);
+            }
+
+            if (users.FirstOrDefault(u => u.JellyfinId == jellyfinUserId) is { SeerrId: var found } && found != 0)
+            {
+                return found;
+            }
+
+            if (users.Count < Take)
+            {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads the Jellyfin and Seerr ids of the people on one page of Seerr's user list.</summary>
+    /// <param name="page">The page, as Seerr's GET /api/v1/user answers it.</param>
+    /// <returns>Each user with a Jellyfin id, by that id.</returns>
+    public static IReadOnlyList<(Guid JellyfinId, int SeerrId)> UserList(JsonNode? page)
+    {
+        var list = new List<(Guid, int)>();
+        if (page?["results"] is not JsonArray results)
+        {
+            return list;
+        }
+
+        foreach (var user in results)
+        {
+            // Seerr keeps Jellyfin ids without dashes; older versions kept them as Jellyfin sent them.
+            if (user?["id"]?.GetValue<int>() is int id
+                && user["jellyfinUserId"]?.GetValue<string>() is { } raw
+                && Guid.TryParse(raw, out var jellyfinId))
+            {
+                list.Add((jellyfinId, id));
+            }
+        }
+
+        return list;
     }
 
     private async Task<JsonNode?> TitleAsync(PathNode node, int seerrUser, bool fresh, CancellationToken ct)
