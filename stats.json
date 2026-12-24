@@ -1,7 +1,7 @@
 {
-  "franchises": 26,
-  "titles": 349,
-  "debuts": 1826,
+  "franchises": 32,
+  "titles": 383,
+  "debuts": 1995,
   "names": [
     "Marvel Cinematic Universe",
     "Star Wars",
@@ -15,6 +15,7 @@
     "Star Trek",
     "The Matrix",
     "Mission: Impossible",
+    "Breaking Bad",
     "Fast & Furious",
     "Rocky",
     "Doctor Who",
@@ -28,6 +29,11 @@
     "DC Extended Universe",
     "The Hunger Games",
     "Alien & Predator",
-    "DC Animated Universe"
+    "Evil Dead",
+    "MonsterVerse",
+    "Battlestar Galactica",
+    "DC Animated Universe",
+    "Blade Runner",
+    "Unbreakable Trilogy"
   ]
 }
