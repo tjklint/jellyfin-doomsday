@@ -110,4 +110,28 @@ public class SeerrStatusTests
                 ["seasons"] = new JsonArray(seasons.Select(s => (JsonNode)new JsonObject { ["seasonNumber"] = s.Season, ["status"] = s.Status }).ToArray()),
             },
         };
+
+    [Fact]
+    public void TheUserListGivesEachPersonsJellyfinId()
+    {
+        var page = JsonNode.Parse("""
+            {"pageInfo":{"pages":1},"results":[
+              {"id":1,"jellyfinUserId":"9f1c2d3e4b5a69788796a5b4c3d2e1f0"},
+              {"id":2,"jellyfinUserId":"0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9"},
+              {"id":3,"plexId":42},
+              {"id":4,"jellyfinUserId":null}
+            ]}
+            """);
+        var users = SeerrClient.UserList(page);
+        Assert.Equal(
+            [(Guid.Parse("9f1c2d3e-4b5a-6978-8796-a5b4c3d2e1f0"), 1), (Guid.Parse("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9"), 2)],
+            users);
+    }
+
+    [Fact]
+    public void AnOddUserListIsEmpty()
+    {
+        Assert.Empty(SeerrClient.UserList(null));
+        Assert.Empty(SeerrClient.UserList(JsonNode.Parse("""{"message":"nope"}""")));
+    }
 }
