@@ -3,7 +3,8 @@
   // a name, colour and emblem. It's saved as an ordinary pack, so the map and everything else works.
   import { onMount, untrack } from 'svelte';
   import { api, downloadPackFile, posterUrl } from './api';
-  import { collectionTitles, listCollections, searchLibrary, seasonEpisodes, showSeasons, titleKey, toTitle, type BuilderTitle, type LibraryItem } from './library';
+  import { lockedPosterUrl } from './art';
+  import { collectionTitles, listCollections, remoteTitle, searchLibrary, searchTmdb, seasonEpisodes, showSeasons, titleKey, toRemote, toTitle, type BuilderTitle, type LibraryItem, type TmdbResult } from './library';
   import { partLabel, type EpisodeRange } from './parts';
   import PackEmblem from './PackEmblem.svelte';
   import { themeStyle } from './theme';
@@ -46,6 +47,8 @@
 
   let term = $state('');
   let results = $state<LibraryItem[]>([]);
+  /** Matches on TMDB that aren't in the library, to add as titles still to get. */
+  let elsewhere = $state<TmdbResult[]>([]);
   /** The library's collections, shown until someone searches. */
   let collections = $state<LibraryItem[]>([]);
   const searched = $derived(term.trim().length >= 2);
@@ -91,18 +94,29 @@
     controller?.abort();
     if (q.length < 2) {
       results = [];
+      elsewhere = [];
       searching = false;
       return;
     }
     searching = true;
     timer = setTimeout(async () => {
       controller = new AbortController();
+      const signal = controller.signal;
       try {
-        results = await searchLibrary(token, userId, q, controller.signal);
+        // The library answers fast; TMDB follows, minus anything the library already has.
+        const [found, remote] = await Promise.all([
+          searchLibrary(token, userId, q, signal).then((r) => (results = r)),
+          searchTmdb(token, q, signal),
+        ]);
+        const owned = new Set(found.map((r) => toTitle(r)?.key).filter(Boolean));
+        elsewhere = remote.filter((r) => !owned.has(titleKey(r.type, r.tmdb))).slice(0, 12);
       } catch (e) {
-        if ((e as Error).name !== 'AbortError') results = [];
+        if ((e as Error).name !== 'AbortError') {
+          results = [];
+          elsewhere = [];
+        }
       } finally {
-        searching = false;
+        if (!signal.aborted) searching = false;
       }
     }, 250);
   });
@@ -130,6 +144,16 @@
       return;
     }
     if (t && !keys.has(t.key)) rows = [...rows, t];
+  }
+
+  function addRemote(r: TmdbResult) {
+    error = null;
+    const t = remoteTitle(r);
+    if (t.type === 'tv' && titles.some((o) => o.type === 'tv' && o.tmdb === t.tmdb)) {
+      error = `${t.title} is already here.`;
+      return;
+    }
+    if (!keys.has(t.key)) rows = [...rows, t];
   }
 
   function move(from: number, to: number) {
@@ -305,7 +329,8 @@
         return [];
       }
       // A title already here goes by its key; its item, when known, dates a season by when it aired.
-      return [{ ...(r.existing ? { Key: r.savedKey ?? r.key, ItemId: r.itemId } : { ItemId: r.itemId! }), Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange }];
+      const which = r.existing ? { Key: r.savedKey ?? r.key, ItemId: r.itemId } : r.remote ? { Remote: toRemote(r) } : { ItemId: r.itemId! };
+      return [{ ...which, Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange }];
     });
   }
 
@@ -393,7 +418,7 @@
       </div>
     {/if}
   </div>
-  <p class="hint">Pick titles from your library and put them in the order to watch them. Everyone on the server can choose it.</p>
+  <p class="hint">Pick titles from your library, and ones you don't have yet, and put them in the order to watch them. Everyone on the server can choose it.</p>
 
   <div class="look">
     <span class="preview"><PackEmblem {emblem} color="var(--c)" size={40} /></span>
@@ -436,9 +461,9 @@
   {/if}
 
   <div class="cols">
-    <section class="find" aria-label="Find in your library">
-      <h2>Find in your library</h2>
-      <input class="search" type="search" bind:value={term} placeholder="Search movies, shows and collections" autocomplete="off" />
+    <section class="find" aria-label="Find titles">
+      <h2>Find titles</h2>
+      <input class="search" type="search" bind:value={term} placeholder="Search your movies, shows and collections, or anything on TMDB" autocomplete="off" />
       {#if !searched && collections.length}
         <p class="sub">Or start from one of your collections:</p>
       {/if}
@@ -459,8 +484,22 @@
             {/if}
           </li>
         {:else}
-          {#if searched && !searching}<li class="empty">Nothing in your library matches.</li>{/if}
+          {#if searched && !searching && !elsewhere.length}<li class="empty">Nothing in your library matches.</li>{/if}
         {/each}
+        {#if searched && elsewhere.length}
+          <li class="heading">Not in your library <span>Shows as missing, and can be requested</span></li>
+          {#each elsewhere as r (`${r.type}-${r.tmdb}`)}
+            {@const added = keys.has(titleKey(r.type, r.tmdb))}
+            <li class="away">
+              {#if r.posterUrl}<img src={r.posterUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />{:else}<span class="ph"></span>{/if}
+              <span class="what">
+                <span class="t">{r.title}</span>
+                <span class="m">{r.type === 'tv' ? 'Show' : 'Movie'} · {r.year}</span>
+              </span>
+              <button type="button" class="add" disabled={added} onclick={() => addRemote(r)}>{added ? 'Added' : 'Add'}</button>
+            </li>
+          {/each}
+        {/if}
       </ul>
     </section>
 
@@ -475,7 +514,7 @@
       {#if loading}
         <p class="empty">Loading…</p>
       {:else if !rows.length}
-        <p class="empty">Nothing yet. Search your library and add movies, shows or a whole collection.</p>
+        <p class="empty">Nothing yet. Search for movies, shows or a whole collection and add them.</p>
       {:else}
         <ol>
           {#each rows as t, i (isChapter(t) ? `chapter-${t.id}` : t.key)}
@@ -504,11 +543,12 @@
               ondragend={() => (dragging = null)}
             >
               <span class="num">{numbers[i]}</span>
-              {#if t.itemId}<img src={posterUrl(t.itemId, 80)} alt="" loading="lazy" />{:else}<span class="ph"></span>{/if}
+              {#if t.itemId}<img src={posterUrl(t.itemId, 80)} alt="" loading="lazy" />{:else if t.posterUrl}<img src={t.posterUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />{:else if t.existing}<img src={lockedPosterUrl(t.type, t.tmdb)} alt="" loading="lazy" />{:else}<span class="ph"></span>{/if}
               <span class="what">
                 <span class="t">{t.title}</span>
                 <span class="m">
                   {t.type === 'tv' ? 'Show' : 'Movie'}{t.year ? ` · ${t.year}` : ''}
+                  {#if t.remote || (t.existing && !t.itemId)}<span class="missing">· Not in your library</span>{/if}
                   {#if t.type === 'tv'}
                     · {#if t.itemId}<button type="button" class="pick-seasons" aria-expanded={seasonsOpen === t.key} onclick={() => toggleSeasons(t)}>{seasonLabel(t)} ▾</button>{:else}{seasonLabel(t)}{/if}
                   {/if}
@@ -1016,6 +1056,31 @@
   .ctl button:disabled {
     opacity: 0.3;
     cursor: default;
+  }
+  .heading {
+    display: block;
+    min-height: 0;
+    margin-top: 10px;
+    padding: 6px 2px 2px;
+    background: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .heading span {
+    margin-left: 6px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--dim);
+  }
+  .away img {
+    filter: grayscale(0.6);
+  }
+  .missing {
+    color: var(--dim);
   }
   .empty {
     display: block;

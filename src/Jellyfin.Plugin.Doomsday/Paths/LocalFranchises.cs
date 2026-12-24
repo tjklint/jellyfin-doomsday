@@ -10,13 +10,22 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Doomsday.Paths;
 
-/// <summary>One title in a franchise an admin is building: a library item, or a title it already has.</summary>
+/// <summary>One title in a franchise an admin is building: a library item, a title it already has, or one not in the library.</summary>
 /// <param name="ItemId">A movie, show or collection in the library. A collection adds its movies and shows by release.</param>
 /// <param name="Key">The key of a title the franchise already has (it may have left the library).</param>
 /// <param name="Group">The chapter it's in, e.g. "Phase One"; blank for none.</param>
 /// <param name="Seasons">For a show, the seasons this entry covers; empty or null for all of it.</param>
 /// <param name="EpisodeRange">For one season, the episodes this entry covers; null for all of it.</param>
-public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key, string? Group = null, IReadOnlyList<int>? Seasons = null, EpisodeRange? EpisodeRange = null);
+/// <param name="Remote">A title that isn't in the library, from a TMDB search; it shows as missing and can be requested.</param>
+public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key, string? Group = null, IReadOnlyList<int>? Seasons = null, EpisodeRange? EpisodeRange = null, RemoteTitle? Remote = null);
+
+/// <summary>A movie or show found on TMDB rather than in the library.</summary>
+/// <param name="Type">"movie" or "tv".</param>
+/// <param name="Tmdb">TMDB id.</param>
+/// <param name="Title">Its name.</param>
+/// <param name="Year">The year it came out.</param>
+/// <param name="Imdb">IMDb id, if known.</param>
+public sealed record RemoteTitle(string Type, int Tmdb, string Title, int Year, string? Imdb = null);
 
 /// <summary>Builds franchises from the library and keeps them (see <see cref="LocalPacks"/>).</summary>
 public sealed class LocalFranchises
@@ -132,6 +141,38 @@ public sealed class LocalFranchises
         };
     }
 
+    /// <summary>Turns a title found on TMDB into a pack title, or explains why it can't be one.</summary>
+    /// <param name="remote">The title.</param>
+    /// <param name="error">Why not.</param>
+    /// <returns>The title, or null.</returns>
+    public static PathNode? FromRemote(RemoteTitle remote, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(remote);
+        NodeType? type = remote.Type switch
+        {
+            "movie" => NodeType.Movie,
+            "tv" => NodeType.Tv,
+            _ => null,
+        };
+        var title = remote.Title?.Trim() ?? string.Empty;
+        if (type is null || remote.Tmdb <= 0 || title.Length is 0 or > 200 || remote.Year is < 1870 or > 2100)
+        {
+            error = "One of the titles not in the library is missing its TMDB id, name or year.";
+            return null;
+        }
+
+        error = null;
+        return new PathNode
+        {
+            Key = LocalPackBuilder.Key(type.Value, remote.Tmdb),
+            Tmdb = remote.Tmdb,
+            Type = type.Value,
+            Title = title,
+            Year = remote.Year,
+            Imdb = remote.Imdb is { Length: > 2 } imdb && imdb.StartsWith("tt", StringComparison.Ordinal) && imdb[2..].All(char.IsAsciiDigit) ? imdb : null,
+        };
+    }
+
     private List<PathNode>? Resolve(JellyfinUser user, PathPack? existing, IReadOnlyList<LocalFranchiseTitle> titles, out string? error)
     {
         var kept = existing?.Nodes.ToDictionary(n => n.Key, StringComparer.Ordinal) ?? [];
@@ -148,6 +189,17 @@ public sealed class LocalFranchises
 
                 // The chapter, seasons and episodes come from the request, so moving a title or changing them sticks.
                 nodes.Add(Dated(user, node with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, title.ItemId));
+                continue;
+            }
+
+            if (title.ItemId is null && title.Remote is { } remote)
+            {
+                if (FromRemote(remote, out error) is not { } found)
+                {
+                    return null;
+                }
+
+                nodes.Add(found with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange });
                 continue;
             }
 
