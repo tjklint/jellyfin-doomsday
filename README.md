@@ -94,7 +94,7 @@ Save any route as a playlist (plays in order in every app) or a collection (some
 
 ### Build your own franchise
 
-Admins can build a franchise from anything in the library: open *Edit* next to the franchises and choose **Build your own**. Add movies, shows or a whole collection, put them in order, split them into chapters, and give it a name, colour and icon. It gets the same road map, progress and playlists as the premade ones.
+Admins can build a franchise from anything in the library: open *Edit* next to the franchises and choose **Build your own**. Add movies, shows or a whole collection, put them in order, split them into chapters, and give it a name, colour and icon. Search also finds titles you don't have yet: they sit on the road as missing, ready to request through Seerr. It gets the same road map, progress and playlists as the premade ones.
 
 A show can cover chosen seasons, and **Split after** cuts a season at any episode. Each part is its own stop you can move anywhere, so you can watch half of *Arrow* season 3, then *The Flash* up to the crossover, then the rest of *Arrow*. **Join** puts the parts back together. Premade packs use the same splits: the Arrowverse pack splits every season at its crossovers.
 
