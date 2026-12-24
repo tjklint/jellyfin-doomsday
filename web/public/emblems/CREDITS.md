@@ -40,3 +40,4 @@
 - `hearts`: [hearts](https://game-icons.net/1x1/skoll/hearts.html) by Skoll, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `high-shot`: [high-shot](https://game-icons.net/1x1/lorc/high-shot.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - `divided-spiral`: [divided-spiral](https://game-icons.net/1x1/lorc/divided-spiral.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- `bubbling-flask`: [bubbling-flask](https://game-icons.net/1x1/lorc/bubbling-flask.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
