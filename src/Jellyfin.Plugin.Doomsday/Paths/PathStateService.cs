@@ -107,13 +107,14 @@ public sealed class PathStateService
         var owned = FindOwned(user, routeNodes);
 
         // One read for the episodes of every matched show, and one for all the watch data.
-        var episodes = GetEpisodes(user, owned.Values.OfType<Series>().ToList());
-        var data = UserDataFor([.. owned.Values.Where(i => i is not Series), .. episodes.SelectMany(e => e)], user);
+        var all = owned.Values.SelectMany(c => c).ToList();
+        var episodes = GetEpisodes(user, all.OfType<Series>().ToList());
+        var data = UserDataFor([.. all.Where(i => i is not Series), .. episodes.SelectMany(e => e)], user);
 
         var states = new List<NodeState>(routeNodes.Count);
         foreach (var node in routeNodes)
         {
-            owned.TryGetValue((node.Type, node.Tmdb), out var item);
+            var item = owned.TryGetValue((node.Type, node.Tmdb), out var copies) ? Copies.Pick(node, copies, episodes, data) : null;
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
@@ -165,7 +166,7 @@ public sealed class PathStateService
     /// <returns>Item ids in order, or null if the pack or route doesn't exist.</returns>
     public IReadOnlyList<Guid>? GetPlayableItems(JellyfinUser user, string packId, string routeId) =>
         GetRouteItems(user, packId, routeId, (node, series) => GetEpisodes(user, [series])[series.Id]
-            .Where(e => InSeasons(node, e))
+            .Where(e => Copies.InNode(node, e))
             .OrderBy(e => e.ParentIndexNumber ?? 0)
             .ThenBy(e => e.IndexNumber ?? 0));
 
@@ -203,11 +204,12 @@ public sealed class PathStateService
         var nodesByKey = pack.Nodes.ToDictionary(n => n.Key, StringComparer.Ordinal);
         var routeNodes = route.Keys.Select(k => nodesByKey[k]).ToList();
         var owned = FindOwned(user, routeNodes);
+        var episodes = GetEpisodes(user, owned.Values.Where(c => c.Count > 1).SelectMany(c => c).OfType<Series>().ToList());
 
         var ids = new List<Guid>();
         foreach (var node in routeNodes)
         {
-            if (!owned.TryGetValue((node.Type, node.Tmdb), out var item))
+            if (!owned.TryGetValue((node.Type, node.Tmdb), out var copies) || Copies.Pick(node, copies, episodes, null) is not { } item)
             {
                 continue;
             }
@@ -242,11 +244,6 @@ public sealed class PathStateService
         return items.OfType<Episode>().ToLookup(e => e.SeriesId == Guid.Empty ? e.FindSeriesId() : e.SeriesId);
     }
 
-    private static bool InSeasons(PathNode node, Episode episode) =>
-        node.Seasons is null
-        || (episode.ParentIndexNumber is int s && node.Seasons.Contains(s)
-            && (node.EpisodeRange is not { } range || (episode.IndexNumber is int e && range.Contains(e))));
-
     /// <summary>Reads the user's watch data for these items, keyed by item id.</summary>
     private Dictionary<Guid, UserItemData> UserDataFor(IReadOnlyList<BaseItem> items, JellyfinUser user)
     {
@@ -272,10 +269,11 @@ public sealed class PathStateService
 #endif
     }
 
-    private Dictionary<(NodeType Type, int Tmdb), BaseItem> FindOwned(JellyfinUser user, IReadOnlyList<PathNode> nodes)
+    /// <summary>Finds the library items that are each title, every copy of it (see <see cref="Copies"/>).</summary>
+    private Dictionary<(NodeType Type, int Tmdb), List<BaseItem>> FindOwned(JellyfinUser user, IReadOnlyList<PathNode> nodes)
     {
         var matcher = new LibraryMatcher(nodes);
-        var result = new Dictionary<(NodeType, int), BaseItem>();
+        var result = new Dictionary<(NodeType, int), List<BaseItem>>();
 
 #if JELLYFIN_10
         // Jellyfin 10.x can only filter by one id per provider, so match every movie and show here.
@@ -323,8 +321,16 @@ public sealed class PathStateService
                 var type = item is Series ? NodeType.Tv : NodeType.Movie;
                 if (matcher.Match(type, item.ProviderIds, item.Name, item.OriginalTitle, item.ProductionYear) is int tmdb)
                 {
-                    // Several copies (e.g. 4K and 1080p) can be the same title; keep the first.
-                    result.TryAdd((type, tmdb), item);
+                    // Several copies (a 4K and an HD library, a show split across libraries) can be the same title.
+                    if (!result.TryGetValue((type, tmdb), out var copies))
+                    {
+                        result[(type, tmdb)] = copies = [];
+                    }
+
+                    if (!copies.Any(c => c.Id == item.Id))
+                    {
+                        copies.Add(item);
+                    }
                 }
             }
         }
@@ -339,7 +345,7 @@ public sealed class PathStateService
 
     private static NodeState SeriesState(PathNode node, Series series, IEnumerable<Episode> showEpisodes, Dictionary<Guid, UserItemData> data)
     {
-        var episodes = showEpisodes.Where(e => InSeasons(node, e)).ToList();
+        var episodes = showEpisodes.Where(e => Copies.InNode(node, e)).ToList();
         if (episodes.Count == 0)
         {
             // The show is here but none of this node's seasons are, so it's missing like any other title:
