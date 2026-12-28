@@ -37,7 +37,7 @@ Or build your own franchise from your library, down to single episodes.
 <summary><b>All 33 franchises</b></summary>
 <br>
 
-Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · Arrowverse · Doctor Who · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender · Breaking Bad · Evil Dead · Unbreakable Trilogy · MonsterVerse · Blade Runner · Battlestar Galactica · Stargate
+Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Potter · James Bond · X-Men · Jurassic Park · Fast & Furious · John Wick · Mission: Impossible · Indiana Jones · Rocky · Transformers · DC Extended Universe · DC Animated Universe · Arrowverse · Doctor Who · The Boys · The Hunger Games · Alien & Predator · The Matrix · Mad Max · The Conjuring Universe · Final Destination · Avatar: The Last Airbender · Breaking Bad · Evil Dead · Unbreakable Trilogy · MonsterVerse · Blade Runner · Battlestar Galactica · Stargate · Dragon Ball
 
 </details>
 
