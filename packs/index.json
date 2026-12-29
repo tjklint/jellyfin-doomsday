@@ -1,0 +1,202 @@
+{
+ "packs": [
+  {
+   "id": "alien-predator",
+   "name": "Alien & Predator",
+   "sha256": "f03f36ddb548dcde406fcd78206800a14f77ee5991ab3ae40b5cfdd281616854",
+   "file": "alien-predator.json"
+  },
+  {
+   "id": "arrowverse",
+   "name": "Arrowverse",
+   "sha256": "2b626a7d1494de45c5ebca3aaeb7bfda3d91f149e6808da5a642ed6138b889fa",
+   "file": "arrowverse.json"
+  },
+  {
+   "id": "avatar-last-airbender",
+   "name": "Avatar: The Last Airbender",
+   "sha256": "ea8273d7027df55c582bc86c1fac9a34dc8d612f5ce6689e8a17bcbc793f8b16",
+   "file": "avatar-last-airbender.json"
+  },
+  {
+   "id": "battlestar-galactica",
+   "name": "Battlestar Galactica",
+   "sha256": "dd83d051ed9198d2907c4cfe087ee9243e4df50ccf2c251d871ecf92ed5807e3",
+   "file": "battlestar-galactica.json"
+  },
+  {
+   "id": "blade-runner",
+   "name": "Blade Runner",
+   "sha256": "3b89679aec231ca66bb2531614101eacde0259a7d8f1c8884948fecab803b16b",
+   "file": "blade-runner.json"
+  },
+  {
+   "id": "breaking-bad",
+   "name": "Breaking Bad",
+   "sha256": "a996465bbd64c77dc368af0ce72d1cd560ce8ded56f4f39daebe5bb5dbc3da45",
+   "file": "breaking-bad.json"
+  },
+  {
+   "id": "conjuring",
+   "name": "The Conjuring Universe",
+   "sha256": "4e4b60a6da6d7ae697a3cd5c9113e291a75397201248b3ce462ff8a810608d72",
+   "file": "conjuring.json"
+  },
+  {
+   "id": "dcau",
+   "name": "DC Animated Universe",
+   "sha256": "393806736a9cc396f2d9cce71c674c90cc92a84d4334233bc6e7b9892ef64f11",
+   "file": "dcau.json"
+  },
+  {
+   "id": "dceu",
+   "name": "DC Extended Universe",
+   "sha256": "2787f55b1f0883326ff87432baca775e9adf36ad4e1417d52cfe59a2308a2891",
+   "file": "dceu.json"
+  },
+  {
+   "id": "doctor-who",
+   "name": "Doctor Who",
+   "sha256": "b02bea7813a5e804af02cabe12edd4caae43b7bfa74b426841be3811128cc327",
+   "file": "doctor-who.json"
+  },
+  {
+   "id": "evil-dead",
+   "name": "Evil Dead",
+   "sha256": "d3d3e55a1e0fc3ba1199f3a2ba1e94aa8a47f888353b94487138ef7fc4e55921",
+   "file": "evil-dead.json"
+  },
+  {
+   "id": "fast-and-furious",
+   "name": "Fast & Furious",
+   "sha256": "1c8cce88adf3374e0f8959c0c4fa7e82f64df50daf11b149a440b27d07837b5b",
+   "file": "fast-and-furious.json"
+  },
+  {
+   "id": "final-destination",
+   "name": "Final Destination",
+   "sha256": "e79f10ec9f6f47400f8379375e09419f849534e8530b062766da3e056776aeed",
+   "file": "final-destination.json"
+  },
+  {
+   "id": "harry-potter",
+   "name": "Harry Potter",
+   "sha256": "9e35902e75ce0a021928fa91771d7e3565e1087351a275d93932e2c6750029cd",
+   "file": "harry-potter.json"
+  },
+  {
+   "id": "hunger-games",
+   "name": "The Hunger Games",
+   "sha256": "99ee6caeaa245f0c90f25bf1441bba198c31d620632b0da9051148ef3805fffa",
+   "file": "hunger-games.json"
+  },
+  {
+   "id": "indiana-jones",
+   "name": "Indiana Jones",
+   "sha256": "8e3b41d750df7ffc4ba83ec02611a6ddf806bc6badb4cf839c1a6f0a25f2241f",
+   "file": "indiana-jones.json"
+  },
+  {
+   "id": "james-bond",
+   "name": "James Bond",
+   "sha256": "1511431367d6c24ecf9210e09b4b7bffee4f258991e074bb6f2a98bed7ffe579",
+   "file": "james-bond.json"
+  },
+  {
+   "id": "john-wick",
+   "name": "John Wick",
+   "sha256": "03ce310bab3b252caf09ab922bffbbecfa3ec27ac95c22ae32e442692fa5f614",
+   "file": "john-wick.json"
+  },
+  {
+   "id": "jurassic-park",
+   "name": "Jurassic Park",
+   "sha256": "ac4324fd2d003744c7ac7969f6f125f0130c47726a3091518e958db63cde8fa1",
+   "file": "jurassic-park.json"
+  },
+  {
+   "id": "mad-max",
+   "name": "Mad Max",
+   "sha256": "ef1f07699e4d6912f4eb29d88eb490230558b9c78fce2798ded4218e701030a3",
+   "file": "mad-max.json"
+  },
+  {
+   "id": "matrix",
+   "name": "The Matrix",
+   "sha256": "3c3de4b46f5a04b22d0b4deef5c5450d64823320002bcef212b991e413dc1b4c",
+   "file": "matrix.json"
+  },
+  {
+   "id": "mcu",
+   "name": "Marvel Cinematic Universe",
+   "sha256": "da1a68c785b7e6a694ba7b3cbe5b162a4657522bd963a0ae8349d448bcd69e3d",
+   "file": "mcu.json"
+  },
+  {
+   "id": "middle-earth",
+   "name": "Middle-earth",
+   "sha256": "9b1c233afe3faad7a9d5f5e17c383bf2a91bde13b2ba2bf1fb6003443ec2d2f7",
+   "file": "middle-earth.json"
+  },
+  {
+   "id": "mission-impossible",
+   "name": "Mission: Impossible",
+   "sha256": "99d3988351038ec8721db2e8c6365dd4f5bcf4994fa104a4f4d3e929706288ad",
+   "file": "mission-impossible.json"
+  },
+  {
+   "id": "monsterverse",
+   "name": "MonsterVerse",
+   "sha256": "560524912d83bcafc602fd11c84a357702c565dc1ee1a6956ac03199faaeedd7",
+   "file": "monsterverse.json"
+  },
+  {
+   "id": "rocky",
+   "name": "Rocky",
+   "sha256": "0768f03f41f20aea69647c431dce718be2878b61b5adb5e743deba1354b03f46",
+   "file": "rocky.json"
+  },
+  {
+   "id": "stargate",
+   "name": "Stargate",
+   "sha256": "ac833af6f2226a2788a3ecc8f383d43b653953bee74731117b8d8d04767fa9f4",
+   "file": "stargate.json"
+  },
+  {
+   "id": "startrek",
+   "name": "Star Trek",
+   "sha256": "96dfc390ebe8671b57a32ea1093ac4d240a95f8515d63824e939f22a3e419720",
+   "file": "startrek.json"
+  },
+  {
+   "id": "starwars",
+   "name": "Star Wars",
+   "sha256": "3561c70abd72faf2f89b09c95a3ef8ddecc12bafbd8cbe2bc1088ec23cdfc209",
+   "file": "starwars.json"
+  },
+  {
+   "id": "the-boys",
+   "name": "The Boys",
+   "sha256": "8733c1c9876ee22eeccd0fc81ba39bf05844a4314846785304d2e930ce27c71a",
+   "file": "the-boys.json"
+  },
+  {
+   "id": "transformers",
+   "name": "Transformers",
+   "sha256": "60e71b34572a37b8a71681e1e00bb2baa4c7e82d7910f8eb7ec811b3a1ba2098",
+   "file": "transformers.json"
+  },
+  {
+   "id": "unbreakable",
+   "name": "Unbreakable Trilogy",
+   "sha256": "b5101a542fc2774ad8e08311516a644d4e6ed5e0e6aebf135955be706a6044e6",
+   "file": "unbreakable.json"
+  },
+  {
+   "id": "xmen",
+   "name": "X-Men",
+   "sha256": "523599a94dfd04dd72d609e74d7c7e862e46edf2e93d9f2131f0eeb2b767d68b",
+   "file": "xmen.json"
+  }
+ ]
+}
