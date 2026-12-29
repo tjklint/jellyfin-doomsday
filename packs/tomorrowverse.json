@@ -1,0 +1,539 @@
+{
+  "$schema": "./schema.json",
+  "id": "tomorrowverse",
+  "name": "Tomorrowverse",
+  "shortName": "Tomorrowverse",
+  "version": 1,
+  "category": "superheroes",
+  "popularity": 65,
+  "theme": {
+    "accent": "#d49a45",
+    "emblem": "sunrise"
+  },
+  "nodes": [
+    {
+      "key": "man-of-tomorrow",
+      "tmdb": 618354,
+      "imdb": "tt11079116",
+      "type": "movie",
+      "title": "Superman: Man of Tomorrow",
+      "year": 2020,
+      "group": "New Heroes",
+      "introduces": [
+        {
+          "name": "Superman",
+          "actor": "Darren Criss"
+        },
+        {
+          "name": "Lex Luthor",
+          "actor": "Zachary Quinto"
+        },
+        {
+          "name": "Lobo",
+          "actor": "Ryan Hurst"
+        },
+        {
+          "name": "Martian Manhunter",
+          "actor": "Ike Amadi"
+        },
+        {
+          "name": "Lois Lane",
+          "actor": "Alexandra Daddario"
+        },
+        {
+          "name": "Ron Troupe",
+          "actor": "Eugene Byrd"
+        },
+        {
+          "name": "Parasite",
+          "actor": "Brett Dalton"
+        },
+        {
+          "name": "Jonathan Kent",
+          "actor": "Neil Flynn"
+        },
+        {
+          "name": "Perry White",
+          "actor": "Piotr Michael"
+        },
+        {
+          "name": "Martha Kent",
+          "actor": "Bellamy Young"
+        }
+      ]
+    },
+    {
+      "key": "justice-society-world-war-ii",
+      "tmdb": 736069,
+      "imdb": "tt13804084",
+      "type": "movie",
+      "title": "Justice Society: World War II",
+      "year": 2021,
+      "group": "New Heroes",
+      "introduces": [
+        {
+          "name": "The Flash (Barry Allen)",
+          "actor": "Matt Bomer"
+        },
+        {
+          "name": "Wonder Woman",
+          "actor": "Stana Katic"
+        },
+        {
+          "name": "Hawkman",
+          "actor": "Omid Abtahi"
+        },
+        {
+          "name": "Steve Trevor",
+          "actor": "Chris Diamantopoulos"
+        },
+        {
+          "name": "Hourman",
+          "actor": "Matthew Mercer"
+        },
+        {
+          "name": "The Flash (Jay Garrick)",
+          "actor": "Armen Taylor"
+        },
+        {
+          "name": "Black Canary",
+          "actor": "Elysia Rotaru"
+        },
+        {
+          "name": "Brainiac",
+          "actor": "Darin De Paul"
+        },
+        {
+          "name": "Doctor Fate",
+          "actor": "Keith Ferguson"
+        },
+        {
+          "name": "Iris West",
+          "actor": "Ashleigh LaThrop"
+        },
+        {
+          "name": "Aquaman",
+          "actor": "Liam McIntyre"
+        }
+      ]
+    },
+    {
+      "key": "long-halloween-part-one",
+      "tmdb": 736073,
+      "imdb": "tt14324650",
+      "type": "movie",
+      "title": "Batman: The Long Halloween, Part One",
+      "year": 2021,
+      "group": "New Heroes",
+      "introduces": [
+        {
+          "name": "Batman",
+          "actor": "Jensen Ackles"
+        },
+        {
+          "name": "Harvey Dent",
+          "actor": "Josh Duhamel"
+        },
+        {
+          "name": "Catwoman",
+          "actor": "Naya Rivera"
+        },
+        {
+          "name": "Commissioner Gordon",
+          "actor": "Billy Burke"
+        },
+        {
+          "name": "Alberto Falcone",
+          "actor": "Jack Quaid"
+        },
+        {
+          "name": "Carmine Falcone",
+          "actor": "Titus Welliver"
+        },
+        {
+          "name": "The Joker",
+          "actor": "Troy Baker"
+        },
+        {
+          "name": "Calendar Man",
+          "actor": "David Dastmalchian"
+        },
+        {
+          "name": "Alfred Pennyworth",
+          "actor": "Alastair Duncan"
+        },
+        {
+          "name": "Gilda Dent",
+          "actor": "Julie Nathanson"
+        },
+        {
+          "name": "Sal Maroni",
+          "actor": "Jim Pirri"
+        },
+        {
+          "name": "Solomon Grundy",
+          "actor": "Fred Tatasciore"
+        }
+      ]
+    },
+    {
+      "key": "long-halloween-part-two",
+      "tmdb": 736074,
+      "imdb": "tt14402926",
+      "type": "movie",
+      "title": "Batman: The Long Halloween, Part Two",
+      "year": 2021,
+      "group": "New Heroes",
+      "introduces": [
+        {
+          "name": "Sofia Falcone",
+          "actor": "Laila Berzins"
+        },
+        {
+          "name": "The Penguin",
+          "actor": "David Dastmalchian"
+        },
+        {
+          "name": "Renee Montoya",
+          "actor": "Alyssa Diaz"
+        },
+        {
+          "name": "The Mad Hatter",
+          "actor": "John DiMaggio"
+        },
+        {
+          "name": "Scarecrow",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "Poison Ivy",
+          "actor": "Katee Sackhoff"
+        }
+      ]
+    },
+    {
+      "key": "beware-my-power",
+      "tmdb": 887357,
+      "imdb": "tt20192230",
+      "type": "movie",
+      "title": "Green Lantern: Beware My Power",
+      "year": 2022,
+      "group": "Beyond Earth",
+      "introduces": [
+        {
+          "name": "Green Lantern (John Stewart)",
+          "actor": "Aldis Hodge"
+        },
+        {
+          "name": "Green Arrow",
+          "actor": "Jimmi Simpson"
+        },
+        {
+          "name": "Adam Strange",
+          "actor": "Brian Bloom"
+        },
+        {
+          "name": "Hawkgirl",
+          "actor": "Jamie Gray Hyder"
+        },
+        {
+          "name": "Lyssa Drak",
+          "actor": "Mara Junot"
+        },
+        {
+          "name": "Ganthet",
+          "actor": "Jason J. Lewis"
+        },
+        {
+          "name": "Green Lantern (Hal Jordan)",
+          "actor": "Nolan North"
+        },
+        {
+          "name": "Vixen",
+          "actor": "Keesha Sharp"
+        },
+        {
+          "name": "Sardath",
+          "actor": "Simon Templeman"
+        },
+        {
+          "name": "Sinestro",
+          "actor": "Rick D. Wasserman"
+        }
+      ]
+    },
+    {
+      "key": "legion-of-super-heroes",
+      "tmdb": 1003580,
+      "imdb": "tt22769820",
+      "type": "movie",
+      "title": "Legion of Super-Heroes",
+      "year": 2023,
+      "group": "Beyond Earth",
+      "introduces": [
+        {
+          "name": "Supergirl",
+          "actor": "Meg Donnelly"
+        },
+        {
+          "name": "Brainiac 5",
+          "actor": "Harry Shum Jr."
+        },
+        {
+          "name": "Phantom Girl",
+          "actor": "Gideon Adlon"
+        },
+        {
+          "name": "Timber Wolf",
+          "actor": "Robbie Daymond"
+        },
+        {
+          "name": "Arm-Fall-Off-Boy",
+          "actor": "Ben Diskin"
+        },
+        {
+          "name": "Shadow Lass",
+          "actor": "Victoria Grace"
+        },
+        {
+          "name": "Alura",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Dawnstar",
+          "actor": "Cynthia Hamidi"
+        },
+        {
+          "name": "Bouncing Boy",
+          "actor": "Ely Henry"
+        },
+        {
+          "name": "Triplicate Girl",
+          "actor": "Daisy Lightfoot"
+        },
+        {
+          "name": "Cosmic Boy",
+          "actor": "Eric Lopez"
+        },
+        {
+          "name": "Mon-El",
+          "actor": "Yuri Lowenthal"
+        },
+        {
+          "name": "Invisible Kid",
+          "actor": "Zeno Robinson"
+        }
+      ]
+    },
+    {
+      "key": "warworld",
+      "tmdb": 1003581,
+      "imdb": "tt27687527",
+      "type": "movie",
+      "title": "Justice League: Warworld",
+      "year": 2023,
+      "group": "Beyond Earth",
+      "introduces": [
+        {
+          "name": "Jonah Hex",
+          "actor": "Troy Baker"
+        },
+        {
+          "name": "Machiste",
+          "actor": "Roger Cross"
+        },
+        {
+          "name": "Bat Lash",
+          "actor": "Brett Dalton"
+        },
+        {
+          "name": "Mongul",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "King Faraday",
+          "actor": "Frank Grillo"
+        },
+        {
+          "name": "Deimos",
+          "actor": "Damian O'Hare"
+        },
+        {
+          "name": "Warlord",
+          "actor": "Teddy Sears"
+        }
+      ]
+    },
+    {
+      "key": "crisis-part-one",
+      "tmdb": 1155089,
+      "imdb": "tt29195117",
+      "type": "movie",
+      "title": "Justice League: Crisis on Infinite Earths Part One",
+      "year": 2024,
+      "group": "Crisis on Infinite Earths",
+      "introduces": [
+        {
+          "name": "The Monitor",
+          "actor": "Jonathan Adams"
+        },
+        {
+          "name": "Psycho-Pirate",
+          "actor": "Geoffrey Arend"
+        },
+        {
+          "name": "Robin (Dick Grayson)",
+          "actor": "ZYRi"
+        },
+        {
+          "name": "Mister Terrific",
+          "actor": "Ato Essandoh"
+        },
+        {
+          "name": "Doctor Light",
+          "actor": "Erika Ishii"
+        },
+        {
+          "name": "Huntress",
+          "actor": "Erika Ishii"
+        },
+        {
+          "name": "The Question",
+          "actor": "David Kaye"
+        },
+        {
+          "name": "Blue Beetle",
+          "actor": "Matt Lanter"
+        },
+        {
+          "name": "Amazo",
+          "actor": "Nolan North"
+        },
+        {
+          "name": "The Spectre",
+          "actor": "Lou Diamond Phillips"
+        }
+      ]
+    },
+    {
+      "key": "crisis-part-two",
+      "tmdb": 1209288,
+      "imdb": "tt30150907",
+      "type": "movie",
+      "title": "Justice League: Crisis on Infinite Earths Part Two",
+      "year": 2024,
+      "group": "Crisis on Infinite Earths",
+      "introduces": [
+        {
+          "name": "Batgirl",
+          "actor": "Gideon Adlon"
+        },
+        {
+          "name": "Robin (Damian Wayne)",
+          "actor": "ZYRi"
+        },
+        {
+          "name": "Solovar",
+          "actor": "Darin De Paul"
+        },
+        {
+          "name": "The Anti-Monitor",
+          "actor": "Ato Essandoh"
+        },
+        {
+          "name": "Atomic Knight",
+          "actor": "Keith Ferguson"
+        },
+        {
+          "name": "Batman Beyond",
+          "actor": "Will Friedle"
+        },
+        {
+          "name": "Kamandi",
+          "actor": "Will Friedle"
+        },
+        {
+          "name": "Hippolyta",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "John Constantine",
+          "actor": "Matt Ryan"
+        }
+      ]
+    },
+    {
+      "key": "crisis-part-three",
+      "tmdb": 1209290,
+      "imdb": "tt30150917",
+      "type": "movie",
+      "title": "Justice League: Crisis on Infinite Earths Part Three",
+      "year": 2024,
+      "group": "Crisis on Infinite Earths",
+      "introduces": [
+        {
+          "name": "Nightshade",
+          "actor": "Ashly Burch"
+        },
+        {
+          "name": "Mera",
+          "actor": "Ashly Burch"
+        },
+        {
+          "name": "Captain Atom",
+          "actor": "Brett Dalton"
+        },
+        {
+          "name": "Aya",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Cheetah",
+          "actor": "Cynthia Kaye McWilliams"
+        },
+        {
+          "name": "Razer",
+          "actor": "Jason Spisak"
+        },
+        {
+          "name": "Captain Storm",
+          "actor": "Dean Winters"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Tomorrowverse in release order. For additional context on the creation of this universe and the events leading to Crisis on Infinite Earths, watch Justice League Dark: Apokolips War and DC Showcase: Constantine: The House of Mystery from the DCAMU pack first.",
+      "keys": [
+        "man-of-tomorrow",
+        "justice-society-world-war-ii",
+        "long-halloween-part-one",
+        "long-halloween-part-two",
+        "beware-my-power",
+        "legion-of-super-heroes",
+        "warworld",
+        "crisis-part-one",
+        "crisis-part-two",
+        "crisis-part-three"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "The Tomorrowverse in recommended story order, from Man of Tomorrow through the Crisis trilogy. For additional context on the creation of this universe and the events leading to Crisis on Infinite Earths, watch Justice League Dark: Apokolips War and DC Showcase: Constantine: The House of Mystery from the DCAMU pack first.",
+      "keys": [
+        "man-of-tomorrow",
+        "justice-society-world-war-ii",
+        "long-halloween-part-one",
+        "long-halloween-part-two",
+        "beware-my-power",
+        "legion-of-super-heroes",
+        "warworld",
+        "crisis-part-one",
+        "crisis-part-two",
+        "crisis-part-three"
+      ]
+    }
+  }
+}

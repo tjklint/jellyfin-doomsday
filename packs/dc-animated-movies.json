@@ -1,0 +1,1214 @@
+{
+  "$schema": "./schema.json",
+  "id": "dc-animated-movies",
+  "name": "DC Animated Movie Universes",
+  "shortName": "DC Movies",
+  "version": 1,
+  "category": "superheroes",
+  "popularity": 65,
+  "theme": {
+    "accent": "#397acb"
+  },
+  "nodes": [
+    {
+      "key": "flashpoint-paradox",
+      "tmdb": 183011,
+      "imdb": "tt2820466",
+      "type": "movie",
+      "title": "Justice League: The Flashpoint Paradox",
+      "year": 2013,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "The Flash (DCAMU)",
+          "actor": "Justin Chambers"
+        },
+        {
+          "name": "Reverse-Flash",
+          "actor": "C. Thomas Howell"
+        },
+        {
+          "name": "Cyborg",
+          "actor": "Michael B. Jordan"
+        },
+        {
+          "name": "Batman (Thomas Wayne)",
+          "actor": "Kevin McKidd"
+        },
+        {
+          "name": "Etrigan",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Lex Luthor (DCAMU)",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Batman (Bruce Wayne) (DCAMU)",
+          "actor": "Kevin Conroy"
+        },
+        {
+          "name": "Superman (DCAMU)",
+          "actor": "Sam Daly"
+        },
+        {
+          "name": "Lois Lane (DCAMU)",
+          "actor": "Dana Delany"
+        },
+        {
+          "name": "Nora Allen",
+          "actor": "Grey DeLisle"
+        },
+        {
+          "name": "Aquaman (DCAMU)",
+          "actor": "Cary Elwes"
+        },
+        {
+          "name": "Green Lantern (Hal Jordan) (DCAMU)",
+          "actor": "Nathan Fillion"
+        },
+        {
+          "name": "Iris West (DCAMU)",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Grifter",
+          "actor": "Danny Jacobs"
+        },
+        {
+          "name": "Vulko",
+          "actor": "Peter Jessop"
+        },
+        {
+          "name": "Captain Atom (DCAMU)",
+          "actor": "Lex Lang"
+        },
+        {
+          "name": "Wonder Woman (DCAMU)",
+          "actor": "Vanessa Marshall"
+        },
+        {
+          "name": "Deathstroke",
+          "actor": "Ron Perlman"
+        }
+      ]
+    },
+    {
+      "key": "justice-league-war",
+      "tmdb": 217993,
+      "imdb": "tt3060952",
+      "type": "movie",
+      "title": "Justice League: War",
+      "year": 2014,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "Shazam",
+          "actor": "Sean Astin"
+        },
+        {
+          "name": "Darkseid",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Ocean Master",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Desaad",
+          "actor": "Bruce Thomas"
+        },
+        {
+          "name": "Silas Stone",
+          "actor": "Rocky Carroll"
+        }
+      ]
+    },
+    {
+      "key": "son-of-batman",
+      "tmdb": 251519,
+      "imdb": "tt3139072",
+      "type": "movie",
+      "title": "Son of Batman",
+      "year": 2014,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "Robin (Damian Wayne) (DCAMU)",
+          "actor": "Stuart Allan"
+        },
+        {
+          "name": "Talia al Ghul",
+          "actor": "Morena Baccarin"
+        },
+        {
+          "name": "Ra's al Ghul",
+          "actor": "Giancarlo Esposito"
+        },
+        {
+          "name": "Alfred Pennyworth (DCAMU)",
+          "actor": "David McCallum"
+        },
+        {
+          "name": "Dr. Kirk Langstrom",
+          "actor": "Xander Berkeley"
+        },
+        {
+          "name": "Nightwing",
+          "actor": "Sean Maher"
+        },
+        {
+          "name": "The Joker (DCAMU)",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Killer Croc",
+          "actor": "Fred Tatasciore"
+        },
+        {
+          "name": "Commissioner Gordon (DCAMU)",
+          "actor": "Bruce Thomas"
+        }
+      ]
+    },
+    {
+      "key": "throne-of-atlantis",
+      "tmdb": 297556,
+      "imdb": "tt3878542",
+      "type": "movie",
+      "title": "Justice League: Throne of Atlantis",
+      "year": 2015,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "Mera (DCAMU)",
+          "actor": "Sumalee Montano"
+        },
+        {
+          "name": "Black Manta",
+          "actor": "Harry Lennix"
+        },
+        {
+          "name": "Queen Atlanna",
+          "actor": "Sirena Irwin"
+        },
+        {
+          "name": "Jimmy Olsen",
+          "actor": "Patrick Cavanaugh"
+        },
+        {
+          "name": "John Henry Irons",
+          "actor": "Khary Payton"
+        }
+      ]
+    },
+    {
+      "key": "nightwing-and-robin",
+      "tmdb": 506452,
+      "imdb": "tt7516768",
+      "type": "movie",
+      "title": "Nightwing and Robin",
+      "year": 2015,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "Scarecrow (DCAMU)",
+          "actor": "Michael Rosenbaum"
+        }
+      ]
+    },
+    {
+      "key": "batman-vs-robin",
+      "tmdb": 321528,
+      "imdb": "tt4324274",
+      "type": "movie",
+      "title": "Batman vs. Robin",
+      "year": 2015,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "Talon",
+          "actor": "Jeremy Sisto"
+        },
+        {
+          "name": "The Dollmaker",
+          "actor": "'Weird Al' Yankovic"
+        }
+      ]
+    },
+    {
+      "key": "batman-bad-blood",
+      "tmdb": 366924,
+      "imdb": "tt4870838",
+      "type": "movie",
+      "title": "Batman: Bad Blood",
+      "year": 2016,
+      "group": "DCAMU: New Timeline",
+      "introduces": [
+        {
+          "name": "Batwoman",
+          "actor": "Yvonne Strahovski"
+        },
+        {
+          "name": "Black Mask",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Batwing",
+          "actor": "Gaius Charles"
+        },
+        {
+          "name": "The Mad Hatter (DCAMU)",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "Lucius Fox",
+          "actor": "Ernie Hudson"
+        },
+        {
+          "name": "The Heretic",
+          "actor": "Travis Willingham"
+        }
+      ]
+    },
+    {
+      "key": "justice-league-vs-teen-titans",
+      "tmdb": 379291,
+      "imdb": "tt5091548",
+      "type": "movie",
+      "title": "Justice League vs. Teen Titans",
+      "year": 2016,
+      "group": "DCAMU: Heroes Unite",
+      "introduces": [
+        {
+          "name": "Raven",
+          "actor": "Taissa Farmiga"
+        },
+        {
+          "name": "Trigon",
+          "actor": "Jon Bernthal"
+        },
+        {
+          "name": "Starfire",
+          "actor": "Kari Wahlgren"
+        },
+        {
+          "name": "Blue Beetle (Jaime Reyes) (DCAMU)",
+          "actor": "Jake T. Austin"
+        },
+        {
+          "name": "Beast Boy",
+          "actor": "Brandon Soo Hoo"
+        }
+      ]
+    },
+    {
+      "key": "justice-league-dark",
+      "tmdb": 408220,
+      "imdb": "tt2494376",
+      "type": "movie",
+      "title": "Justice League Dark",
+      "year": 2017,
+      "group": "DCAMU: Heroes Unite",
+      "introduces": [
+        {
+          "name": "John Constantine (DCAMU)",
+          "actor": "Matt Ryan"
+        },
+        {
+          "name": "Zatanna",
+          "actor": "Camilla Luddington"
+        },
+        {
+          "name": "Deadman",
+          "actor": "Nicholas Turturro"
+        },
+        {
+          "name": "Destiny",
+          "actor": "Alfred Molina"
+        },
+        {
+          "name": "Swamp Thing",
+          "actor": "Roger Cross"
+        },
+        {
+          "name": "Green Lantern (John Stewart) (DCAMU)",
+          "actor": "Roger Cross"
+        },
+        {
+          "name": "Ritchie Simpson",
+          "actor": "Jeremy Davies"
+        },
+        {
+          "name": "Felix Faust",
+          "actor": "Enrico Colantoni"
+        },
+        {
+          "name": "Black Orchid",
+          "actor": "Colleen O'Shaughnessey"
+        }
+      ]
+    },
+    {
+      "key": "the-judas-contract",
+      "tmdb": 408647,
+      "imdb": "tt6315800",
+      "type": "movie",
+      "title": "Teen Titans: The Judas Contract",
+      "year": 2017,
+      "group": "DCAMU: Heroes Unite",
+      "introduces": [
+        {
+          "name": "Terra",
+          "actor": "Christina Ricci"
+        },
+        {
+          "name": "Brother Blood",
+          "actor": "Gregg Henry"
+        },
+        {
+          "name": "Speedy",
+          "actor": "Crispin Freeman"
+        }
+      ]
+    },
+    {
+      "key": "hell-to-pay",
+      "tmdb": 487242,
+      "imdb": "tt7167602",
+      "type": "movie",
+      "title": "Suicide Squad: Hell to Pay",
+      "year": 2018,
+      "group": "DCAMU: Heroes Unite",
+      "introduces": [
+        {
+          "name": "Deadshot",
+          "actor": "Christian Slater"
+        },
+        {
+          "name": "Bronze Tiger",
+          "actor": "Billy Brown"
+        },
+        {
+          "name": "Killer Frost",
+          "actor": "Kristin Bauer"
+        },
+        {
+          "name": "Copperhead",
+          "actor": "Gideon Emery"
+        },
+        {
+          "name": "Captain Boomerang",
+          "actor": "Liam McIntyre"
+        },
+        {
+          "name": "Amanda Waller",
+          "actor": "Vanessa Williams"
+        },
+        {
+          "name": "Two-Face (DCAMU)",
+          "actor": "David Boat"
+        },
+        {
+          "name": "Harley Quinn",
+          "actor": "Tara Strong"
+        },
+        {
+          "name": "Vandal Savage",
+          "actor": "Jim Pirri"
+        }
+      ]
+    },
+    {
+      "key": "the-death-of-superman",
+      "tmdb": 487670,
+      "imdb": "tt7167658",
+      "type": "movie",
+      "title": "The Death of Superman",
+      "year": 2018,
+      "group": "DCAMU: Heroes Unite",
+      "introduces": [
+        {
+          "name": "Martian Manhunter (DCAMU)",
+          "actor": "Nyambi Nyambi"
+        },
+        {
+          "name": "Dabney Donovan",
+          "actor": "Trevor Devall"
+        },
+        {
+          "name": "Hank Henshaw",
+          "actor": "Patrick Fabian"
+        },
+        {
+          "name": "Bibbo Bibbowski",
+          "actor": "Charles Halford"
+        },
+        {
+          "name": "Mercy Graves",
+          "actor": "Erica Luttrell"
+        }
+      ]
+    },
+    {
+      "key": "city-of-demons",
+      "tmdb": 539517,
+      "imdb": "tt9177882",
+      "type": "movie",
+      "title": "Constantine: City of Demons - The Movie",
+      "year": 2018,
+      "group": "DCAMU: Heroes Unite",
+      "introduces": [
+        {
+          "name": "Nergal",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "Beroul",
+          "actor": "Jim Meskimen"
+        },
+        {
+          "name": "Chas Chandler",
+          "actor": "Damian O'Hare"
+        }
+      ]
+    },
+    {
+      "key": "reign-of-the-supermen",
+      "tmdb": 487672,
+      "imdb": "tt7167686",
+      "type": "movie",
+      "title": "Reign of the Supermen",
+      "year": 2019,
+      "group": "DCAMU: Endgame",
+      "introduces": [
+        {
+          "name": "Superboy",
+          "actor": "Cameron Monaghan"
+        },
+        {
+          "name": "Eradicator",
+          "actor": "Charles Halford"
+        }
+      ]
+    },
+    {
+      "key": "batman-hush",
+      "tmdb": 537056,
+      "imdb": "tt8752440",
+      "type": "movie",
+      "title": "Batman: Hush",
+      "year": 2019,
+      "group": "DCAMU: Endgame",
+      "introduces": [
+        {
+          "name": "Catwoman (DCAMU)",
+          "actor": "Jennifer Morrison"
+        },
+        {
+          "name": "Thomas Elliot",
+          "actor": "Maury Sterling"
+        },
+        {
+          "name": "The Riddler",
+          "actor": "Geoffrey Arend"
+        },
+        {
+          "name": "Batgirl (DCAMU)",
+          "actor": "Peyton List"
+        },
+        {
+          "name": "Poison Ivy (DCAMU)",
+          "actor": "Peyton List"
+        },
+        {
+          "name": "Bane",
+          "actor": "Adam Gifford"
+        },
+        {
+          "name": "Lady Shiva",
+          "actor": "Sachie Alessio"
+        }
+      ]
+    },
+    {
+      "key": "wonder-woman-bloodlines",
+      "tmdb": 537055,
+      "imdb": "tt8752498",
+      "type": "movie",
+      "title": "Wonder Woman: Bloodlines",
+      "year": 2019,
+      "group": "DCAMU: Endgame",
+      "introduces": [
+        {
+          "name": "Silver Swan",
+          "actor": "Marie Avgeropoulos"
+        },
+        {
+          "name": "Cheetah (DCAMU)",
+          "actor": "Kimberly Brooks"
+        },
+        {
+          "name": "Giganta",
+          "actor": "Kimberly Brooks"
+        },
+        {
+          "name": "Ferdinand",
+          "actor": "Michael Dorn"
+        },
+        {
+          "name": "Doctor Cyber",
+          "actor": "Mozhan Navabi"
+        },
+        {
+          "name": "Etta Candy",
+          "actor": "Adrienne C. Moore"
+        },
+        {
+          "name": "Hippolyta (DCAMU)",
+          "actor": "Cree Summer"
+        },
+        {
+          "name": "Doctor Poison",
+          "actor": "Courtenay Taylor"
+        },
+        {
+          "name": "Veronica Cale",
+          "actor": "Constance Zimmer"
+        }
+      ]
+    },
+    {
+      "key": "apokolips-war",
+      "tmdb": 618344,
+      "imdb": "tt11079148",
+      "type": "movie",
+      "title": "Justice League Dark: Apokolips War",
+      "year": 2020,
+      "group": "DCAMU: Endgame",
+      "introduces": [
+        {
+          "name": "King Shark",
+          "actor": "John DiMaggio"
+        }
+      ]
+    },
+    {
+      "key": "man-of-tomorrow",
+      "tmdb": 618354,
+      "imdb": "tt11079116",
+      "type": "movie",
+      "title": "Superman: Man of Tomorrow",
+      "year": 2020,
+      "group": "Tomorrowverse: New Heroes",
+      "introduces": [
+        {
+          "name": "Superman (Tomorrowverse)",
+          "actor": "Darren Criss"
+        },
+        {
+          "name": "Lex Luthor (Tomorrowverse)",
+          "actor": "Zachary Quinto"
+        },
+        {
+          "name": "Lobo",
+          "actor": "Ryan Hurst"
+        },
+        {
+          "name": "Martian Manhunter (Tomorrowverse)",
+          "actor": "Ike Amadi"
+        },
+        {
+          "name": "Lois Lane (Tomorrowverse)",
+          "actor": "Alexandra Daddario"
+        },
+        {
+          "name": "Ron Troupe",
+          "actor": "Eugene Byrd"
+        },
+        {
+          "name": "Parasite",
+          "actor": "Brett Dalton"
+        },
+        {
+          "name": "Jonathan Kent",
+          "actor": "Neil Flynn"
+        },
+        {
+          "name": "Perry White",
+          "actor": "Piotr Michael"
+        },
+        {
+          "name": "Martha Kent",
+          "actor": "Bellamy Young"
+        }
+      ]
+    },
+    {
+      "key": "justice-society-world-war-ii",
+      "tmdb": 736069,
+      "imdb": "tt13804084",
+      "type": "movie",
+      "title": "Justice Society: World War II",
+      "year": 2021,
+      "group": "Tomorrowverse: New Heroes",
+      "introduces": [
+        {
+          "name": "The Flash (Barry Allen) (Tomorrowverse)",
+          "actor": "Matt Bomer"
+        },
+        {
+          "name": "Wonder Woman (Tomorrowverse)",
+          "actor": "Stana Katic"
+        },
+        {
+          "name": "Hawkman",
+          "actor": "Omid Abtahi"
+        },
+        {
+          "name": "Steve Trevor",
+          "actor": "Chris Diamantopoulos"
+        },
+        {
+          "name": "Hourman",
+          "actor": "Matthew Mercer"
+        },
+        {
+          "name": "The Flash (Jay Garrick)",
+          "actor": "Armen Taylor"
+        },
+        {
+          "name": "Black Canary",
+          "actor": "Elysia Rotaru"
+        },
+        {
+          "name": "Brainiac",
+          "actor": "Darin De Paul"
+        },
+        {
+          "name": "Doctor Fate",
+          "actor": "Keith Ferguson"
+        },
+        {
+          "name": "Iris West (Tomorrowverse)",
+          "actor": "Ashleigh LaThrop"
+        },
+        {
+          "name": "Aquaman (Tomorrowverse)",
+          "actor": "Liam McIntyre"
+        }
+      ]
+    },
+    {
+      "key": "long-halloween-part-one",
+      "tmdb": 736073,
+      "imdb": "tt14324650",
+      "type": "movie",
+      "title": "Batman: The Long Halloween, Part One",
+      "year": 2021,
+      "group": "Tomorrowverse: New Heroes",
+      "introduces": [
+        {
+          "name": "Batman (Tomorrowverse)",
+          "actor": "Jensen Ackles"
+        },
+        {
+          "name": "Harvey Dent (Tomorrowverse)",
+          "actor": "Josh Duhamel"
+        },
+        {
+          "name": "Catwoman (Tomorrowverse)",
+          "actor": "Naya Rivera"
+        },
+        {
+          "name": "Commissioner Gordon (Tomorrowverse)",
+          "actor": "Billy Burke"
+        },
+        {
+          "name": "Alberto Falcone",
+          "actor": "Jack Quaid"
+        },
+        {
+          "name": "Carmine Falcone",
+          "actor": "Titus Welliver"
+        },
+        {
+          "name": "The Joker (Tomorrowverse)",
+          "actor": "Troy Baker"
+        },
+        {
+          "name": "Calendar Man",
+          "actor": "David Dastmalchian"
+        },
+        {
+          "name": "Alfred Pennyworth (Tomorrowverse)",
+          "actor": "Alastair Duncan"
+        },
+        {
+          "name": "Gilda Dent",
+          "actor": "Julie Nathanson"
+        },
+        {
+          "name": "Sal Maroni",
+          "actor": "Jim Pirri"
+        },
+        {
+          "name": "Solomon Grundy",
+          "actor": "Fred Tatasciore"
+        }
+      ]
+    },
+    {
+      "key": "long-halloween-part-two",
+      "tmdb": 736074,
+      "imdb": "tt14402926",
+      "type": "movie",
+      "title": "Batman: The Long Halloween, Part Two",
+      "year": 2021,
+      "group": "Tomorrowverse: New Heroes",
+      "introduces": [
+        {
+          "name": "Sofia Falcone",
+          "actor": "Laila Berzins"
+        },
+        {
+          "name": "The Penguin",
+          "actor": "David Dastmalchian"
+        },
+        {
+          "name": "Renee Montoya",
+          "actor": "Alyssa Diaz"
+        },
+        {
+          "name": "The Mad Hatter (Tomorrowverse)",
+          "actor": "John DiMaggio"
+        },
+        {
+          "name": "Scarecrow (Tomorrowverse)",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "Poison Ivy (Tomorrowverse)",
+          "actor": "Katee Sackhoff"
+        }
+      ]
+    },
+    {
+      "key": "house-of-mystery",
+      "tmdb": 791348,
+      "imdb": "tt18305072",
+      "type": "movie",
+      "title": "DC Showcase - Constantine: The House of Mystery",
+      "year": 2022,
+      "group": "DCAMU: Epilogue",
+      "introduces": [
+        {
+          "name": "Spectre (DCAMU)",
+          "actor": "Lou Diamond Phillips"
+        }
+      ]
+    },
+    {
+      "key": "beware-my-power",
+      "tmdb": 887357,
+      "imdb": "tt20192230",
+      "type": "movie",
+      "title": "Green Lantern: Beware My Power",
+      "year": 2022,
+      "group": "Tomorrowverse: Beyond Earth",
+      "introduces": [
+        {
+          "name": "Green Lantern (John Stewart) (Tomorrowverse)",
+          "actor": "Aldis Hodge"
+        },
+        {
+          "name": "Green Arrow",
+          "actor": "Jimmi Simpson"
+        },
+        {
+          "name": "Adam Strange",
+          "actor": "Brian Bloom"
+        },
+        {
+          "name": "Hawkgirl",
+          "actor": "Jamie Gray Hyder"
+        },
+        {
+          "name": "Lyssa Drak",
+          "actor": "Mara Junot"
+        },
+        {
+          "name": "Ganthet",
+          "actor": "Jason J. Lewis"
+        },
+        {
+          "name": "Green Lantern (Hal Jordan) (Tomorrowverse)",
+          "actor": "Nolan North"
+        },
+        {
+          "name": "Vixen",
+          "actor": "Keesha Sharp"
+        },
+        {
+          "name": "Sardath",
+          "actor": "Simon Templeman"
+        },
+        {
+          "name": "Sinestro",
+          "actor": "Rick D. Wasserman"
+        }
+      ]
+    },
+    {
+      "key": "legion-of-super-heroes",
+      "tmdb": 1003580,
+      "imdb": "tt22769820",
+      "type": "movie",
+      "title": "Legion of Super-Heroes",
+      "year": 2023,
+      "group": "Tomorrowverse: Beyond Earth",
+      "introduces": [
+        {
+          "name": "Supergirl",
+          "actor": "Meg Donnelly"
+        },
+        {
+          "name": "Brainiac 5",
+          "actor": "Harry Shum Jr."
+        },
+        {
+          "name": "Phantom Girl",
+          "actor": "Gideon Adlon"
+        },
+        {
+          "name": "Timber Wolf",
+          "actor": "Robbie Daymond"
+        },
+        {
+          "name": "Arm-Fall-Off-Boy",
+          "actor": "Ben Diskin"
+        },
+        {
+          "name": "Shadow Lass",
+          "actor": "Victoria Grace"
+        },
+        {
+          "name": "Alura",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Dawnstar",
+          "actor": "Cynthia Hamidi"
+        },
+        {
+          "name": "Bouncing Boy",
+          "actor": "Ely Henry"
+        },
+        {
+          "name": "Triplicate Girl",
+          "actor": "Daisy Lightfoot"
+        },
+        {
+          "name": "Cosmic Boy",
+          "actor": "Eric Lopez"
+        },
+        {
+          "name": "Mon-El",
+          "actor": "Yuri Lowenthal"
+        },
+        {
+          "name": "Invisible Kid",
+          "actor": "Zeno Robinson"
+        }
+      ]
+    },
+    {
+      "key": "warworld",
+      "tmdb": 1003581,
+      "imdb": "tt27687527",
+      "type": "movie",
+      "title": "Justice League: Warworld",
+      "year": 2023,
+      "group": "Tomorrowverse: Beyond Earth",
+      "introduces": [
+        {
+          "name": "Jonah Hex",
+          "actor": "Troy Baker"
+        },
+        {
+          "name": "Machiste",
+          "actor": "Roger Cross"
+        },
+        {
+          "name": "Bat Lash",
+          "actor": "Brett Dalton"
+        },
+        {
+          "name": "Mongul",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "King Faraday",
+          "actor": "Frank Grillo"
+        },
+        {
+          "name": "Deimos",
+          "actor": "Damian O'Hare"
+        },
+        {
+          "name": "Warlord",
+          "actor": "Teddy Sears"
+        }
+      ]
+    },
+    {
+      "key": "crisis-part-one",
+      "tmdb": 1155089,
+      "imdb": "tt29195117",
+      "type": "movie",
+      "title": "Justice League: Crisis on Infinite Earths Part One",
+      "year": 2024,
+      "group": "Tomorrowverse: Crisis on Infinite Earths",
+      "introduces": [
+        {
+          "name": "The Monitor",
+          "actor": "Jonathan Adams"
+        },
+        {
+          "name": "Psycho-Pirate",
+          "actor": "Geoffrey Arend"
+        },
+        {
+          "name": "Robin (Dick Grayson)",
+          "actor": "ZYRi"
+        },
+        {
+          "name": "Mister Terrific",
+          "actor": "Ato Essandoh"
+        },
+        {
+          "name": "Doctor Light",
+          "actor": "Erika Ishii"
+        },
+        {
+          "name": "Huntress",
+          "actor": "Erika Ishii"
+        },
+        {
+          "name": "The Question",
+          "actor": "David Kaye"
+        },
+        {
+          "name": "Blue Beetle (Tomorrowverse)",
+          "actor": "Matt Lanter"
+        },
+        {
+          "name": "Amazo",
+          "actor": "Nolan North"
+        },
+        {
+          "name": "The Spectre (Tomorrowverse)",
+          "actor": "Lou Diamond Phillips"
+        }
+      ]
+    },
+    {
+      "key": "crisis-part-two",
+      "tmdb": 1209288,
+      "imdb": "tt30150907",
+      "type": "movie",
+      "title": "Justice League: Crisis on Infinite Earths Part Two",
+      "year": 2024,
+      "group": "Tomorrowverse: Crisis on Infinite Earths",
+      "introduces": [
+        {
+          "name": "Batgirl (Tomorrowverse)",
+          "actor": "Gideon Adlon"
+        },
+        {
+          "name": "Robin (Damian Wayne) (Tomorrowverse)",
+          "actor": "ZYRi"
+        },
+        {
+          "name": "Solovar",
+          "actor": "Darin De Paul"
+        },
+        {
+          "name": "The Anti-Monitor",
+          "actor": "Ato Essandoh"
+        },
+        {
+          "name": "Atomic Knight",
+          "actor": "Keith Ferguson"
+        },
+        {
+          "name": "Batman Beyond",
+          "actor": "Will Friedle"
+        },
+        {
+          "name": "Kamandi",
+          "actor": "Will Friedle"
+        },
+        {
+          "name": "Hippolyta (Tomorrowverse)",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "John Constantine (Tomorrowverse)",
+          "actor": "Matt Ryan"
+        }
+      ]
+    },
+    {
+      "key": "crisis-part-three",
+      "tmdb": 1209290,
+      "imdb": "tt30150917",
+      "type": "movie",
+      "title": "Justice League: Crisis on Infinite Earths Part Three",
+      "year": 2024,
+      "group": "Tomorrowverse: Crisis on Infinite Earths",
+      "introduces": [
+        {
+          "name": "Nightshade",
+          "actor": "Ashly Burch"
+        },
+        {
+          "name": "Mera (Tomorrowverse)",
+          "actor": "Ashly Burch"
+        },
+        {
+          "name": "Captain Atom (Tomorrowverse)",
+          "actor": "Brett Dalton"
+        },
+        {
+          "name": "Aya",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Cheetah (Tomorrowverse)",
+          "actor": "Cynthia Kaye McWilliams"
+        },
+        {
+          "name": "Razer",
+          "actor": "Jason Spisak"
+        },
+        {
+          "name": "Captain Storm",
+          "actor": "Dean Winters"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Both animated movie continuities in release order, with the 2022 Constantine epilogue between The Long Halloween and Beware My Power.",
+      "keys": [
+        "flashpoint-paradox",
+        "justice-league-war",
+        "son-of-batman",
+        "throne-of-atlantis",
+        "nightwing-and-robin",
+        "batman-vs-robin",
+        "batman-bad-blood",
+        "justice-league-vs-teen-titans",
+        "justice-league-dark",
+        "the-judas-contract",
+        "hell-to-pay",
+        "the-death-of-superman",
+        "city-of-demons",
+        "reign-of-the-supermen",
+        "batman-hush",
+        "wonder-woman-bloodlines",
+        "apokolips-war",
+        "man-of-tomorrow",
+        "justice-society-world-war-ii",
+        "long-halloween-part-one",
+        "long-halloween-part-two",
+        "house-of-mystery",
+        "beware-my-power",
+        "legion-of-super-heroes",
+        "warworld",
+        "crisis-part-one",
+        "crisis-part-two",
+        "crisis-part-three"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Follow the DCAMU from Flashpoint through Apokolips War and its Constantine epilogue, then the Tomorrowverse from Man of Tomorrow through the Crisis trilogy.",
+      "keys": [
+        "flashpoint-paradox",
+        "justice-league-war",
+        "son-of-batman",
+        "throne-of-atlantis",
+        "nightwing-and-robin",
+        "batman-vs-robin",
+        "batman-bad-blood",
+        "justice-league-vs-teen-titans",
+        "justice-league-dark",
+        "the-judas-contract",
+        "hell-to-pay",
+        "the-death-of-superman",
+        "reign-of-the-supermen",
+        "city-of-demons",
+        "batman-hush",
+        "wonder-woman-bloodlines",
+        "apokolips-war",
+        "house-of-mystery",
+        "man-of-tomorrow",
+        "justice-society-world-war-ii",
+        "long-halloween-part-one",
+        "long-halloween-part-two",
+        "beware-my-power",
+        "legion-of-super-heroes",
+        "warworld",
+        "crisis-part-one",
+        "crisis-part-two",
+        "crisis-part-three"
+      ]
+    },
+    "dcamu": {
+      "name": "New 52",
+      "tagline": "The New 52 saga",
+      "description": "The DC Animated Movie Universe in story order, including Nightwing and Robin and the Constantine epilogue.",
+      "keys": [
+        "flashpoint-paradox",
+        "justice-league-war",
+        "son-of-batman",
+        "throne-of-atlantis",
+        "nightwing-and-robin",
+        "batman-vs-robin",
+        "batman-bad-blood",
+        "justice-league-vs-teen-titans",
+        "justice-league-dark",
+        "the-judas-contract",
+        "hell-to-pay",
+        "the-death-of-superman",
+        "reign-of-the-supermen",
+        "city-of-demons",
+        "batman-hush",
+        "wonder-woman-bloodlines",
+        "apokolips-war",
+        "house-of-mystery"
+      ]
+    },
+    "tomorrowverse": {
+      "name": "Tomorrowverse",
+      "tagline": "A new universe",
+      "description": "The ten Tomorrowverse feature films in their recommended story order.",
+      "keys": [
+        "man-of-tomorrow",
+        "justice-society-world-war-ii",
+        "long-halloween-part-one",
+        "long-halloween-part-two",
+        "beware-my-power",
+        "legion-of-super-heroes",
+        "warworld",
+        "crisis-part-one",
+        "crisis-part-two",
+        "crisis-part-three"
+      ]
+    }
+  }
+}
