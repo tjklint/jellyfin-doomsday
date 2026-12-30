@@ -77,6 +77,26 @@ public class PackTests
     }
 
     [Fact]
+    public void ValidatorChecksRouteChapters()
+    {
+        const string Nodes = """
+            "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000},
+                     {"key":"b","tmdb":2,"type":"movie","title":"B","year":2001},
+                     {"key":"c","tmdb":3,"type":"movie","title":"C","year":2002}]
+            """;
+        var fine = Parse("{\"id\":\"t\",\"name\":\"T\",\"version\":1," + Nodes
+            + ",\"routes\":{\"r\":{\"name\":\"R\",\"keys\":[\"a\",\"b\",\"c\"],\"chapters\":[{\"title\":\"One\",\"start\":\"a\"},{\"title\":\"Two\",\"start\":\"c\"}]}}}", validate: false);
+        Assert.Empty(PackValidator.Validate(fine));
+
+        var bad = Parse("{\"id\":\"t\",\"name\":\"T\",\"version\":1," + Nodes
+            + ",\"routes\":{\"r\":{\"name\":\"R\",\"keys\":[\"a\",\"b\",\"c\"],\"chapters\":[{\"title\":\"One\",\"start\":\"b\"},{\"title\":\"Two\",\"start\":\"a\"},{\"title\":\"Three\",\"start\":\"z\"}]}}}", validate: false);
+        var errors = PackValidator.Validate(bad);
+        Assert.Contains(errors, e => e.Contains("first chapter must start at its first title 'a'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("chapter 'Two' is out of order", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("starting at 'z', which isn't on the route", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ValidatorChecksExternalIds()
     {
         var pack = Parse("""

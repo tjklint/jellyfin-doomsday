@@ -231,6 +231,19 @@
               "type": "string"
             },
             "minItems": 1
+          },
+          "chapters": {
+            "type": "array",
+            "description": "Optional chapter headings for this route. Each starts at the title with key `start` and runs to the next chapter; the first must start at the route's first title. Without them, titles are grouped by their own `group`.",
+            "items": {
+              "type": "object",
+              "required": ["title", "start"],
+              "additionalProperties": false,
+              "properties": {
+                "title": { "type": "string", "minLength": 1 },
+                "start": { "type": "string" }
+              }
+            }
           }
         }
       }

@@ -206,4 +206,22 @@ public class LocalPackBuilderTests
         Assert.Equal("movie-" + ironMan.Tmdb, copy.Routes["release"].Keys[0]);
         Assert.Contains(copy.Nodes.SelectMany(n => n.Introduces ?? []), c => c.Name == "Doctor Doom");
     }
+
+    [Fact]
+    public void ACopyKeepsItsRouteChaptersOnTheNewKeys()
+    {
+        var source = LocalPackBuilder.Build("local-src", 1, Draft, [Title(1726, 2008), Title(10138, 2010), Title(24428, 2012)], out _)!;
+        var route = new PathRoute
+        {
+            Name = "Story order",
+            Keys = ["movie-10138", "movie-1726", "movie-24428"],
+            Chapters = [new RouteChapter { Title = "One", Start = "movie-10138" }, new RouteChapter { Title = "Two", Start = "movie-24428" }],
+        };
+        source = source with { Routes = new Dictionary<string, PathRoute> { ["story"] = route } };
+
+        var copy = LocalPackBuilder.Copy(source, "local-copy", "Copy", out var error)!;
+
+        Assert.Null(error);
+        Assert.Equal(["movie-10138", "movie-24428"], copy.Routes["story"].Chapters!.Select(c => c.Start));
+    }
 }
