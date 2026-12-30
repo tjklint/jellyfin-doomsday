@@ -1,3 +1,4 @@
+import type { EpisodeRange } from './parts';
 import type { FranchiseChoice, LocalFranchise, PackSummary, PackTitles, PathState, PlaylistSyncResult, RouteSummary, SeerrStatus } from './types';
 
 // The app is served at <jellyfin>/Doomsday/. Everything before /Doomsday is the server's base URL
@@ -12,6 +13,18 @@ interface JellyfinApiClient {
   serverAddress(): string;
   accessToken(): string;
   getCurrentUserId(): string;
+  deviceId?(): string;
+  getUrl?(path: string, params?: Record<string, unknown>): string;
+  ajax?(options: { url: string; type: string; dataType?: string }): Promise<unknown>;
+  getItems?(userId: string, params: Record<string, unknown>): Promise<{ Items?: JellyfinItem[] }>;
+  getItem?(userId: string, itemId: string): Promise<JellyfinItem>;
+}
+
+interface JellyfinItem {
+  Id: string;
+  ParentIndexNumber?: number;
+  IndexNumber?: number;
+  UserData?: { PlaybackPositionTicks?: number };
 }
 
 export function jellyfinApiClient(): JellyfinApiClient | null {
@@ -168,4 +181,60 @@ export function itemUrl(itemId: string): string {
 /** Jellyfin's home screen, for the standalone page's way back. */
 export function homeUrl(): string {
   return `${serverBase}/web/`;
+}
+
+/**
+ * Starts a title on this browser's own Jellyfin session instead of just opening its page: a movie
+ * from its resume point, or a show's in-progress or next unwatched episode (inside the title's
+ * seasons and episodes, if it names any). Works when the page runs inside Jellyfin's web client
+ * (same origin); returns false when it can't or playback didn't begin, and the caller opens the
+ * item's page.
+ */
+export async function playTitle(
+  itemId: string,
+  type: 'movie' | 'tv',
+  resume: boolean,
+  seasons?: number[],
+  episodes?: EpisodeRange | null,
+): Promise<boolean> {
+  try {
+    const c = jellyfinApiClient();
+    if (!c?.deviceId || !c.getUrl || !c.ajax || !c.getItems || !c.getItem) return false;
+    const userId = c.getCurrentUserId();
+
+    let target = itemId;
+    let ticks = 0;
+    if (type === 'tv') {
+      const inNode = (e: JellyfinItem) =>
+        (!seasons?.length || seasons.includes(e.ParentIndexNumber ?? -1)) &&
+        (!episodes || ((e.IndexNumber ?? -1) >= episodes.From && (episodes.To == null || (e.IndexNumber ?? -1) <= episodes.To)));
+      const resumable = await c.getItems(userId, {
+        ParentId: itemId, Recursive: true, IncludeItemTypes: 'Episode', Filters: 'IsResumable', SortBy: 'DatePlayed', SortOrder: 'Descending', Fields: 'UserData',
+      });
+      let ep = (resumable.Items ?? []).find(inNode);
+      if (!ep) {
+        const unplayed = await c.getItems(userId, {
+          ParentId: itemId, Recursive: true, IncludeItemTypes: 'Episode', Filters: 'IsUnplayed', SortBy: 'ParentIndexNumber,IndexNumber', SortOrder: 'Ascending', Fields: 'UserData',
+        });
+        ep = (unplayed.Items ?? []).find(inNode);
+      }
+      if (!ep) return false;
+      target = ep.Id;
+      ticks = ep.UserData?.PlaybackPositionTicks ?? 0;
+    } else if (resume) {
+      const item = await c.getItem(userId, itemId);
+      ticks = item?.UserData?.PlaybackPositionTicks ?? 0;
+    }
+
+    const sessions = await c.ajax({ url: c.getUrl('Sessions', { DeviceId: c.deviceId() }), type: 'GET', dataType: 'json' });
+    const id = Array.isArray(sessions) ? (sessions[0] as { Id?: string } | undefined)?.Id : null;
+    if (!id) return false;
+    await c.ajax({ url: c.getUrl(`Sessions/${id}/Playing`, { playCommand: 'PlayNow', itemIds: target, startPositionTicks: ticks }), type: 'POST' });
+    // The server accepted the command, so playback is starting. A heavy transcode can take longer
+    // than any wait we'd pick, and opening the item page as a "fallback" would put it in the
+    // history, so Back from the player would land there instead of here.
+    return true;
+  } catch {
+    return false;
+  }
 }

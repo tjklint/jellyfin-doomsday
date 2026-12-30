@@ -1,6 +1,6 @@
 <script lang="ts">
   import { partLabel } from './parts';
-  import { itemUrl, posterUrl } from './api';
+  import { itemUrl, playTitle, posterUrl } from './api';
   import { lockedPosterUrl } from './art';
   import { portal } from './portal';
   import type { NodeState, SeerrStatus } from './types';
@@ -33,6 +33,16 @@
     } finally {
       busy = false;
     }
+  }
+
+  // Watch starts playing right here and closes the card; if that can't be confirmed, the item's page opens.
+  async function play(e: MouseEvent) {
+    // Leave new-tab and modified clicks to the browser.
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const ok = await playTitle(node.ItemId!, node.Type, node.Status === 'inProgress', node.Seasons, node.EpisodeRange);
+    if (ok) onclose();
+    else window.open(itemUrl(node.ItemId!), '_top');
   }
 
   // Seerr: look the title up when a missing one opens, and let the person request it.
@@ -147,7 +157,7 @@
   </div>
   <div class="actions">
     {#if owned}
-      <a class="btn primary" href={itemUrl(node.ItemId!)} target="_top">
+      <a class="btn primary" href={itemUrl(node.ItemId!)} target="_top" onclick={play}>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
         {node.Status === 'watched' ? 'Watch again' : node.Status === 'inProgress' ? 'Continue' : 'Watch'} in Jellyfin
       </a>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { partLabel } from './parts';
-  import { itemUrl } from './api';
+  import { itemUrl, playTitle } from './api';
   import { logoUrl, sceneUrl } from './art';
   import SagaBar from './SagaBar.svelte';
   import type { NodeState, PathState } from './types';
@@ -23,6 +23,14 @@
   const featured = $derived(nextUp ?? [...path.Nodes].reverse().find((n) => n.ItemId && n.Status !== 'missing'));
   // The picture behind it: the featured title, or with nothing owned yet, where the route starts.
   const scene = $derived(featured ?? path.Nodes[0]);
+  // Resume/Watch starts playing right here; if that can't be confirmed, the item's page opens.
+  async function play(e: MouseEvent, n: NodeState) {
+    // Leave new-tab and modified clicks to the browser.
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const ok = await playTitle(n.ItemId!, n.Type, n.Status === 'inProgress', n.Seasons, n.EpisodeRange);
+    if (!ok) window.open(itemUrl(n.ItemId!), '_top');
+  }
   let logoFailed = $state(false);
   let sceneFailed = $state(false);
   $effect(() => {
@@ -75,7 +83,7 @@
       {/if}
       <div class="actions">
         {#if nextUp?.ItemId}
-          <a class="btn primary" href={itemUrl(nextUp.ItemId)} target="_top">
+          <a class="btn primary" href={itemUrl(nextUp.ItemId)} target="_top" onclick={(e) => play(e, nextUp)}>
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
             {nextUp.Status === 'inProgress' ? 'Resume' : 'Watch'}
           </a>
