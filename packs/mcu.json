@@ -238,6 +238,52 @@
         "punisher-one-last-kill", "daredevil-born-again-s2", "brand-new-day", "visionquest", "daredevil-born-again-s3", "fantastic-four", "doomsday"
       ]
     },
+    "narrative": {
+      "name": "Narrative order",
+      "tagline": "Woven by story",
+      "description": "The recommended order: films and series woven together by story, including the optional shows.",
+      "keys": [
+        "captain-america-first-avenger", "iron-man", "incredible-hulk", "iron-man-2", "thor", "avengers",
+        "thor-dark-world", "guardians", "winter-soldier", "iron-man-3", "guardians-2", "i-am-groot-s1",
+        "i-am-groot-s2", "age-of-ultron", "doctor-strange", "ant-man", "civil-war", "black-widow",
+        "black-panther", "eyes-of-wakanda", "spider-man-homecoming", "ant-man-wasp", "thor-ragnarok", "infinity-war",
+        "captain-marvel", "endgame", "wandavision", "falcon-winter-soldier", "far-from-home", "no-way-home",
+        "hawkeye", "guardians-holiday-special", "loki-s1", "what-if-s1", "what-if-s2", "what-if-s3",
+        "quantumania", "loki-s2", "deadpool-wolverine", "love-and-thunder", "guardians-3", "wakanda-forever",
+        "moon-knight", "ironheart", "shang-chi", "multiverse-of-madness", "agatha", "eternals",
+        "she-hulk", "ms-marvel", "the-marvels", "marvel-zombies", "secret-invasion", "echo",
+        "daredevil-born-again-s1", "daredevil-born-again-s2", "wonder-man", "brave-new-world", "thunderbolts", "fantastic-four",
+        "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday", "daredevil-born-again-s3"
+      ],
+      "chapters": [
+        { "title": "The Infinity Saga", "start": "captain-america-first-avenger" },
+        { "title": "After the Snap", "start": "wandavision" },
+        { "title": "The Multiverse Saga", "start": "quantumania" },
+        { "title": "The Road to Secret Wars", "start": "wonder-man" }
+      ]
+    },
+    "narrative-core": {
+      "name": "Narrative core",
+      "tagline": "Skips the optional",
+      "description": "The narrative order without the optional shows.",
+      "keys": [
+        "captain-america-first-avenger", "iron-man", "incredible-hulk", "iron-man-2", "thor", "avengers",
+        "thor-dark-world", "guardians", "winter-soldier", "iron-man-3", "guardians-2", "age-of-ultron",
+        "doctor-strange", "ant-man", "civil-war", "black-widow", "black-panther", "spider-man-homecoming",
+        "ant-man-wasp", "thor-ragnarok", "infinity-war", "captain-marvel", "endgame", "wandavision",
+        "falcon-winter-soldier", "far-from-home", "no-way-home", "hawkeye", "guardians-holiday-special", "loki-s1",
+        "quantumania", "loki-s2", "deadpool-wolverine", "love-and-thunder", "guardians-3", "wakanda-forever",
+        "ironheart", "shang-chi", "multiverse-of-madness", "agatha", "eternals", "she-hulk",
+        "ms-marvel", "the-marvels", "wonder-man", "brave-new-world", "thunderbolts", "fantastic-four",
+        "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday"
+      ],
+      "chapters": [
+        { "title": "The Infinity Saga", "start": "captain-america-first-avenger" },
+        { "title": "After the Snap", "start": "wandavision" },
+        { "title": "The Multiverse Saga", "start": "quantumania" },
+        { "title": "The Road to Secret Wars", "start": "wonder-man" }
+      ]
+    },
     "essentials": {
       "name": "Road to Secret Wars",
       "tagline": "The essentials",

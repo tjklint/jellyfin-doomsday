@@ -18,11 +18,11 @@ public class PackTests
     }
 
     [Fact]
-    public void McuPackHasTheThreeRoutes()
+    public void McuPackHasItsRoutes()
     {
         var mcu = Registry.Get("mcu");
         Assert.NotNull(mcu);
-        Assert.Equal(["chronological", "essentials", "release"], mcu.Routes.Keys.Order());
+        Assert.Equal(["chronological", "essentials", "narrative", "narrative-core", "release"], mcu.Routes.Keys.Order());
         Assert.Equal(new DateOnly(2027, 12, 17), mcu.Finale!.ReleaseDate);
     }
 
@@ -33,6 +33,19 @@ public class PackTests
         var all = mcu.Nodes.Select(n => n.Key).Order().ToList();
         Assert.Equal(all, mcu.Routes["release"].Keys.Order());
         Assert.Equal(all, mcu.Routes["chronological"].Keys.Order());
+    }
+
+    [Fact]
+    public void NarrativeRoutesUseEachTitleOnceAndCoreIsASubset()
+    {
+        var mcu = Registry.Get("mcu")!;
+        var nodes = mcu.Nodes.Select(n => n.Key).ToHashSet();
+        var narrative = mcu.Routes["narrative"].Keys;
+        var core = mcu.Routes["narrative-core"].Keys;
+        Assert.Equal(narrative.Count, narrative.Distinct().Count());
+        Assert.Equal(core.Count, core.Distinct().Count());
+        Assert.All(narrative, k => Assert.Contains(k, nodes));
+        Assert.All(core, k => Assert.Contains(k, narrative));
     }
 
     [Fact]
@@ -74,6 +87,26 @@ public class PackTests
         Assert.Contains(errors, e => e.Contains("duplicate node key 'a'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("unknown key 'b'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("lists 'a' twice", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ValidatorChecksRouteChapters()
+    {
+        const string Nodes = """
+            "nodes":[{"key":"a","tmdb":1,"type":"movie","title":"A","year":2000},
+                     {"key":"b","tmdb":2,"type":"movie","title":"B","year":2001},
+                     {"key":"c","tmdb":3,"type":"movie","title":"C","year":2002}]
+            """;
+        var fine = Parse("{\"id\":\"t\",\"name\":\"T\",\"version\":1," + Nodes
+            + ",\"routes\":{\"r\":{\"name\":\"R\",\"keys\":[\"a\",\"b\",\"c\"],\"chapters\":[{\"title\":\"One\",\"start\":\"a\"},{\"title\":\"Two\",\"start\":\"c\"}]}}}", validate: false);
+        Assert.Empty(PackValidator.Validate(fine));
+
+        var bad = Parse("{\"id\":\"t\",\"name\":\"T\",\"version\":1," + Nodes
+            + ",\"routes\":{\"r\":{\"name\":\"R\",\"keys\":[\"a\",\"b\",\"c\"],\"chapters\":[{\"title\":\"One\",\"start\":\"b\"},{\"title\":\"Two\",\"start\":\"a\"},{\"title\":\"Three\",\"start\":\"z\"}]}}}", validate: false);
+        var errors = PackValidator.Validate(bad);
+        Assert.Contains(errors, e => e.Contains("first chapter must start at its first title 'a'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("chapter 'Two' is out of order", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("starting at 'z', which isn't on the route", StringComparison.Ordinal));
     }
 
     [Fact]

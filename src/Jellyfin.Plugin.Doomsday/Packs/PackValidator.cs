@@ -137,6 +137,30 @@ public static partial class PackValidator
                     errors.Add($"route '{routeId}' lists '{key}' twice");
                 }
             }
+
+            if (route.Chapters is { Count: > 0 } chapters)
+            {
+                var position = -1;
+                foreach (var chapter in chapters)
+                {
+                    var at = route.Keys.ToList().IndexOf(chapter.Start);
+                    if (at < 0)
+                    {
+                        errors.Add($"route '{routeId}' has a chapter starting at '{chapter.Start}', which isn't on the route");
+                    }
+                    else if (at <= position)
+                    {
+                        errors.Add($"route '{routeId}' chapter '{chapter.Title}' is out of order");
+                    }
+
+                    position = Math.Max(position, at);
+                }
+
+                if (chapters[0].Start != route.Keys[0])
+                {
+                    errors.Add($"route '{routeId}' first chapter must start at its first title '{route.Keys[0]}'");
+                }
+            }
         }
 
         if (pack.Theme is { } theme)

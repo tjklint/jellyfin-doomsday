@@ -123,6 +123,22 @@ public sealed class PathStateService
             });
         }
 
+        // A route can name its own chapters instead of using each title's group (phase).
+        if (route.Chapters is { Count: > 0 } chapters)
+        {
+            var starts = chapters.ToDictionary(c => c.Start, c => c.Title, StringComparer.Ordinal);
+            string? title = null;
+            for (var k = 0; k < states.Count; k++)
+            {
+                if (starts.TryGetValue(routeNodes[k].Key, out var t))
+                {
+                    title = t;
+                }
+
+                states[k] = states[k] with { Group = title ?? states[k].Group };
+            }
+        }
+
         var marked = _marks.For(user.Id);
         for (var k = 0; k < states.Count; k++)
         {

@@ -106,7 +106,7 @@ public static class LocalPackBuilder
             var kept = route.Keys.Where(present.Contains).Distinct(StringComparer.Ordinal).ToList();
             if (routeId is not (OrderRoute or ReleaseRoute) && kept.Count > 0)
             {
-                routes[routeId] = route with { Keys = kept };
+                routes[routeId] = route with { Keys = kept, Chapters = KeepChapters(route.Chapters, kept, k => k) };
             }
         }
 
@@ -156,12 +156,48 @@ public static class LocalPackBuilder
         var ordered = first.Concat(nodes.Select(n => n.Key)).Distinct(StringComparer.Ordinal).Select(k => byKey[k]).ToList();
         var routes = source.Routes.ToDictionary(
             r => r.Key,
-            r => r.Value with { Keys = r.Value.Keys.Select(k => keys.GetValueOrDefault(k)).OfType<string>().Distinct(StringComparer.Ordinal).ToList() },
+            r => RemapRoute(r.Value, keys),
             StringComparer.Ordinal);
 
         var theme = source.Theme ?? PackTheme.Default;
         var draft = new LocalPackDraft(name, source.ShortName, theme.Accent, theme.Emblem);
         return Build(id, 1, draft, ordered, out error, source with { Routes = routes });
+    }
+
+    // A copy renames every title's key, so a route's chapters have to follow; ones whose first title is
+    // gone are dropped, and the first chapter always starts at the route's first title.
+    private static PathRoute RemapRoute(PathRoute route, Dictionary<string, string> keys)
+    {
+        var mapped = route.Keys.Select(k => keys.GetValueOrDefault(k)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        return route with { Keys = mapped, Chapters = KeepChapters(route.Chapters, mapped, k => keys.GetValueOrDefault(k)) };
+    }
+
+    private static List<RouteChapter>? KeepChapters(IReadOnlyList<RouteChapter>? chapters, IReadOnlyList<string> keys, Func<string, string?> map)
+    {
+        if (chapters is not { Count: > 0 } || keys.Count == 0)
+        {
+            return null;
+        }
+
+        var present = keys.ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var kept = new List<RouteChapter>();
+        foreach (var chapter in chapters)
+        {
+            var start = map(chapter.Start);
+            if (start is not null && present.Contains(start) && seen.Add(start))
+            {
+                kept.Add(chapter with { Start = start });
+            }
+        }
+
+        if (kept.Count > 0 && kept[0].Start != keys[0])
+        {
+            kept[0] = kept[0] with { Start = keys[0] };
+            kept = kept.Where((c, i) => i == 0 || c.Start != keys[0]).ToList();
+        }
+
+        return kept.Count > 0 ? kept : null;
     }
 
     /// <summary>Makes an id for a new franchise from its name, unique among existing packs.</summary>

@@ -131,6 +131,17 @@ public sealed record PathRoute
     public string? Tagline { get; init; }
 
     public required IReadOnlyList<string> Keys { get; init; }
+
+    /// <summary>Gets optional chapter headings for this route; without them each title's own group (phase) is used.</summary>
+    public IReadOnlyList<RouteChapter>? Chapters { get; init; }
+}
+
+/// <summary>A chapter of a route: it begins at the title with key <see cref="Start"/> and runs until the next chapter.</summary>
+public sealed record RouteChapter
+{
+    public required string Title { get; init; }
+
+    public required string Start { get; init; }
 }
 
 /// <summary>The upcoming title a path builds toward.</summary>
