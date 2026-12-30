@@ -9,7 +9,35 @@
     title,
     nodes,
     onselect,
-  }: { index: number; title: string; nodes: NodeState[]; onselect: (n: NodeState) => void } = $props();
+    onmarkall,
+  }: {
+    index: number;
+    title: string;
+    nodes: NodeState[];
+    onselect: (n: NodeState) => void;
+    /** Marks every unwatched title here watched (true), or clears the by-hand marks (false). */
+    onmarkall?: (nodes: NodeState[], watched: boolean) => Promise<void>;
+  } = $props();
+  let confirming = $state(false);
+  let working = $state(false);
+  const handMarked = $derived(nodes.some((n) => n.MarkedWatched));
+  const unwatched = $derived(nodes.filter((n) => n.Status !== 'watched'));
+  // Marking a whole chapter is a lot of clicks to undo, so the first press only asks.
+  async function markAll(watched: boolean) {
+    if (!onmarkall || working) return;
+    if (watched && !confirming) {
+      confirming = true;
+      setTimeout(() => (confirming = false), 4000);
+      return;
+    }
+    confirming = false;
+    working = true;
+    try {
+      await onmarkall(nodes, watched);
+    } finally {
+      working = false;
+    }
+  }
 
   const years = $derived.by(() => {
     const ys = nodes.map((n) => n.Year);
@@ -53,6 +81,16 @@
       <span>{owned} owned</span>
       <span class:done={watched === nodes.length}>{watched} watched</span>
     </p>
+    {#if onmarkall && (unwatched.length || handMarked)}
+      <p class="chactions">
+        {#if unwatched.length}
+          <button type="button" disabled={working} onclick={() => markAll(true)}>{confirming ? `Tap again: mark ${unwatched.length} watched` : 'Mark chapter watched'}</button>
+        {/if}
+        {#if handMarked}
+          <button type="button" disabled={working} onclick={() => markAll(false)}>Clear my marks</button>
+        {/if}
+      </p>
+    {/if}
   </div>
 
   {#if shown.length}
@@ -78,6 +116,25 @@
 </header>
 
 <style>
+  .chactions {
+    margin: 8px 0 0;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .chactions button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .chactions button:hover {
+    color: var(--fg);
+  }
   .chapter {
     position: relative;
     isolation: isolate;

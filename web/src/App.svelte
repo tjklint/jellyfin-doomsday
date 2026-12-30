@@ -324,6 +324,17 @@
     selected = path.Nodes.find((n) => n.Key === key) ?? null;
   }
 
+  // Mark every unwatched title of a chapter watched, or clear the by-hand marks there.
+  async function markChapter(nodes: NodeState[], watched: boolean) {
+    const targets = nodes.filter((n) => (watched ? n.Status !== 'watched' : n.MarkedWatched));
+    for (const n of targets) await api.setWatched(session!.token, packId, n.Key, watched);
+    path = await api.route(session!.token, packId, routeId);
+    if (selected) {
+      const key = selected.Key;
+      selected = path.Nodes.find((n) => n.Key === key) ?? null;
+    }
+  }
+
   // Seerr lookups for the open card, when the server has Seerr set up.
   const requests = $derived.by(() => {
     if (!canRequest || !selected) return undefined;
@@ -459,7 +470,7 @@
 
       <section class="board" aria-label="Map">
         {#each chapters as ch, ci (ch.key)}
-          <Chapter index={ci} title={ch.title} nodes={ch.nodes} onselect={(n) => (selected = n)} />
+          <Chapter index={ci} title={ch.title} nodes={ch.nodes} onselect={(n) => (selected = n)} onmarkall={markChapter} />
           <PathMap
             nodes={ch.nodes}
             offset={ch.offset}
