@@ -9,12 +9,15 @@
     node,
     onclose,
     onmark,
+    onoptional,
     requests,
   }: {
     node: NodeState;
     onclose: () => void;
     /** Marks the title watched (true) or takes the mark back (false). */
     onmark?: (watched: boolean) => Promise<void>;
+    /** Marks the title optional (true) or puts it back on the path (false). */
+    onoptional?: (optional: boolean) => Promise<void>;
     /** Seerr lookups for this title, when the server has Seerr set up. */
     requests?: { status: () => Promise<SeerrStatus>; request: () => Promise<SeerrStatus> };
   } = $props();
@@ -30,6 +33,19 @@
       await onmark(watched);
     } catch {
       markError = watched ? "Couldn't mark it watched. Try again." : "Couldn't undo that. Try again.";
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function toggleOptional() {
+    if (!onoptional || busy) return;
+    busy = true;
+    markError = null;
+    try {
+      await onoptional(!node.Optional);
+    } catch {
+      markError = "Couldn't save that. Try again.";
     } finally {
       busy = false;
     }
@@ -141,8 +157,16 @@
     {#if seerrNote}
       <p class="note" class:error={seerr?.State === 'Refused' || seerr?.State === 'Error'} class:good={requested} role="status">{seerrNote}</p>
     {/if}
+    {#if node.Optional}
+      <p class="note">Optional: still on the map, but left out of your progress and next up.</p>
+    {/if}
     {#if markError}
       <p class="note error" role="alert">{markError}</p>
+    {/if}
+    {#if onoptional}
+      <button class="optional-toggle" type="button" disabled={busy} onclick={toggleOptional}>
+        {node.Optional ? 'Put back on my path' : 'Mark as optional'}
+      </button>
     {/if}
   </div>
   <div class="actions">
@@ -318,6 +342,20 @@
     display: block;
     height: 100%;
     background: var(--amber);
+  }
+  .optional-toggle {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .optional-toggle:hover {
+    color: var(--fg);
   }
   .close {
     position: absolute;

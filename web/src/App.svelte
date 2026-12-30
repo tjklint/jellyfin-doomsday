@@ -324,6 +324,14 @@
     selected = path.Nodes.find((n) => n.Key === key) ?? null;
   }
 
+  // Mark a title optional (skipped by progress and next up) or put it back on the path.
+  async function markOptional(optional: boolean) {
+    const key = selected!.Key;
+    await api.setOptional(session!.token, packId, key, optional);
+    path = await api.route(session!.token, packId, routeId);
+    selected = path.Nodes.find((n) => n.Key === key) ?? null;
+  }
+
   // Seerr lookups for the open card, when the server has Seerr set up.
   const requests = $derived.by(() => {
     if (!canRequest || !selected) return undefined;
@@ -488,7 +496,7 @@
     {/if}
 
     {#if selected}
-      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} {requests} />
+      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} onoptional={markOptional} {requests} />
     {/if}
   {/if}
 </div>

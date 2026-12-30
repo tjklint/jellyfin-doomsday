@@ -17,7 +17,8 @@
     const hi = Math.max(...ys);
     return lo === hi ? `${lo}` : `${lo} – ${hi}`;
   });
-  const watched = $derived(nodes.filter((n) => n.Status === 'watched').length);
+  const counted = $derived(nodes.filter((n) => !n.Optional));
+  const watched = $derived(counted.filter((n) => n.Status === 'watched').length);
   const owned = $derived(nodes.filter((n) => !!n.ItemId).length);
   // Last owned title with a backdrop sets the scene (often the phase's big team-up); with nothing
   // owned, the chapter's last title, from TMDB.
@@ -51,7 +52,7 @@
       <span>{years}</span>
       <span>{nodes.length} {nodes.length === 1 ? 'title' : 'titles'}</span>
       <span>{owned} owned</span>
-      <span class:done={watched === nodes.length}>{watched} watched</span>
+      <span class:done={watched === counted.length}>{watched} watched</span>
     </p>
   </div>
 

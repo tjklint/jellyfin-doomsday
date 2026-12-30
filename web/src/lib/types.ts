@@ -85,6 +85,8 @@ export interface NodeState {
   Episodes?: { Watched: number; Owned: number };
   /** Watched only because the person marked it by hand (seen outside Jellyfin). */
   MarkedWatched?: boolean;
+  /** The person marked it optional: listed, but left out of progress and next up. */
+  Optional?: boolean;
   Art?: { Backdrop: boolean; Logo: boolean };
   /** Characters who first appear in this title (curated in the pack). */
   Introduces?: Character[];

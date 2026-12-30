@@ -4,17 +4,20 @@
   // One segment per title on the route: the whole saga at a glance.
   let { nodes, nextUpKey }: { nodes: NodeState[]; nextUpKey?: string } = $props();
 
-  const watched = $derived(nodes.filter((n) => n.Status === 'watched').length);
-  const owned = $derived(nodes.filter((n) => !!n.ItemId).length);
-  const pct = $derived(nodes.length ? Math.round((watched / nodes.length) * 100) : 0);
+  // Optional titles stay on the bar but don't count toward progress.
+  const counted = $derived(nodes.filter((n) => !n.Optional));
+  const total = $derived(counted.length);
+  const watched = $derived(counted.filter((n) => n.Status === 'watched').length);
+  const owned = $derived(counted.filter((n) => !!n.ItemId).length);
+  const pct = $derived(total ? Math.round((watched / total) * 100) : 0);
 </script>
 
 <div class="saga">
   <div class="head">
     <span class="pct">{pct}<small>%</small></span>
-    <span class="text"><strong>{watched}</strong> of {nodes.length} watched · {owned} in your library</span>
+    <span class="text"><strong>{watched}</strong> of {total} watched · {owned} in your library</span>
   </div>
-  <div class="bar" role="img" aria-label="{watched} of {nodes.length} watched, {owned} in your library">
+  <div class="bar" role="img" aria-label="{watched} of {total} watched, {owned} in your library">
     {#each nodes as n (n.Key)}
       <span class="seg {n.Status}" class:next={n.Key === nextUpKey} title="{n.Title} ({n.Year})"></span>
     {/each}

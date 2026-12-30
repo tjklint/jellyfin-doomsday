@@ -66,6 +66,9 @@ public sealed record NodeState(
     /// </summary>
     public bool MarkedWatched { get; init; }
 
+    /// <summary>Gets a value indicating whether the person marked this title optional: it stays listed but is left out of progress and next-up.</summary>
+    public bool Optional { get; init; }
+
     /// <summary>Gets the part of the season this node covers, for a season split by episode.</summary>
     public EpisodeRange? EpisodeRange { get; init; }
 

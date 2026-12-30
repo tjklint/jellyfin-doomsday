@@ -97,6 +97,11 @@ export const api = {
       token,
       method: 'POST',
     }),
+  setOptional: (token: string, pack: string, key: string, optional: boolean) =>
+    request<void>(`/Doomsday/api/me/packs/${encodeURIComponent(pack)}/titles/${encodeURIComponent(key)}/optional`, {
+      token,
+      method: optional ? 'PUT' : 'DELETE',
+    }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
   syncPlaylist: (token: string, pack: string, route: string) =>

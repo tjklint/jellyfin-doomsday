@@ -189,6 +189,7 @@
       <g
         class="stop {n.Status}"
         class:next
+        class:optional={n.Optional}
         class:selected={n.Key === selectedKey}
         style="--delay: {Math.min(p.i - offset, 10) * 45}ms"
         transform="translate({p.x},{p.y})"
@@ -363,6 +364,9 @@
   .stop.next .frame {
     stroke: var(--red);
     stroke-width: 3.5;
+  }
+  .stop.optional {
+    opacity: 0.55;
   }
   .stop.missing .frame {
     stroke-dasharray: 4 4;
