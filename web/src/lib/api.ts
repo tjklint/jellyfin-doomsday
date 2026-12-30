@@ -73,7 +73,7 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
 
 export const api = {
   me: (token: string) =>
-    request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean; IsAdmin?: boolean }>('/Doomsday/api/me', { token }),
+    request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean; IsAdmin?: boolean; Variant?: string }>('/Doomsday/api/me', { token }),
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
   franchises: (token: string) => request<FranchiseChoice>('/Doomsday/api/me/franchises', { token }),
   /** Owned title counts by pack id, for the picker. */
@@ -97,6 +97,8 @@ export const api = {
       token,
       method: 'POST',
     }),
+  setVariant: (token: string, variant: 'regular' | '4k') =>
+    request<void>('/Doomsday/api/me/variant', { token, method: 'PUT', body: JSON.stringify({ Variant: variant }) }),
   route: (token: string, pack: string, route: string) =>
     request<PathState>(`/Doomsday/api/packs/${encodeURIComponent(pack)}/routes/${encodeURIComponent(route)}`, { token }),
   syncPlaylist: (token: string, pack: string, route: string) =>

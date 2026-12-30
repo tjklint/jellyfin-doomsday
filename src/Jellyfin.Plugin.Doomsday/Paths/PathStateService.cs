@@ -18,11 +18,13 @@ public sealed class PathStateService
     private readonly PackRegistry _packs;
     private readonly CustomRoutes _custom;
     private readonly WatchedElsewhere _marks;
+    private readonly VariantPrefs _variants;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Guid? Id, DateTime At)> _people = new(StringComparer.OrdinalIgnoreCase);
 
-    public PathStateService(ILibraryManager libraryManager, IUserDataManager userDataManager, PackRegistry packs, CustomRoutes custom, WatchedElsewhere marks)
+    public PathStateService(ILibraryManager libraryManager, IUserDataManager userDataManager, PackRegistry packs, CustomRoutes custom, WatchedElsewhere marks, VariantPrefs variants)
     {
         _marks = marks;
+        _variants = variants;
         _libraryManager = libraryManager;
         _userDataManager = userDataManager;
         _packs = packs;
@@ -111,15 +113,16 @@ public sealed class PathStateService
         var episodes = GetEpisodes(user, all.OfType<Series>().ToList());
         var data = UserDataFor([.. all.Where(i => i is not Series), .. episodes.SelectMany(e => e)], user);
 
+        var prefer4K = _variants.Prefers4K(user.Id);
         var states = new List<NodeState>(routeNodes.Count);
         foreach (var node in routeNodes)
         {
-            var item = owned.TryGetValue((node.Type, node.Tmdb), out var copies) ? Copies.Pick(node, copies, episodes, data) : null;
+            var item = owned.TryGetValue((node.Type, node.Tmdb), out var copies) ? Copies.Pick(node, copies, episodes, data, prefer4K) : null;
             states.Add(item switch
             {
                 null => ToState(node, NodeStatus.Missing, null, null),
                 Series series => SeriesState(node, series, episodes[series.Id], data),
-                _ => MovieState(node, item, data) with { Art = ArtworkOf(item) },
+                _ => MovieState(node, item, data) with { Art = ArtworkOf(item), Copies = VariantCopies(copies!, item, data, prefer4K) },
             });
         }
 
@@ -206,10 +209,11 @@ public sealed class PathStateService
         var owned = FindOwned(user, routeNodes);
         var episodes = GetEpisodes(user, owned.Values.Where(c => c.Count > 1).SelectMany(c => c).OfType<Series>().ToList());
 
+        var prefer4K = _variants.Prefers4K(user.Id);
         var ids = new List<Guid>();
         foreach (var node in routeNodes)
         {
-            if (!owned.TryGetValue((node.Type, node.Tmdb), out var copies) || Copies.Pick(node, copies, episodes, null) is not { } item)
+            if (!owned.TryGetValue((node.Type, node.Tmdb), out var copies) || Copies.Pick(node, copies, episodes, null, prefer4K) is not { } item)
             {
                 continue;
             }
@@ -334,6 +338,31 @@ public sealed class PathStateService
                 }
             }
         }
+    }
+
+    /// <summary>The copies of a film that exists more than once, the picked one first; null when there is only one.</summary>
+    private static List<VariantCopy>? VariantCopies(IReadOnlyList<BaseItem> copies, BaseItem picked, Dictionary<Guid, UserItemData> data, bool prefer4K)
+    {
+        if (copies.Count < 2 || picked is Series)
+        {
+            return null;
+        }
+
+        return
+        [
+            .. Copies.Ordered(copies, prefer4K)
+                .OrderByDescending(c => c.Id == picked.Id)
+                .Select(c =>
+                {
+                    data.TryGetValue(c.Id, out var d);
+                    var width = (c as Video)?.Width ?? 0;
+                    return new VariantCopy(c.Id, Copies.Label(width), width, c.TotalBitrate is > 0 ? (int)Math.Round(c.TotalBitrate.Value / 1_000_000.0) : null)
+                    {
+                        InProgress = d is { Played: false, PlaybackPositionTicks: > 0 },
+                        Played = d?.Played ?? false,
+                    };
+                }),
+        ];
     }
 
     private static NodeState MovieState(PathNode node, BaseItem item, Dictionary<Guid, UserItemData> data)

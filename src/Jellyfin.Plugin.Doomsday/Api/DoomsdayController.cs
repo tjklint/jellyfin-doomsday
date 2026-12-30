@@ -38,17 +38,19 @@ public partial class DoomsdayController : ControllerBase
     private readonly PackChoices _choices;
     private readonly CustomRoutes _custom;
     private readonly WatchedElsewhere _marks;
+    private readonly VariantPrefs _variants;
     private readonly SeerrClient _seerr;
     private readonly LocalFranchises _local;
     private readonly PackUpdates _updates;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, SeerrClient seerr, LocalFranchises local, PackUpdates updates)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, VariantPrefs variants, SeerrClient seerr, LocalFranchises local, PackUpdates updates)
     {
         _updates = updates;
         _local = local;
         _seerr = seerr;
         _custom = custom;
         _marks = marks;
+        _variants = variants;
         _choices = choices;
         _userManager = userManager;
         _paths = paths;
@@ -289,6 +291,26 @@ public partial class DoomsdayController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult UnmarkWatched(string packId, string key) => SetWatched(packId, key, false);
 
+    /// <summary>Saves which copy the signed-in user prefers when a film is in the library in 4K and regular.</summary>
+    /// <param name="request">"regular" or "4k".</param>
+    /// <returns>No content.</returns>
+    [HttpPut("api/me/variant")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult SetVariant([FromBody] VariantRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        return _variants.Set(user.Id, request.Variant ?? string.Empty) ? NoContent() : BadRequest("Choose regular or 4k.");
+    }
+
     /// <summary>Where a missing title stands in Seerr for the signed-in user.</summary>
     /// <param name="packId">Pack id.</param>
     /// <param name="key">Node key in the pack.</param>
@@ -438,7 +460,7 @@ public partial class DoomsdayController : ControllerBase
 
         var isAdmin = user.HasPermission(PermissionKind.IsAdministrator);
         var canManageCollections = isAdmin || user.HasPermission(PermissionKind.EnableCollectionManagement);
-        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled, IsAdmin = isAdmin };
+        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled, IsAdmin = isAdmin, Variant = _variants.Get(user.Id) };
     }
 
     /// <summary>Every installed franchise, hidden ones included, for the plugin settings page.</summary>

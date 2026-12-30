@@ -61,6 +61,38 @@ public sealed class CopiesTests
     }
 
     [Fact]
+    public void AFilmInFourKAndHdUsesTheCopyThePersonPrefers()
+    {
+        var fourK = new Movie { Id = Guid.NewGuid(), Width = 3840 };
+        var hd = new Movie { Id = Guid.NewGuid(), Width = 1920 };
+        var low = new Movie { Id = Guid.NewGuid(), Width = 1280 };
+        var none = Array.Empty<Episode>().ToLookup(e => e.SeriesId);
+
+        // Regular means the sharpest copy below 4K, whatever order the library lists them in.
+        Assert.Same(hd, Copies.Pick(Film, [fourK, low, hd], none, null));
+        Assert.Same(fourK, Copies.Pick(Film, [hd, low, fourK], none, null, prefer4K: true));
+        Assert.Equal([hd, low, fourK], Copies.Ordered([fourK, low, hd], prefer4K: false));
+        Assert.Equal([fourK, hd, low], Copies.Ordered([low, hd, fourK], prefer4K: true));
+    }
+
+    [Fact]
+    public void AWatchedCopyBeatsThePreference()
+    {
+        var fourK = new Movie { Id = Guid.NewGuid(), Width = 3840 };
+        var hd = new Movie { Id = Guid.NewGuid(), Width = 1920 };
+        var data = new Dictionary<Guid, UserItemData> { [hd.Id] = new() { Key = "hd", PlaybackPositionTicks = 5_000_000_000 } };
+        Assert.Same(hd, Copies.Pick(Film, [fourK, hd], Array.Empty<Episode>().ToLookup(e => e.SeriesId), data, prefer4K: true));
+    }
+
+    [Theory]
+    [InlineData(3840, "4K")]
+    [InlineData(1920, "1080p")]
+    [InlineData(1280, "720p")]
+    [InlineData(720, "SD")]
+    [InlineData(0, "Unknown")]
+    public void CopiesAreLabelledByWidth(int width, string label) => Assert.Equal(label, Copies.Label(width));
+
+    [Fact]
     public void EpisodesBelongToANodeBySeasonAndRange()
     {
         var show = new Series { Id = Guid.NewGuid() };

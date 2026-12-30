@@ -36,3 +36,7 @@ public sealed record PackTitles(IReadOnlyList<PackTitle> Titles, IReadOnlyDictio
 /// <param name="Base">The route it started from.</param>
 /// <param name="Keys">Title keys in order.</param>
 public sealed record CustomRouteRequest(string? Name, string? Base, IReadOnlyList<string> Keys);
+
+/// <summary>Body of the copy-preference request.</summary>
+/// <param name="Variant">"regular" or "4k".</param>
+public sealed record VariantRequest(string? Variant);

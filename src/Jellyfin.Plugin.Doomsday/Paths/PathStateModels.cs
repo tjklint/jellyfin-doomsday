@@ -44,6 +44,20 @@ public sealed record PathState(
     public IReadOnlyList<CharacterState>? FinaleIntroduces { get; init; }
 }
 
+/// <summary>One library copy of a film.</summary>
+/// <param name="ItemId">The Jellyfin item.</param>
+/// <param name="Label">"4K", "1080p", "720p" or "SD".</param>
+/// <param name="Width">Video width in pixels, 0 if unknown.</param>
+/// <param name="Mbps">Overall bitrate in megabits per second, when the library knows it. Tells two copies of the same resolution apart.</param>
+public sealed record VariantCopy(Guid ItemId, string Label, int Width, int? Mbps = null)
+{
+    /// <summary>Gets a value indicating whether this copy has a resume point.</summary>
+    public bool InProgress { get; init; }
+
+    /// <summary>Gets a value indicating whether this copy was watched.</summary>
+    public bool Played { get; init; }
+}
+
 /// <summary>Counts for the progress bar.</summary>
 public sealed record PathProgress(int Total, int Owned, int Watched);
 
@@ -65,6 +79,9 @@ public sealed record NodeState(
     /// by hand (seen somewhere else), rather than from Jellyfin's watch data.
     /// </summary>
     public bool MarkedWatched { get; init; }
+
+    /// <summary>Gets the library copies of a film that exists more than once (e.g. 4K and 1080p), the person's preferred copy first.</summary>
+    public IReadOnlyList<VariantCopy>? Copies { get; init; }
 
     /// <summary>Gets the part of the season this node covers, for a season split by episode.</summary>
     public EpisodeRange? EpisodeRange { get; init; }

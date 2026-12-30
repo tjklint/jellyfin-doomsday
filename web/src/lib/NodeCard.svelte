@@ -3,7 +3,7 @@
   import { itemUrl, posterUrl } from './api';
   import { lockedPosterUrl } from './art';
   import { portal } from './portal';
-  import type { NodeState, SeerrStatus } from './types';
+  import type { NodeState, SeerrStatus, VariantCopy } from './types';
 
   let {
     node,
@@ -103,6 +103,12 @@
   });
 
   const seasons = $derived(partLabel(node));
+  // A film in the library more than once gets a play button per copy, the preferred copy first.
+  const copies = $derived(node.Copies && node.Copies.length > 1 ? node.Copies : null);
+  function copyName(c: VariantCopy, all: VariantCopy[]): string {
+    // Two copies at the same resolution are told apart by bitrate.
+    return all.filter((o) => o.Label === c.Label).length > 1 && c.Mbps ? `${c.Label} · ${c.Mbps} Mbps` : c.Label;
+  }
   const owned = $derived(!!node.ItemId && node.Status !== 'missing');
 </script>
 
@@ -147,10 +153,19 @@
   </div>
   <div class="actions">
     {#if owned}
+      {#if copies}
+        {#each copies as c, i (c.ItemId)}
+          <a class="btn" class:primary={i === 0} href={itemUrl(c.ItemId)} target="_top">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+            {c.Played ? 'Watch again in' : c.InProgress ? 'Continue in' : 'Watch in'} {copyName(c, copies)}
+          </a>
+        {/each}
+      {:else}
       <a class="btn primary" href={itemUrl(node.ItemId!)} target="_top">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
         {node.Status === 'watched' ? 'Watch again' : node.Status === 'inProgress' ? 'Continue' : 'Watch'} in Jellyfin
       </a>
+      {/if}
     {/if}
     {#if onmark && node.MarkedWatched}
       <button class="btn" disabled={busy} onclick={() => mark(false)}>Not watched yet</button>

@@ -47,6 +47,8 @@
   let path = $state<PathState | null>(null);
   let selected = $state<NodeState | null>(null);
   let canRequest = $state(false);
+  // Which copy to prefer when a film is in the library in 4K and regular.
+  let variant = $state<'regular' | '4k'>('regular');
   let ordering = $state(false);
   let isAdmin = $state(false);
   let userId = $state<string | null>(null);
@@ -155,6 +157,7 @@
         canRequest = me.CanRequest === true;
         isAdmin = me.IsAdmin === true;
         userId = me.UserId;
+        variant = me.Variant === '4k' ? '4k' : 'regular';
       },
       () => (canRequest = false),
     );
@@ -324,6 +327,19 @@
     selected = path.Nodes.find((n) => n.Key === key) ?? null;
   }
 
+  // Which copy to prefer when a film is in the library twice (regular and 4K).
+  async function pickVariant(v: 'regular' | '4k') {
+    if (v === variant) return;
+    const before = variant;
+    variant = v;
+    try {
+      await api.setVariant(session!.token, v);
+      path = await api.route(session!.token, packId, routeId);
+    } catch {
+      variant = before;
+    }
+  }
+
   // Seerr lookups for the open card, when the server has Seerr set up.
   const requests = $derived.by(() => {
     if (!canRequest || !selected) return undefined;
@@ -453,6 +469,13 @@
               {copying ? 'Copying…' : 'Make a copy'}
             </button>
           {/if}
+          {#if path.Nodes.some((n) => (n.Copies?.length ?? 0) > 1)}
+            <div class="variant" role="group" aria-label="Preferred version">
+              <span>Prefer</span>
+              <button class:active={variant === 'regular'} aria-pressed={variant === 'regular'} onclick={() => pickVariant('regular')}>Regular</button>
+              <button class:active={variant === '4k'} aria-pressed={variant === '4k'} onclick={() => pickVariant('4k')}>4K</button>
+            </div>
+          {/if}
           <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} custom={path.Route.Custom === true} />
         </div>
       </div>
@@ -494,6 +517,35 @@
 </div>
 
 <style>
+  .variant {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 3px;
+    min-height: 36px;
+    box-sizing: border-box;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 4px;
+    font-size: 0.8rem;
+  }
+  .variant span {
+    padding: 0 6px 0 8px;
+    opacity: 0.7;
+  }
+  .variant button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .variant button.active {
+    background: var(--accent, #5ce39a);
+    color: #06100a;
+  }
   .app {
     position: relative;
     min-height: 100vh;

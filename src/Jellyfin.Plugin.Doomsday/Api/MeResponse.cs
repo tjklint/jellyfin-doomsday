@@ -11,4 +11,7 @@ public sealed record MeResponse(Guid UserId, string Name, bool CanManageCollecti
 
     /// <summary>Gets a value indicating whether they're an admin, who can build franchises.</summary>
     public bool IsAdmin { get; init; }
+
+    /// <summary>Gets which copy they prefer when a film is in the library in 4K and regular: "regular" or "4k".</summary>
+    public string Variant { get; init; } = "regular";
 }
