@@ -20,6 +20,8 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<PackChoices>();
         serviceCollection.AddSingleton<CustomRoutes>();
         serviceCollection.AddSingleton<WatchedElsewhere>();
+        serviceCollection.AddSingleton<HomePrefs>();
+        serviceCollection.AddSingleton<LastRoutes>();
         serviceCollection.AddSingleton<Seerr.SeerrClient>();
         serviceCollection.AddSingleton<Covers.RouteCovers>();
         serviceCollection.AddSingleton<PlaylistService>();

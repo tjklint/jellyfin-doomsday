@@ -47,6 +47,13 @@
   let path = $state<PathState | null>(null);
   let selected = $state<NodeState | null>(null);
   let canRequest = $state(false);
+  // What Watch Order puts on Jellyfin's Home screen and header, per person.
+  type HomeMode = 'off' | 'latest' | 'all';
+  type Placement = 'right' | 'left' | 'drawer';
+  let homeMode = $state<HomeMode>('latest');
+  let homeFold = $state(false);
+  let placement = $state<Placement>('right');
+  let homeOpen = $state(false);
   let ordering = $state(false);
   let isAdmin = $state(false);
   let userId = $state<string | null>(null);
@@ -155,6 +162,9 @@
         canRequest = me.CanRequest === true;
         isAdmin = me.IsAdmin === true;
         userId = me.UserId;
+        homeFold = me.HomeFold === true;
+        homeMode = me.HomeMode === 'off' || me.HomeMode === 'all' ? me.HomeMode : 'latest';
+        placement = me.HeaderPlacement === 'left' || me.HeaderPlacement === 'drawer' ? me.HeaderPlacement : 'right';
       },
       () => (canRequest = false),
     );
@@ -194,6 +204,32 @@
       owned = await api.owned(session!.token);
     } catch (e) {
       if (e instanceof HttpError && e.status === 401) throw e;
+    }
+  }
+
+  // Saves one Home-screen or header choice; puts it back if the server says no.
+  async function saveHome(change: { Mode?: HomeMode; Fold?: boolean; Placement?: Placement }) {
+    const before = { homeMode, homeFold, placement };
+    if (change.Mode) homeMode = change.Mode;
+    if (change.Fold !== undefined) homeFold = change.Fold;
+    if (change.Placement) placement = change.Placement;
+    try {
+      await api.setHome(session!.token, change);
+      // The header script reads this on the page that hosts us; tell it so the button moves now.
+      try {
+        if (change.Placement) localStorage.setItem('doomsday_place_' + userId, change.Placement);
+      } catch {
+        /* the next page load reads it from the server */
+      }
+      if (change.Placement) {
+        const moved = new CustomEvent('doomsday:placement', { detail: change.Placement });
+        window.dispatchEvent(moved);
+        if (window.parent !== window) window.parent.dispatchEvent(new CustomEvent('doomsday:placement', { detail: change.Placement }));
+      }
+    } catch {
+      homeMode = before.homeMode;
+      homeFold = before.homeFold;
+      placement = before.placement;
     }
   }
 
@@ -363,6 +399,8 @@
   }
 </script>
 
+<svelte:window onclick={(e) => !(e.target as HTMLElement)?.closest?.('.homepop') && (homeOpen = false)} onkeydown={(e) => e.key === 'Escape' && (homeOpen = false)} />
+
 <div class="app" class:embedded style={themeStyle(pack?.Theme)}>
   {#if phase === 'login'}
     <Login onsignedin={onSignedIn} />
@@ -437,6 +475,36 @@
           {/each}
         </div>
         <div class="actions">
+          <div class="homepop">
+            <button class="btn compact" aria-expanded={homeOpen} aria-haspopup="true" onclick={() => (homeOpen = !homeOpen)} title="Choose what Watch Order puts on Jellyfin's Home screen and header">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5V17h-4.5v-5h-5v5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+              Home screen
+            </button>
+            {#if homeOpen}
+              <div class="panel" role="group" aria-label="Home screen">
+                <div class="switch" role="group" aria-label="Tiles on the Jellyfin Home screen">
+                  <span>Tiles</span>
+                  <button class:active={homeMode === 'off'} aria-pressed={homeMode === 'off'} onclick={() => saveHome({ Mode: 'off' })}>Off</button>
+                  <button class:active={homeMode === 'latest'} aria-pressed={homeMode === 'latest'} onclick={() => saveHome({ Mode: 'latest' })}>Latest</button>
+                  <button class:active={homeMode === 'all'} aria-pressed={homeMode === 'all'} onclick={() => saveHome({ Mode: 'all' })}>All</button>
+                </div>
+                <p class="hint">Latest shows one tile, for the franchise you played most recently.</p>
+                <div class="switch" class:dim={homeMode === 'off'} role="group" aria-label="Hide Jellyfin's own duplicate cards">
+                  <span>Fold duplicates</span>
+                  <button class:active={!homeFold} aria-pressed={!homeFold} disabled={homeMode === 'off'} onclick={() => saveHome({ Fold: false })}>Off</button>
+                  <button class:active={homeFold} aria-pressed={homeFold} disabled={homeMode === 'off'} onclick={() => saveHome({ Fold: true })}>On</button>
+                </div>
+                <p class="hint">Hides Jellyfin's own Continue Watching and Next Up cards for titles a tile already covers.</p>
+                <div class="switch" role="group" aria-label="Where the Watch Order button goes">
+                  <span>Header button</span>
+                  <button class:active={placement === 'right'} aria-pressed={placement === 'right'} onclick={() => saveHome({ Placement: 'right' })}>Right</button>
+                  <button class:active={placement === 'left'} aria-pressed={placement === 'left'} onclick={() => saveHome({ Placement: 'left' })}>Left</button>
+                  <button class:active={placement === 'drawer'} aria-pressed={placement === 'drawer'} onclick={() => saveHome({ Placement: 'drawer' })}>Menu</button>
+                </div>
+                <p class="hint">Right is before your user icon, Left is next to the menu button, Menu moves it into the left-hand menu.</p>
+              </div>
+            {/if}
+          </div>
           <button class="btn compact" onclick={() => (ordering = true)} title="Put this franchise in the order you want to watch it">
             <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 3v14M3 14l3 3 3-3M14 17V3M11 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             {ownRoute ? 'Edit my order' : 'Make my own order'}
@@ -628,6 +696,61 @@
     padding-bottom: 12px;
   }
   /* The buttons beside the routes: smaller than the page's main ones. */
+  .homepop {
+    position: relative;
+  }
+  .homepop .panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(340px, calc(100vw - 32px));
+    display: grid;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #141416;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  .homepop .switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .homepop .switch span {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .homepop .switch button {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .homepop .switch button.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .homepop .switch button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .homepop .hint {
+    margin: 0 0 8px;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+  .homepop .dim {
+    opacity: 0.6;
+  }
   .actions .compact {
     min-height: 36px;
     padding: 0 14px;

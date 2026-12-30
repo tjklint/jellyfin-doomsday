@@ -41,10 +41,15 @@ public partial class DoomsdayController : ControllerBase
     private readonly SeerrClient _seerr;
     private readonly LocalFranchises _local;
     private readonly PackUpdates _updates;
+    private readonly LastRoutes _lastRoutes;
+    private readonly HomePrefs _homePrefs;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (DateTime At, List<HomeCard> Cards)> _homeCache = new();
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, SeerrClient seerr, LocalFranchises local, PackUpdates updates)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, SeerrClient seerr, LocalFranchises local, LastRoutes lastRoutes, HomePrefs homePrefs, PackUpdates updates)
     {
         _updates = updates;
+        _lastRoutes = lastRoutes;
+        _homePrefs = homePrefs;
         _local = local;
         _seerr = seerr;
         _custom = custom;
@@ -412,7 +417,124 @@ public partial class DoomsdayController : ControllerBase
         }
 
         var state = _paths.GetState(user, packId, routeId);
+        if (state is not null)
+        {
+            _lastRoutes.Set(user.Id, packId, routeId);
+            _homeCache.TryRemove(user.Id, out _);
+        }
+
         return state is null ? NotFound() : state;
+    }
+
+    /// <summary>
+    /// What to watch next in each franchise the signed-in user has opened, on the route they opened
+    /// last: one card per franchise, for Jellyfin's Home screen.
+    /// </summary>
+    /// <returns>Cards, shows in progress first.</returns>
+    [HttpGet("api/me/home")]
+    [Authorize]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public ActionResult<IReadOnlyList<HomeCard>> GetHome([FromQuery] bool forPlay = false)
+    {
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!forPlay && _homeCache.TryGetValue(user.Id, out var hit) && DateTime.UtcNow - hit.At < TimeSpan.FromSeconds(60))
+        {
+            return hit.Cards;
+        }
+
+        var mode = _homePrefs.Get(user.Id);
+
+        // The header play button asks for forPlay: it still needs "what's next" when the person turned the tiles off.
+        if (mode == HomePrefs.Off && forPlay)
+        {
+            mode = HomePrefs.Latest;
+        }
+
+        if (mode == HomePrefs.Off)
+        {
+            return new List<HomeCard>();
+        }
+
+        var cards = new List<HomeCard>();
+        var cardItems = new List<HashSet<Guid>>();
+        var cardSeries = new List<List<Guid>>();
+        var chosen = _choices.Get(user.Id);
+        foreach (var (packId, routeId) in _lastRoutes.For(user.Id))
+        {
+            var pack = _packs.Get(packId);
+            if (pack is null || !PathStateService.IsVisible(pack.Id) || (chosen is { Count: > 0 } && !chosen.Contains(packId)))
+            {
+                continue;
+            }
+
+            var state = _paths.GetState(user, packId, routeId);
+            var node = state?.Nodes.FirstOrDefault(n => n.Key == state.NextUpKey);
+            if (state is null || node?.ItemId is not { } itemId)
+            {
+                continue;
+            }
+
+            var inProgress = node.Status == NodeStatus.InProgress;
+            int? percent = inProgress && node.Episodes is { Owned: > 0 } e ? e.Watched * 100 / e.Owned : null;
+            cardItems.Add([.. state.Nodes.Select(n => n.ItemId ?? Guid.Empty)]);
+            cardSeries.Add([.. state.Nodes.Where(n => n.Type == NodeType.Tv && n.ItemId is not null).Select(n => n.ItemId!.Value)]);
+            var playId = itemId;
+            // The bar is progress through this item, as on Jellyfin's own cards: a movie's resume point, a show's
+            // episodes watched. A title not started has none.
+            if (node.Type == NodeType.Movie)
+            {
+                percent = _paths.ResumePercent(user, playId);
+            }
+
+            cards.Add(new HomeCard(packId, pack.ShortName ?? pack.Name, routeId, state.Route.Name, inProgress ? "continue" : "next", node.Title, node.Year, playId, percent));
+        }
+
+        var keep = Enumerable.Range(0, cards.Count).ToList();
+        if (mode == HomePrefs.Latest && cards.Count > 1)
+        {
+            // One tile: the franchise holding whatever this person played most recently; if none of their
+            // recent plays belong to a listed franchise, the first card (part-watched ones come first).
+            var recent = _paths.RecentlyPlayedIds(user).ToList();
+            var best = keep
+                .Select(i => (Index: i, Rank: recent.FindIndex(cardItems[i].Contains)))
+                .Where(x => x.Rank >= 0)
+                .OrderBy(x => x.Rank)
+                .Select(x => (int?)x.Index)
+                .FirstOrDefault();
+            keep = [best ?? Math.Max(0, cards.FindIndex(c => c.Kind == "continue"))];
+        }
+
+        // Fold: Jellyfin's own cards for anything a kept tile covers get hidden by the page, so list those items.
+        if (_homePrefs.Folds(user.Id))
+        {
+            for (var k = 0; k < keep.Count; k++)
+            {
+                var i = keep[k];
+                var ids = new HashSet<Guid>(cardItems[i]);
+                if (cardSeries[i].Count > 0)
+                {
+                    ids.UnionWith(_paths.EpisodeIdsOf(user, cardSeries[i]));
+                }
+
+                ids.Remove(Guid.Empty);
+                cards[i] = cards[i] with { FoldIds = [.. ids] };
+            }
+        }
+
+        cards = [.. keep.Select(i => cards[i]).OrderBy(c => c.Kind == "continue" ? 0 : 1)];
+        if (!forPlay)
+        {
+            _homeCache[user.Id] = (DateTime.UtcNow, cards);
+        }
+
+        return cards;
     }
 
     /// <summary>Returns the signed-in Jellyfin user, resolved from the request token.</summary>
@@ -438,7 +560,7 @@ public partial class DoomsdayController : ControllerBase
 
         var isAdmin = user.HasPermission(PermissionKind.IsAdministrator);
         var canManageCollections = isAdmin || user.HasPermission(PermissionKind.EnableCollectionManagement);
-        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled, IsAdmin = isAdmin };
+        return new MeResponse(userId.Value, user.Username, canManageCollections) { CanRequest = SeerrClient.Enabled, IsAdmin = isAdmin, HomeMode = _homePrefs.Get(user.Id), HomeFold = _homePrefs.Folds(user.Id), HeaderPlacement = _homePrefs.Placement(user.Id) };
     }
 
     /// <summary>Every installed franchise, hidden ones included, for the plugin settings page.</summary>
@@ -511,6 +633,32 @@ public partial class DoomsdayController : ControllerBase
         }
 
         _choices.Set(user.Id, packs);
+        return NoContent();
+    }
+
+    /// <summary>Saves how many Home-screen tiles the signed-in user wants, and where their header button goes.</summary>
+    /// <param name="request">Tiles "off", "latest" or "all"; fold duplicates; header button "right", "left" or "drawer".</param>
+    /// <returns>No content.</returns>
+    [HttpPut("api/me/home-mode")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult SetHomeMode([FromBody] HomeModeRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var user = CurrentUser();
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!_homePrefs.Set(user.Id, request.Mode, request.Fold, request.Placement))
+        {
+            return BadRequest("Choose off, latest or all for the tiles, and right, left or drawer for the header button.");
+        }
+
+        _homeCache.TryRemove(user.Id, out _);
         return NoContent();
     }
 

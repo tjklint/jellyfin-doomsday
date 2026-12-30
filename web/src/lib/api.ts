@@ -73,7 +73,10 @@ export async function request<T>(path: string, init: RequestInit & { token?: str
 
 export const api = {
   me: (token: string) =>
-    request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean; IsAdmin?: boolean }>('/Doomsday/api/me', { token }),
+    request<{ UserId: string; Name: string; CanManageCollections?: boolean; CanRequest?: boolean; IsAdmin?: boolean; HomeMode?: string; HomeFold?: boolean; HeaderPlacement?: string }>('/Doomsday/api/me', { token }),
+  /** How many tiles go on Jellyfin's Home screen, whether its own duplicates are hidden, and where the header button sits. */
+  setHome: (token: string, change: { Mode?: 'off' | 'latest' | 'all'; Fold?: boolean; Placement?: 'right' | 'left' | 'drawer' }) =>
+    request<void>('/Doomsday/api/me/home-mode', { token, method: 'PUT', body: JSON.stringify(change) }),
   packs: (token: string) => request<PackSummary[]>('/Doomsday/api/packs', { token }),
   franchises: (token: string) => request<FranchiseChoice>('/Doomsday/api/me/franchises', { token }),
   /** Owned title counts by pack id, for the picker. */

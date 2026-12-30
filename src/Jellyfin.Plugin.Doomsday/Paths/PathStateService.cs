@@ -405,4 +405,60 @@ public sealed class PathStateService
 
     private static NodeState ToState(PathNode node, NodeStatus status, Guid? itemId, EpisodeProgress? episodes) =>
         new(node.Key, node.Title, node.Year, node.Type, node.Group, node.Seasons, node.Tmdb, status, itemId, episodes) { EpisodeRange = node.EpisodeRange };
+
+    /// <summary>How far through a movie or episode the person is (1-99), from their resume point; null when there isn't one.</summary>
+    /// <param name="user">The person.</param>
+    /// <param name="itemId">The movie or episode.</param>
+    /// <returns>The percentage, or null.</returns>
+    public int? ResumePercent(JellyfinUser user, Guid itemId)
+    {
+        if (_libraryManager.GetItemById(itemId) is not { } item || item.RunTimeTicks is not > 0)
+        {
+            return null;
+        }
+
+        var ticks = _userDataManager.GetUserData(user, item)?.PlaybackPositionTicks ?? 0;
+        return ticks > 0 ? Math.Clamp((int)(ticks * 100 / item.RunTimeTicks.Value), 1, 99) : null;
+    }
+
+    /// <summary>Ids of what the person played most recently, newest first (a played episode contributes its series id too).</summary>
+    /// <param name="user">The person.</param>
+    /// <param name="limit">How many recent items to look at per query.</param>
+    /// <returns>Item and series ids, newest first.</returns>
+    public IReadOnlyList<Guid> RecentlyPlayedIds(JellyfinUser user, int limit = 40)
+    {
+        var items = new List<BaseItem>();
+        foreach (var (played, resumable) in new (bool?, bool?)[] { (true, null), (null, true) })
+        {
+            items.AddRange(_libraryManager.GetItemList(new InternalItemsQuery(user)
+            {
+                IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Episode],
+                Recursive = true,
+                IsVirtualItem = false,
+                IsPlayed = played,
+                IsResumable = resumable,
+                OrderBy = [(ItemSortBy.DatePlayed, JellyfinSortOrder.Descending)],
+                Limit = limit,
+            }));
+        }
+
+        return [.. items
+            .DistinctBy(i => i.Id)
+            .Select(i => (Item: i, At: _userDataManager.GetUserData(user, i)?.LastPlayedDate ?? DateTime.MinValue))
+            .OrderByDescending(x => x.At)
+            .SelectMany(x => x.Item is Episode e && e.SeriesId != Guid.Empty ? new[] { x.Item.Id, e.SeriesId } : new[] { x.Item.Id })];
+    }
+
+    /// <summary>Ids of every episode of the given series (all copies), for the Home screen's duplicate folding.</summary>
+    /// <param name="user">The person.</param>
+    /// <param name="seriesIds">Series ids.</param>
+    /// <returns>Episode ids.</returns>
+    public IReadOnlyList<Guid> EpisodeIdsOf(JellyfinUser user, IReadOnlyList<Guid> seriesIds) =>
+        [.. _libraryManager.GetItemList(new InternalItemsQuery(user)
+        {
+            IncludeItemTypes = [BaseItemKind.Episode],
+            Recursive = true,
+            IsVirtualItem = false,
+            AncestorIds = [.. seriesIds],
+        }).Select(i => i.Id)];
 }
